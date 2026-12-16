@@ -787,6 +787,20 @@ export default function App() {
         showToast('Inicia sesión con Google para jugar En línea o con Amigos.');
         return;
       }
+      // Sala de amigos: hay que invitar exactamente (jugadores - 1) amigos reales.
+      let friendInviteUids: string[] = [];
+      if (opts.opponentMode === 'friends') {
+        const friendUids = new Set((friendsSnap?.friends ?? []).map((f) => f.person.uid));
+        friendInviteUids = opts.invitedFriends.map((f) => f.uid ?? '').filter(Boolean);
+        if (friendInviteUids.length !== opts.invitedFriends.length || friendInviteUids.length !== opts.playerCount - 1) {
+          showToast(`Invita exactamente ${opts.playerCount - 1} amigo(s) para una partida de ${opts.playerCount}.`);
+          return;
+        }
+        if (!friendInviteUids.every((uid) => friendUids.has(uid))) {
+          showToast('Solo puedes invitar a tus amigos aceptados.');
+          return;
+        }
+      }
       setRoomBusy(true);
       try {
         const room =
@@ -813,6 +827,7 @@ export default function App() {
                 hostName: effectiveUsername,
                 hostDiceStyle: currentUser.equippedDice,
                 hostBoardTheme: currentUser.equippedBoard,
+                invitedUids: friendInviteUids,
               });
         setWaitingRoom(room);
       } catch (err) {

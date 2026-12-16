@@ -1236,6 +1236,7 @@ function mapDocToMatchRoom(id: string, x: Record<string, unknown>): MatchRoom {
     playerCount: ([2, 3, 4].includes(Number(x.playerCount)) ? Number(x.playerCount) : 2) as PlayerCount,
     status: (x.status as MatchRoom['status']) || 'waiting',
     participantUids: Array.isArray(x.participantUids) ? x.participantUids.map(String) : [],
+    invitedUids: Array.isArray(x.invitedUids) ? x.invitedUids.map(String) : [],
     seats,
     stateTurn: Math.max(0, Math.round(Number(x.stateTurn || 0))),
     statePhase: (x.statePhase as MatchRoom['statePhase']) || 'roll',
@@ -1270,6 +1271,7 @@ function buildInitialRoomPayload(params: {
   stakeAmount: number;
   playerCount: PlayerCount;
   hostSeat: MatchRoomSeat;
+  invitedUids: string[];
 }) {
   const isKill = params.gameMode !== 'classic';
   const initPieces = isKill ? [0, 0, 0, 0] : [-1, -1, -1, -1];
@@ -1283,6 +1285,7 @@ function buildInitialRoomPayload(params: {
     playerCount: params.playerCount,
     status: 'waiting',
     participantUids: [params.hostSeat.uid],
+    invitedUids: params.invitedUids,
     seats: [params.hostSeat],
     stateTurn: 0,
     statePhase: 'roll',
@@ -1320,6 +1323,7 @@ export async function createMatchRoom(params: {
   hostName: string;
   hostDiceStyle: DiceStyleId;
   hostBoardTheme: BoardThemeId;
+  invitedUids?: string[];
 }): Promise<MatchRoom> {
   const code = generateRoomCode();
   const colors = ROOM_COLOR_MAP[params.playerCount];
@@ -1341,6 +1345,7 @@ export async function createMatchRoom(params: {
     stakeAmount: params.stakeAmount,
     playerCount: params.playerCount,
     hostSeat,
+    invitedUids: params.mode === 'friends' ? [...new Set(params.invitedUids ?? [])] : [],
   });
   const roomRef = doc(db, 'matchRooms', code);
   const userRef = doc(db, 'users', params.hostUid);
@@ -1430,6 +1435,9 @@ export async function joinMatchRoomTransaction(params: {
       if (room.status !== 'waiting') {
         throw new Error('Esta sala ya comenzó o fue cancelada.');
       }
+      if (room.mode === 'friends' && !room.invitedUids.includes(params.uid)) {
+        throw new Error('Esta sala es privada: solo entran los amigos invitados.');
+      }
       if (room.seats.length >= room.playerCount) {
         throw new Error('La sala ya está llena.');
       }
@@ -1496,6 +1504,7 @@ export async function joinMatchRoomTransaction(params: {
       error instanceof Error &&
       (error.message.includes('Sala no encontrada') ||
         error.message.includes('ya comenzó') ||
+        error.message.includes('es privada') ||
         error.message.includes('ya está llena') ||
         error.message.includes('insuficientes') ||
         error.message.includes('pausadas') ||

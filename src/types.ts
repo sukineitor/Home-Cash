@@ -328,6 +328,7 @@ export interface PaymentRequest {
 export interface FriendInviteTarget {
   username: string;
   playerId: string;
+  uid?: string;
 }
 
 export interface PlayerSeatInfo {
@@ -364,6 +365,8 @@ export interface MatchRoom {
   playerCount: PlayerCount;
   status: 'waiting' | 'playing' | 'finished' | 'cancelled';
   participantUids: string[];
+  /** Solo en salas de amigos: uids de los amigos invitados (el anfitrión entra siempre). */
+  invitedUids: string[];
   seats: MatchRoomSeat[];
   stateTurn: number;
   statePhase: 'roll' | 'move' | 'finished';

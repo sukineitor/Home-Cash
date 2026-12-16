@@ -93,6 +93,12 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
           <span className="font-mono text-xs font-extrabold tracking-wide text-[#ffd166] sm:text-sm">
             {user.playerId}
           </span>
+          {onlineUsernames !== null && (
+            <span className="inline-flex items-center gap-1 rounded-lg bg-[#5ee69a]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#5ee69a]">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#5ee69a]" />
+              {onlineUsernames.length} en línea
+            </span>
+          )}
           {copied ? (
             <Check className="h-3.5 w-3.5 text-[#5ee69a]" />
           ) : (
@@ -252,7 +258,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                   </div>
                   <button
                     type="button"
-                    onClick={() => onInviteFriend({ username: fname, playerId: acc.playerId })}
+                    onClick={() => onInviteFriend({ username: fname, playerId: acc.playerId, uid: acc.uid })}
                     aria-label={`Invitar a ${fname}`}
                     title="Invitar a mesa"
                     className="inline-flex h-8 items-center gap-1 rounded-xl bg-gradient-to-b from-[#1d1d7a] to-[#0f0f51] px-2.5 text-[11px] font-bold text-white shadow-[0_2px_0_#0a0a3a] active:translate-y-0.5 cursor-pointer"

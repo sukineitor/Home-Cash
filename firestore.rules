@@ -450,7 +450,7 @@ service cloud.firestore {
     function isValidMatchRoom(data) {
       return data.keys().hasAll([
           'roomCode', 'hostUid', 'mode', 'gameMode', 'betKind', 'stakeAmount',
-          'playerCount', 'status', 'participantUids', 'seats',
+          'playerCount', 'status', 'participantUids', 'invitedUids', 'seats',
           'stateTurn', 'statePhase', 'stateDice', 'stateConsecutiveSixes', 'stateWinner',
           'statePassed', 'stateAllowAnyStart', 'stateArena',
           'pieces0', 'pieces1', 'pieces2', 'pieces3', 'kills', 'rollCount',
@@ -459,7 +459,7 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'roomCode', 'hostUid', 'mode', 'gameMode', 'betKind', 'stakeAmount',
-          'playerCount', 'status', 'participantUids', 'seats',
+          'playerCount', 'status', 'participantUids', 'invitedUids', 'seats',
           'stateTurn', 'statePhase', 'stateDice', 'stateConsecutiveSixes', 'stateWinner',
           'statePassed', 'stateAllowAnyStart', 'stateArena',
           'pieces0', 'pieces1', 'pieces2', 'pieces3', 'kills', 'rollCount',
@@ -892,6 +892,8 @@ service cloud.firestore {
         && incoming().hostUid == request.auth.uid
         && incoming().participantUids.size() == 1
         && incoming().participantUids[0] == request.auth.uid
+        && incoming().invitedUids.size() == (incoming().mode == 'friends' ? incoming().playerCount - 1 : 0)
+        && !(request.auth.uid in incoming().invitedUids)
         && incoming().seats.size() == 1
         && incoming().status == 'waiting'
         && incoming().createdAt == request.time
@@ -919,6 +921,7 @@ service cloud.firestore {
           ||
           (existing().status == 'waiting'
             && !(request.auth.uid in existing().participantUids)
+            && (existing().mode == 'online' || request.auth.uid in existing().invitedUids)
             && existing().participantUids.size() < existing().playerCount
             && incoming().participantUids.size() == existing().participantUids.size() + 1
             && incoming().participantUids.hasAll(existing().participantUids)
