@@ -481,6 +481,12 @@ export default function App() {
     setAuthErr('');
     setAuthBusy(true);
     try {
+      // Touch devices: popups are usually blocked, so go straight to the redirect flow.
+      const touchDevice = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+      if (touchDevice) {
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      }
       await signInWithPopup(auth, googleProvider);
       setScreen('home');
       showToast('👑 ¡Bienvenido a HOME CASH!');
