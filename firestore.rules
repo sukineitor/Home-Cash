@@ -711,6 +711,22 @@ service cloud.firestore {
     }
 
     // PII-free public profiles keyed by LC-XXXXXX (bounded leaderboard & friend directory)
+    // Presencia: cualquier jugador verificado puede ver quién está en línea.
+    // Solo el dueño escribe su propio estado, con su hora de servidor.
+    match /presence/{uid} {
+      allow get, list: if isVerifiedUser();
+      allow create, update: if isVerifiedUser()
+        && isValidId(uid)
+        && isOwner(uid)
+        && incoming().keys().hasOnly(['uid', 'playerId', 'username', 'online', 'lastSeen'])
+        && incoming().uid == uid
+        && incoming().playerId is string && incoming().playerId.size() <= 32
+        && incoming().username is string && incoming().username.size() <= 40
+        && incoming().online is bool
+        && incoming().lastSeen == request.time;
+      allow delete: if false;
+    }
+
     match /publicProfiles/{playerId} {
       allow get: if isSignedIn() && isValidPlayerId(playerId);
       allow list: if isSignedIn() && request.query.limit != null && request.query.limit <= 50;

@@ -107,6 +107,7 @@ import {
   calculateCoinReward,
 } from './utils/catalog';
 import { maskProfanity } from './utils/chatFilter';
+import { startPresence, subscribeOnlinePlayers, type OnlinePlayer } from './services/presenceService';
 import { countersOf, dailyStateFor, dayKey, pickDailyMissions, progressOf } from './utils/dailyMissions';
 import type { DailyMissionState } from './types';
 import { sound } from './utils/sound';
@@ -340,6 +341,22 @@ export default function App() {
   }, [isCloudMode, cloudUser, cloudMovs, sessionUser, db]);
 
   const effectiveUsername = (isCloudMode ? cloudUsername : sessionUser) || 'Jugador';
+
+  // Presencia en línea (solo en modo nube): quién está conectado ahora.
+  const [onlinePlayers, setOnlinePlayers] = useState<OnlinePlayer[]>([]);
+  useEffect(() => {
+    if (!isCloudMode || !fbUser || !currentUser) return;
+    return startPresence(fbUser.uid, currentUser.playerId, effectiveUsername);
+    // Solo se reinicia si cambia el jugador; el latido no depende de otros campos.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isCloudMode, fbUser?.uid, currentUser?.playerId, effectiveUsername]);
+  useEffect(() => {
+    if (!isCloudMode) {
+      setOnlinePlayers([]);
+      return;
+    }
+    return subscribeOnlinePlayers(setOnlinePlayers);
+  }, [isCloudMode]);
 
   // Combined directory for Friends / PlayLobby / Ranking (cloud mode strictly excludes offline local seeds)
   const directoryUsers: Record<string, UserAccount> = useMemo(() => {
@@ -2535,6 +2552,7 @@ export default function App() {
                 onRemoveFriend={handleRemoveFriend}
                 onInviteFriend={handleInviteFriend}
                 onCopyId={handleCopyId}
+                onlineUsernames={isCloudMode ? onlinePlayers.map((p) => p.username) : null}
               />
             )}
 

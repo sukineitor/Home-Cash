@@ -10,6 +10,8 @@ interface FriendsScreenProps {
   onRemoveFriend: (friendUsername: string) => void;
   onInviteFriend: (friend: FriendInviteTarget) => void;
   onCopyId: (id: string) => void;
+  /** Usernames conectados ahora (solo en modo nube). Si es null, no se muestra el estado. */
+  onlineUsernames?: string[] | null;
 }
 
 export const FriendsScreen: React.FC<FriendsScreenProps> = ({
@@ -20,6 +22,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
   onRemoveFriend,
   onInviteFriend,
   onCopyId,
+  onlineUsernames = null,
 }) => {
   const [query, setQuery] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
@@ -144,6 +147,20 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-xs font-bold text-white">{fname}</div>
                     <div className="flex items-center gap-1.5 text-[10px] text-[#bfe0cd]">
+                      {onlineUsernames !== null && (
+                        <span
+                          className={`inline-flex items-center gap-1 font-bold ${
+                            onlineUsernames.includes(fname) ? 'text-[#5ee69a]' : 'text-white/45'
+                          }`}
+                        >
+                          <span
+                            className={`inline-block h-1.5 w-1.5 rounded-full ${
+                              onlineUsernames.includes(fname) ? 'bg-[#5ee69a]' : 'bg-white/30'
+                            }`}
+                          />
+                          {onlineUsernames.includes(fname) ? 'En línea' : 'Desconectado'}
+                        </span>
+                      )}
                       <span className="font-mono font-semibold text-[#ffd166]">{acc.playerId}</span>
                       <span>· {acc.wins}🏆</span>
                     </div>
