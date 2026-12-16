@@ -23,6 +23,7 @@ import {
 } from '../types';
 import {
   adminApplyBalanceOperation,
+  adminSeedOwnWallet,
   adminFetchHouseCommissions,
   adminFetchRecentUsers,
   adminFetchTreasuryLogs,
@@ -30,7 +31,7 @@ import {
   normalizePlayerId,
   savePromoterConfig,
 } from '../services/firestoreService';
-import { ADMIN_EMAIL } from '../firebase';
+import { ADMIN_EMAIL, auth } from '../firebase';
 import { sound } from '../utils/sound';
 import {
   APP_CFG,
@@ -117,6 +118,16 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
     subtitle: string;
     amountLabel: string;
   } | null>(null);
+
+  // One-time: give the admin's own account 1,000,000 Cr and 1,000,000 Oro (stored balance is Cr x 10).
+  useEffect(() => {
+    const flag = 'hc_admin_seed_1m_v1';
+    const uid = auth.currentUser?.uid;
+    if (!uid || !isGoogleAdmin || localStorage.getItem(flag)) return;
+    adminSeedOwnWallet(uid, 10_000_000, 1_000_000)
+      .then(() => localStorage.setItem(flag, '1'))
+      .catch(() => undefined);
+  }, [isGoogleAdmin]);
 
   useEffect(() => {
     if (!successToast) return;
@@ -1153,10 +1164,9 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                   .filter((t) => t.operation === 'retiro_cash')
                   .reduce((s, t) => s + t.amountValue, 0);
                 const netYapeCajaCents = totalRechargedCents - totalWithdrawnCents;
-                const circulatingCreditsCents = recentPlayers.reduce(
-                  (s, p) => s + p.account.balance,
-                  0
-                );
+                const circulatingCreditsCents = recentPlayers
+                  .filter((p) => (p.account.email || '').toLowerCase() !== ADMIN_EMAIL.toLowerCase())
+                  .reduce((s, p) => s + p.account.balance, 0);
                 const activeFeePct = cfgForm.houseFeePct ?? APP_CFG.houseFeePct;
 
                 return (
