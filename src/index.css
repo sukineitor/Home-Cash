@@ -556,3 +556,17 @@ h1, h2, h3, .font-display {
     transition: none !important;
   }
 }
+
+/* Rendimiento en celulares y pantallas táctiles: el desenfoque (backdrop-filter)
+   y muchas partículas animadas hacen lag en GPU móvil. Se quitan o reducen aquí. */
+@media (max-width: 768px), (pointer: coarse) {
+  *,
+  *::before,
+  *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .snow-puff {
+    display: none;
+  }
+}

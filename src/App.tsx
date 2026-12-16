@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Award,
   BookOpen,
@@ -38,21 +38,23 @@ import {
   type User as FirebaseUser,
 } from 'firebase/auth';
 import ludoCoverImg from './assets/images/ludo_gold_cover_1797350140789.jpg';
-import { AdminConsole } from './components/AdminConsole';
-import { ClawMachineView } from './components/ClawMachineView';
 import { MINI_GAMES, MiniGame } from './components/MiniGames';
 import type { MiniGameId } from './utils/miniOutcomes';
+
+// Vistas pesadas: se descargan solo cuando el jugador las abre (mejora la carga inicial en celulares).
+const AdminConsole = lazy(() => import('./components/AdminConsole').then((m) => ({ default: m.AdminConsole })));
+const ClawMachineView = lazy(() => import('./components/ClawMachineView').then((m) => ({ default: m.ClawMachineView })));
+const DiceBetGameView = lazy(() => import('./components/DiceBetGameView').then((m) => ({ default: m.DiceBetGameView })));
+const GameView = lazy(() => import('./components/GameView').then((m) => ({ default: m.GameView })));
+const ShopScreen = lazy(() => import('./components/ShopScreen').then((m) => ({ default: m.ShopScreen })));
+const TaiwanBingoView = lazy(() => import('./components/TaiwanBingoView').then((m) => ({ default: m.TaiwanBingoView })));
+const WheelBetView = lazy(() => import('./components/WheelBetView').then((m) => ({ default: m.WheelBetView })));
 import { CreditIcon } from './components/CreditIcon';
-import { DiceBetGameView } from './components/DiceBetGameView';
 import { FriendsScreen } from './components/FriendsScreen';
-import { GameView } from './components/GameView';
 import { LoadingSplash } from './components/LoadingSplash';
 import { PlayLobby } from './components/PlayLobby';
 import { PromoterChatBubble } from './components/PromoterChatBubble';
-import { ShopScreen } from './components/ShopScreen';
 import { Snowfall } from './components/Snowfall';
-import { TaiwanBingoView } from './components/TaiwanBingoView';
-import { WheelBetView } from './components/WheelBetView';
 import { ADMIN_EMAIL, auth, googleProvider } from './firebase';
 import {
   addCloudMovement,
@@ -1787,6 +1789,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen">
+      <Suspense fallback={null}>
       {showSplash && <LoadingSplash onFinish={handleSplashFinish} />}
       {loadingGame && (
         <div className="fixed inset-0 z-[150] flex flex-col items-center justify-center bg-[#020b22]/95 px-4 text-center backdrop-blur-md">
@@ -3620,6 +3623,7 @@ export default function App() {
           initialUnlocked={isGoogleAdmin}
         />
       )}
+      </Suspense>
     </div>
   );
 }
