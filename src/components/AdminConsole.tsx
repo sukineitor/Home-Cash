@@ -725,6 +725,43 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
               </div>
             )}
 
+            {/* RESUMEN DE HOY */}
+            {(() => {
+              const start = new Date();
+              start.setHours(0, 0, 0, 0);
+              const today = treasuryLogs.filter((t) => t.createdAt >= start.getTime());
+              const recharged = today
+                .filter((t) => t.operation === 'recarga_cash')
+                .reduce((sum, t) => sum + t.amountValue, 0);
+              const withdrawn = today
+                .filter((t) => t.operation === 'retiro_cash')
+                .reduce((sum, t) => sum + t.amountValue, 0);
+              const coinsGiven = today
+                .filter((t) => t.operation === 'recarga_coins')
+                .reduce((sum, t) => sum + t.amountValue, 0);
+              const stats = [
+                { label: 'Recargas hoy', value: formatMoney(recharged), color: '#15803d' },
+                { label: 'Retiros hoy', value: formatMoney(withdrawn), color: '#b91c1c' },
+                { label: 'Oro entregado', value: `🪙 ${formatCoins(coinsGiven)}`, color: '#a16207' },
+                { label: 'Movimientos', value: String(today.length), color: '#1e3a8a' },
+              ];
+              return (
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {stats.map((st) => (
+                    <div
+                      key={st.label}
+                      className="rounded-2xl border border-black/10 bg-white/85 px-3 py-2.5 shadow-sm"
+                    >
+                      <div className="text-[11px] font-bold text-black/55">{st.label}</div>
+                      <div className="mt-0.5 text-base font-black" style={{ color: st.color }}>
+                        {st.value}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              );
+            })()}
+
             {/* RECARGAR OR RETIRAR VIEW */}
             {(tab === 'recarga' || tab === 'retiro') && (
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
