@@ -766,6 +766,11 @@ export default function App() {
     const effectiveBetKind: BetKind = isLocal ? 'free' : opts.betKind;
     const effectiveStake = isLocal ? 0 : opts.stakeAmount;
 
+    if (opts.gameMode !== 'classic' && effectiveBetKind !== 'free') {
+      showToast('Supervivencia se juega sin apuesta.');
+      return;
+    }
+
     if (effectiveBetKind === 'cash' && effectiveStake > 0) {
       if (currentUser.excludedUntil > Date.now()) {
         showToast('Tus apuestas están pausadas. Usa 🪙 o Libre.');
@@ -947,12 +952,7 @@ export default function App() {
       const { playerCount, gameMode } = activeMatch;
       const cashStake = betKind === 'cash' ? stakeAmount : 0;
       const bonusCoins = isLocal ? 0 : calculateCoinReward(won, playerCount, cashStake, quitting);
-      const modeLabel =
-        gameMode === 'timed_3'
-          ? 'Supervivencia 3m'
-          : gameMode === 'timed_5'
-            ? 'Supervivencia 5m'
-            : 'Clásico';
+      const modeLabel = gameMode === 'timed_5' ? 'Supervivencia 5m' : 'Clásico';
 
       const nextPlayed = currentUser.played + 1;
       const nextWins = currentUser.wins + (won ? 1 : 0);
@@ -3468,11 +3468,7 @@ export default function App() {
                 {waitingRoom.mode === 'friends' ? 'Sala Privada de Amigos' : 'Buscando Jugadores...'}
               </h2>
               <p className="mt-1 text-xs text-[#bfe0cd]">
-                {waitingRoom.gameMode === 'timed_3'
-                  ? 'Supervivencia 3m'
-                  : waitingRoom.gameMode === 'timed_5'
-                    ? 'Supervivencia 5m'
-                    : 'Clásico'}{' '}
+                {waitingRoom.gameMode === 'timed_5' ? 'Supervivencia 5m' : 'Clásico'}{' '}
                 · {waitingRoom.playerCount}P ·{' '}
                 {waitingRoom.betKind === 'cash'
                   ? formatCreditsLabel(waitingRoom.stakeAmount)

@@ -469,7 +469,8 @@ service cloud.firestore {
         && data.roomCode is string && data.roomCode.size() == 6 && data.roomCode.matches('^[A-Z0-9]{6}$')
         && isValidId(data.hostUid)
         && data.mode in ['online', 'friends']
-        && data.gameMode in ['classic', 'timed_3', 'timed_5']
+        && data.gameMode in ['classic', 'timed_5']
+        && (data.gameMode == 'classic' || data.betKind == 'free')
         && data.betKind in ['free', 'coins', 'cash']
         && (
           (data.betKind == 'free' && data.stakeAmount == 0) ||
@@ -566,7 +567,7 @@ service cloud.firestore {
               && incoming().winnerUid in existing().participantUids
               && (
                 incoming().winnerUid != request.auth.uid
-                || existing().gameMode != 'classic'
+                || (existing().gameMode != 'classic' && existing().betKind == 'free')
                 || isValidClassicFinish()
               ))
           ))

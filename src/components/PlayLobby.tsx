@@ -77,28 +77,6 @@ const MODE_OPTIONS: {
     ),
   },
   {
-    id: 'timed_3',
-    label: 'Supervivencia',
-    sub: '3:00 · Rápido',
-    tileCls:
-      'border-t border-red-400/35 from-[#991b1b] via-[#5b0d0d] to-[#1a0407] shadow-[0_6px_0_#2b0509] text-white',
-    activeRing: 'ring-3 ring-[#ef4444] scale-[1.02]',
-    icon: (
-      <div className="relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border border-red-400/70 bg-black/50 shadow-[0_0_12px_rgba(239,68,68,0.45)]">
-        <Skull className="h-6 w-6 text-[#fca5a5]" />
-        <img
-          src={survivalEmblemImg}
-          alt="Supervivencia 3m"
-          referrerPolicy="no-referrer"
-          onError={(e) => {
-            e.currentTarget.style.display = 'none';
-          }}
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-      </div>
-    ),
-  },
-  {
     id: 'timed_5',
     label: 'Supervivencia',
     sub: '5:00 · Extremo',

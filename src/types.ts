@@ -19,7 +19,7 @@ export type AppScreen =
   | 'account';
 export type PlayerCount = 2 | 3 | 4;
 export type TableOpponentMode = 'online' | 'friends' | 'bots' | 'local';
-export type GameMode = 'classic' | 'timed_3' | 'timed_5';
+export type GameMode = 'classic' | 'timed_5';
 export type BetKind = 'free' | 'coins' | 'cash';
 export type ArcadeGameType =
   | 'claw'

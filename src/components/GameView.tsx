@@ -155,7 +155,7 @@ export const GameView: React.FC<GameViewProps> = ({
   const isRemoteMatch = Boolean(roomId && currentUid && initialRoom);
   const isLocalMode = opponentMode === 'local';
   const isTimedMode = gameMode !== 'classic';
-  const matchDurationMs = gameMode === 'timed_3' ? 180000 : gameMode === 'timed_5' ? 300000 : 0;
+  const matchDurationMs = gameMode === 'timed_5' ? 300000 : 0;
 
   const [seats] = useState<PlayerSeatInfo[]>(() => {
     if (initialRoom && initialRoom.seats.length > 0) {
