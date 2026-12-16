@@ -2248,20 +2248,7 @@ export default function App() {
                       onClick={handleOpenClaw}
                       className="group relative aspect-[4/3] w-full overflow-hidden rounded-[24px] border-2 border-[#38bdf8]/55 bg-gradient-to-b from-[#072b4d] via-[#04172b] to-[#020d1a] text-left shadow-[0_14px_32px_rgba(0,0,0,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ffd166] cursor-pointer"
                     >
-                      <div className="flex h-full w-full flex-col items-center justify-center pb-14">
-                        <div className="relative flex h-28 w-44 flex-col items-center justify-between rounded-2xl border-2 border-[#60a5fa]/60 bg-black/35 p-2.5 shadow-inner">
-                          <div className="h-1.5 w-full rounded-full bg-[#38bdf8]/40" />
-                          <div className="-mt-1 text-3xl transition-transform duration-300 group-hover:translate-y-1">
-                            🪝
-                          </div>
-                          <div className="flex items-center gap-2 text-2xl">
-                            <span>🧸</span>
-                            <span>🪙</span>
-                            <span>💎</span>
-                            <span>🐉</span>
-                          </div>
-                        </div>
-                      </div>
+                      <img src="/game-art/garra.svg" alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#020e1c]/95 via-[#020e1c]/20 to-transparent" />
                       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4">
                         <div className="min-w-0">
@@ -2269,7 +2256,7 @@ export default function App() {
                             GARRA GOLD
                           </div>
                           <div className="mt-0.5 text-xs font-bold text-[#93c5fd]">
-                            Solo Créditos · Peluches de Oro y 5× Cr
+                            Oro o Créditos · Premios hasta 8×
                           </div>
                         </div>
                         <span className="shrink-0 rounded-xl bg-[#ffd166] px-3 py-1.5 text-xs font-black text-[#2a1b00] shadow-md transition-transform group-hover:scale-105">
@@ -2284,25 +2271,7 @@ export default function App() {
                       onClick={handleOpenTaiwanBingo}
                       className="group relative aspect-[4/3] w-full overflow-hidden rounded-[24px] border-2 border-[#f43f5e]/55 bg-gradient-to-b from-[#6d0b1d] via-[#340611] to-[#1a0309] text-left shadow-[0_14px_32px_rgba(0,0,0,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ffd166] cursor-pointer"
                     >
-                      <div className="flex h-full w-full flex-col items-center justify-center pb-14">
-                        <div className="relative flex h-28 w-44 flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-[#ffd166]/65 bg-black/40 p-2.5 shadow-inner">
-                          <div className="flex items-center gap-1.5 text-2xl">
-                            <span>🍒</span>
-                            <span>🍉</span>
-                            <span>🔔</span>
-                            <span>⭐</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <span className="h-3 w-3 rounded-full bg-[#ffd166] shadow-[0_0_8px_#ffd166]" />
-                            <span className="h-3 w-3 rounded-full bg-[#5ee69a] shadow-[0_0_8px_#5ee69a]" />
-                            <span className="h-3 w-3 rounded-full bg-[#38bdf8] shadow-[0_0_8px_#38bdf8]" />
-                            <span className="h-3 w-3 rounded-full bg-[#f43f5e] shadow-[0_0_8px_#f43f5e]" />
-                          </div>
-                          <div className="rounded-md bg-[#ffd166]/20 px-2 py-0.5 font-mono text-[10px] font-black text-[#ffd166]">
-                            AUMENTA HASTA 3× · PAGA 10×
-                          </div>
-                        </div>
-                      </div>
+                      <img src="/game-art/bingo.svg" alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1f040a]/95 via-[#1f040a]/20 to-transparent" />
                       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4">
                         <div className="min-w-0">
@@ -2325,16 +2294,7 @@ export default function App() {
                       onClick={handleOpenDice}
                       className="group relative aspect-[4/3] w-full overflow-hidden rounded-[24px] border-2 border-[#ffd166]/55 bg-gradient-to-b from-[#13134e] via-[#070726] to-[#040414] text-left shadow-[0_14px_32px_rgba(0,0,0,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ffd166] cursor-pointer"
                     >
-                      <div className="flex h-full w-full flex-col items-center justify-center pb-14">
-                        <div className="flex items-center gap-4">
-                          <div className="flex h-16 w-16 -rotate-6 items-center justify-center rounded-2xl border-2 border-[#fef08a] bg-gradient-to-br from-[#fff7d1] via-[#ffd166] to-[#b45309] text-3xl font-black text-[#2c1800] shadow-xl transition-transform group-hover:rotate-0">
-                            ⚄
-                          </div>
-                          <div className="flex h-16 w-16 rotate-6 items-center justify-center rounded-2xl border-2 border-[#fde68a] bg-gradient-to-br from-white via-[#f3e8d2] to-[#d6c29f] text-3xl font-black text-[#7f1d1d] shadow-xl transition-transform group-hover:rotate-0">
-                            ⚃
-                          </div>
-                        </div>
-                      </div>
+                      <img src="/game-art/dados.svg" alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030313]/95 via-[#030313]/20 to-transparent" />
                       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4">
                         <div className="min-w-0">
