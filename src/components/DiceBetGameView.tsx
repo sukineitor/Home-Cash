@@ -7,7 +7,6 @@ import {
 } from '../services/firestoreService';
 import {
   LiveTableBetEntry,
-  generateDiceBotBets,
 } from '../utils/liveTableFeed';
 import { sound } from '../utils/sound';
 import { formatCoins, formatCredits, formatCreditsLabel } from '../utils/storage';
@@ -203,22 +202,6 @@ export const DiceBetGameView: React.FC<DiceBetGameViewProps> = ({
   const [userLiveEntry, setUserLiveEntry] = useState<LiveTableBetEntry | null>(
     null
   );
-  const roundSeqRef = useRef<number>(1);
-  const [botFeed, setBotFeed] = useState<LiveTableBetEntry[]>(() =>
-    generateDiceBotBets(1, communityNames, username).map((b, i) =>
-      i < 4
-        ? {
-            ...b,
-            status: Math.random() < 0.45 ? 'won' : 'lost',
-            multiplierBps: b.pickKind === 'seven' || b.pickKind === 'double' ? 500 : 200,
-            payoutAmount:
-              Math.random() < 0.45
-                ? b.stakeAmount * (b.pickKind === 'seven' || b.pickKind === 'double' ? 5 : 2)
-                : 0,
-          }
-        : b
-    )
-  );
   const [cloudFeed, setCloudFeed] = useState<CloudLiveBetDoc[]>([]);
   const mountedRef = useRef(true);
   const tickTimerRef = useRef<number | null>(null);
@@ -233,29 +216,6 @@ export const DiceBetGameView: React.FC<DiceBetGameViewProps> = ({
     };
   }, []);
 
-  // Continuous live bets stream (bots always active even when solo)
-  useEffect(() => {
-    const interval = window.setInterval(() => {
-      roundSeqRef.current += 1;
-      const fresh = generateDiceBotBets(
-        roundSeqRef.current,
-        communityNames,
-        username
-      ).slice(0, 3).map((b) => {
-        const rollWon = Math.random() < (b.pickKind === 'seven' || b.pickKind === 'double' ? 0.22 : 0.44);
-        const mult = b.pickKind === 'seven' || b.pickKind === 'double' ? 5 : 2;
-        return {
-          ...b,
-          status: rollWon ? ('won' as const) : ('lost' as const),
-          multiplierBps: rollWon ? mult * 100 : 0,
-          payoutAmount: rollWon ? b.stakeAmount * mult : 0,
-          updatedAt: Date.now(),
-        };
-      });
-      setBotFeed((prev) => [...fresh, ...prev].slice(0, 12));
-    }, 3400);
-    return () => window.clearInterval(interval);
-  }, [communityNames, username]);
 
   useEffect(() => {
     if (!isCloudMode) {
@@ -294,9 +254,9 @@ export const DiceBetGameView: React.FC<DiceBetGameViewProps> = ({
       }));
     const list: LiveTableBetEntry[] = [];
     if (userLiveEntry) list.push(userLiveEntry);
-    list.push(...mappedCloud, ...botFeed);
+    list.push(...mappedCloud);
     return list.slice(0, 14);
-  }, [botFeed, cloudFeed, user.uid, userLiveEntry]);
+  }, [cloudFeed, user.uid, userLiveEntry]);
 
   const handleRoll = async () => {
     if (rolling) return;

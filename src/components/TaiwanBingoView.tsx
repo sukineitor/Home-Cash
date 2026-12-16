@@ -8,7 +8,6 @@ import {
 } from '../services/firestoreService';
 import {
   LiveTableBetEntry,
-  generateTaiwanBingoBotEntry,
 } from '../utils/liveTableFeed';
 import { sound } from '../utils/sound';
 import { formatCoins, formatCredits, formatCreditsLabel } from '../utils/storage';
@@ -139,13 +138,9 @@ export const TaiwanBingoView: React.FC<TaiwanBingoViewProps> = ({
   } | null>(null);
   const [winCelebration, setWinCelebration] = useState<WinCelebrationData | null>(null);
 
-  // Live bets feed (bots + cloud)
-  const [botFeed, setBotFeed] = useState<LiveTableBetEntry[]>(() =>
-    Array.from({ length: 6 }, (_, i) => generateTaiwanBingoBotEntry(i + 1, communityNames, username))
-  );
+  // Live bets feed: real players only
   const [cloudFeed, setCloudFeed] = useState<LiveTableBetEntry[]>([]);
   const [userEntries, setUserEntries] = useState<LiveTableBetEntry[]>([]);
-  const botSeqRef = useRef(10);
   const timersRef = useRef<number[]>([]);
 
   const clearTimers = () => {
@@ -156,16 +151,6 @@ export const TaiwanBingoView: React.FC<TaiwanBingoViewProps> = ({
   useEffect(() => {
     return () => clearTimers();
   }, []);
-
-  // Continuous live bots feed
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      botSeqRef.current += 1;
-      const entry = generateTaiwanBingoBotEntry(botSeqRef.current, communityNames, username);
-      setBotFeed((prev) => [entry, ...prev].slice(0, 10));
-    }, 3600);
-    return () => window.clearInterval(id);
-  }, [communityNames, username]);
 
   // Real cloud feed
   useEffect(() => {
@@ -193,10 +178,10 @@ export const TaiwanBingoView: React.FC<TaiwanBingoViewProps> = ({
   }, [isCloudMode, user.uid]);
 
   const combinedLiveEntries = useMemo(() => {
-    return [...userEntries, ...cloudFeed, ...botFeed]
+    return [...userEntries, ...cloudFeed]
       .sort((a, b) => b.updatedAt - a.updatedAt)
       .slice(0, 14);
-  }, [userEntries, cloudFeed, botFeed]);
+  }, [userEntries, cloudFeed]);
 
   // Chase LED ring animation during ball drop
   useEffect(() => {
