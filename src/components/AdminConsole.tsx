@@ -632,7 +632,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
 
             {/* iOS Segmented Tab Bar */}
             <div
-              className="grid grid-cols-5 gap-1 rounded-[18px] p-1.5 backdrop-blur-2xl"
+              className="grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-[18px] p-1.5 backdrop-blur-2xl"
               style={{
                 background: 'rgba(255,255,255,0.22)',
                 border: '1px solid rgba(255,255,255,0.28)',

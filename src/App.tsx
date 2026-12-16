@@ -151,7 +151,11 @@ interface ActiveMatch {
 export default function App() {
   const [showSplash, setShowSplash] = useState(true);
   const [db, setDb] = useState<UsersDB>(() => loadDB());
-  const [sessionUser, setSessionUser] = useState<string | null>(() => loadSession());
+  // Sin acceso con apodo: la sesión local ya no se usa; el acceso es solo con Google.
+  const [sessionUser, setSessionUser] = useState<string | null>(null);
+  useEffect(() => {
+    saveSession(null);
+  }, []);
   const [screen, setScreen] = useState<AppScreen>('home');
 
   // Firebase Google Auth & Cloud Sync state
@@ -178,24 +182,6 @@ export default function App() {
 
   // Auth form state
   const [authErr, setAuthErr] = useState('');
-  const [guestName, setGuestName] = useState('');
-
-  // Modo local: entra sin cuenta de Google con un apodo (datos en este navegador).
-  const handleGuestStart = () => {
-    const clean = maskProfanity(guestName).slice(0, 24).trim();
-    if (clean.length < 2) {
-      setAuthErr('Escribe un apodo de al menos 2 caracteres.');
-      return;
-    }
-    setAuthErr('');
-    if (!db.users[clean]) {
-      updateDB((draft) => {
-        draft.users[clean] = hydrateUserAccount({ created: Date.now() }, clean);
-      });
-    }
-    saveSession(clean);
-    setSessionUser(clean);
-  };
 
   // Movements filter
   const [movFilter, setMovFilter] = useState<'all' | MovementKind>('all');
@@ -304,7 +290,7 @@ export default function App() {
         setCloudUsername(null);
         setCloudMovs([]);
         // Conserva la sesión de modo local (sin cuenta de Google) al recargar.
-        setSessionUser(loadSession());
+        setSessionUser(null);
         setShowAdminConsole(false);
       }
       setAuthReady(true);
@@ -537,7 +523,7 @@ export default function App() {
       } else if (code === 'auth/network-request-failed') {
         setAuthErr('Sin conexión con Google. Revisa tu internet e intenta de nuevo.');
       } else {
-        setAuthErr('No se pudo conectar con Google. Intenta de nuevo.');
+        setAuthErr(`No se pudo conectar con Google (${code || msg.slice(0, 60) || 'sin detalle'}). Intenta de nuevo.`);
       }
     } finally {
       setAuthBusy(false);
@@ -1506,8 +1492,9 @@ export default function App() {
           ? `✅ Nombre actualizado (${Math.max(0, APP_CFG.freeNameChanges - nextUsed)} gratis restantes)`
           : `✅ Nombre actualizado (-${formatCreditsLabel(APP_CFG.nameChangeCostCents)})`
       );
-    } catch {
-      showToast('No se pudo actualizar el nombre.');
+    } catch (err) {
+      const detail = (err as { code?: string })?.code || (err instanceof Error ? err.message.slice(0, 80) : '');
+      showToast(`No se pudo actualizar el nombre${detail ? ` (${detail})` : ''}.`);
     } finally {
       setNameSaving(false);
     }
@@ -1948,7 +1935,7 @@ export default function App() {
               </span>
             </div>
             <p className="mt-1.5 text-xs text-[#bfe0cd]">
-              Clásico · Supervivencia 3/5m · 2–4 jugadores
+              Clásico · Supervivencia 5m · 2–4 jugadores
             </p>
 
             <div className="mt-6 space-y-2.5">
@@ -1977,26 +1964,6 @@ export default function App() {
                   />
                 </svg>
                 <span>{authBusy ? 'Conectando…' : 'Continuar con Google'}</span>
-              </button>
-              <div className="flex items-center gap-2 pt-2 text-[11px] text-[#bfe0cd]/70">
-                <span className="h-px flex-1 bg-white/15" />
-                o juega sin cuenta
-                <span className="h-px flex-1 bg-white/15" />
-              </div>
-              <input
-                value={guestName}
-                onChange={(e) => setGuestName(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleGuestStart()}
-                maxLength={24}
-                placeholder="Tu apodo"
-                className="min-h-[46px] w-full rounded-2xl border border-white/20 bg-black/30 px-4 text-sm font-bold text-white placeholder:text-white/40 outline-none focus:border-[#ffd166]"
-              />
-              <button
-                type="button"
-                onClick={handleGuestStart}
-                className="min-h-[46px] w-full rounded-2xl bg-gradient-to-b from-[#ffe89e] via-[#ffd166] to-[#b8760b] px-4 text-sm font-black text-[#2a1b00] shadow-[0_5px_0_#7a4f08] transition active:translate-y-0.5 cursor-pointer"
-              >
-                Entrar
               </button>
             </div>
             {authErr && <p className="mt-3 text-xs font-medium text-[#ff8a8a]">{authErr}</p>}
