@@ -2965,6 +2965,45 @@ export default function App() {
 
                   {accountTab === 'perfil' ? (
                     <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                      {/* Resumen: saldos y partidas por juego */}
+                      <div className="space-y-3 rounded-[22px] border border-[#ffd166]/35 bg-gradient-to-b from-[#1b1f4f]/95 to-[#0a0c24]/95 p-4 shadow-xl lg:col-span-2">
+                        <div className="grid grid-cols-2 gap-2">
+                          <div className="rounded-2xl border border-[#ffd166]/40 bg-black/30 p-3">
+                            <div className="text-[11px] font-bold text-[#bfe0cd]">Oro (se gana jugando)</div>
+                            <div className="mt-0.5 text-xl font-black text-[#ffd166]">🪙 {formatCoins(currentUser.coins)}</div>
+                          </div>
+                          <div className="rounded-2xl border border-[#7dd3fc]/40 bg-black/30 p-3">
+                            <div className="text-[11px] font-bold text-[#bfe0cd]">Créditos (con admin)</div>
+                            <div className="mt-0.5 text-xl font-black text-[#7dd3fc]">{formatCreditsLabel(currentUser.balance)}</div>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                          {[
+                            { label: 'Garra Gold', value: currentUser.clawPlayed || 0, img: '/game-art/garra.svg' },
+                            { label: 'Bingo', value: currentUser.bingoPlayed || 0, img: '/game-art/bingo.svg' },
+                            { label: 'Dados, rueda y minijuegos', value: currentUser.arcadePlayed || 0, img: '/game-art/slots.svg' },
+                            {
+                              label: 'Ludo Gold',
+                              value: Math.max(
+                                0,
+                                currentUser.played -
+                                  (currentUser.clawPlayed || 0) -
+                                  (currentUser.bingoPlayed || 0) -
+                                  (currentUser.arcadePlayed || 0)
+                              ),
+                              img: ludoCoverImg,
+                            },
+                          ].map((g) => (
+                            <div key={g.label} className="overflow-hidden rounded-2xl border border-white/15 bg-black/35">
+                              <img src={g.img} alt="" className="h-20 w-full object-cover" />
+                              <div className="p-2">
+                                <div className="text-[10px] font-bold text-[#bfe0cd]">{g.label}</div>
+                                <div className="text-lg font-black text-white">{g.value}</div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
                       {/* Left Column: Avatar, Name, Reference ID, Level & Stats */}
                       <div className="space-y-3 rounded-[22px] border border-[#ffd166]/35 bg-gradient-to-b from-[#0d0d3b]/95 to-[#06061e]/95 p-4 shadow-xl">
                         {/* Player Hero Header */}
