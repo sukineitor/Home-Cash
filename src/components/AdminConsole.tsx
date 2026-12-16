@@ -121,7 +121,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
 
   // One-time: give the admin's own account 1,000,000 Cr and 1,000,000 Oro (stored balance is Cr x 10).
   useEffect(() => {
-    const flag = 'hc_admin_seed_1m_v1';
+    const flag = 'hc_admin_seed_1m_v2';
     const uid = auth.currentUser?.uid;
     if (!uid || !isGoogleAdmin || localStorage.getItem(flag)) return;
     adminSeedOwnWallet(uid, 10_000_000, 1_000_000)

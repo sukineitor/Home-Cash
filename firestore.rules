@@ -63,8 +63,8 @@ service cloud.firestore {
         && data.email is string && data.email.size() <= 120
         && data.photoURL is string && data.photoURL.size() <= 500
         && isValidPlayerId(data.playerId)
-        && data.balance is number && data.balance >= 0
-        && data.coins is number && data.coins >= 0
+        && data.balance is number && data.balance >= 0 && data.balance <= 1000000000000
+        && data.coins is number && data.coins >= 0 && data.coins <= 1000000000000
         && data.kyc in ['none', 'pending', 'verified']
         && data.played is number && data.played >= 0
         && data.wins is number && data.wins >= 0
@@ -646,8 +646,8 @@ service cloud.firestore {
             'claimedMissions', 'dailyMissions', 'creditsSpent', 'clawPlayed', 'bingoPlayed', 'arcadePlayed',
             'nameChangesUsed', 'lastClaimRoomId', 'lastMinesGameId', 'lastArcadeGameId', 'lastArcadeGameAt', 'createdAt', 'updatedAt'
           ])
-          && data.balance is number && data.balance >= 0
-          && data.coins is number && data.coins >= 0
+          && data.balance is number && data.balance >= 0 && data.balance <= 1000000000000
+          && data.coins is number && data.coins >= 0 && data.coins <= 1000000000000
           && data.played is number && data.played >= 0
           && data.wins is number && data.wins >= 0
           && data.kyc in ['none', 'pending', 'verified']
