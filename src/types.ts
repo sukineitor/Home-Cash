@@ -91,6 +91,12 @@ export type BoardThemeId =
   | 'peli_magia'
   | 'peli_cine'
   | 'peli_terror'
+  | 'aurora'
+  | 'jade_imperial'
+  | 'flor_cerezo'
+  | 'desierto_dorado'
+  | 'medianoche_plata'
+  | 'caribe_turquesa'
   | 'peli_western';
 export type PieceStyleId =
   | 'clasica'

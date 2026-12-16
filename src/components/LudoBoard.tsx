@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import survivalEmblemImg from '../assets/images/survival_mode_emblem_1797247874485.jpg';
 import { BoardThemeId, CaptureEvent, GoalEvent, LudoState, PieceStyleId } from '../types';
 import {
@@ -10,6 +10,7 @@ import {
   KILL_QUAD,
   QUAD,
   STAR_ONLY_INDICES,
+  BASE,
   cellForPiece,
   getArenaConfig,
   legalMoves,
@@ -1359,7 +1360,130 @@ const BOARD_THEMES: Record<BoardThemeId, ThemePalette> = {
     centerCircleFill: '#78350f',
     centerCircleStroke: '#fde68a',
   },
+  aurora: {
+    outerWrap: 'from-[#0d9488] via-[#4c1d95] to-[#1e1b4b] ring-[#5eead4]/80',
+    innerBorder: 'bg-[#0b1d2e] ring-[#5eead4]/40',
+    boardFill: '#0f2a3d',
+    cellFill: '#16405a',
+    cellStroke: '#2dd4bf',
+    starCellFill: '#a78bfa',
+    starCellStroke: '#ddd6fe',
+    starIconColor: '#f0abfc',
+    quadInnerFill: '#0b1d2e',
+    quadInnerStroke: '#5eead4',
+    quadFillOpacity: 0.8,
+    centerCircleFill: '#0b1d2e',
+    centerCircleStroke: '#a78bfa',
+  },
+  jade_imperial: {
+    outerWrap: 'from-[#065f46] via-[#047857] to-[#78350f] ring-[#fbbf24]/80',
+    innerBorder: 'bg-[#f3fbf6] ring-[#047857]/40',
+    boardFill: '#ecf8f1',
+    cellFill: '#ffffff',
+    cellStroke: '#6ee7b7',
+    starCellFill: '#fbbf24',
+    starCellStroke: '#92400e',
+    starIconColor: '#78350f',
+    quadInnerFill: '#f7fdf9',
+    quadInnerStroke: '#047857',
+    quadFillOpacity: 0.92,
+    centerCircleFill: '#065f46',
+    centerCircleStroke: '#fbbf24',
+  },
+  flor_cerezo: {
+    outerWrap: 'from-[#f9a8d4] via-[#ec4899] to-[#9d174d] ring-[#fdf2f8]/85',
+    innerBorder: 'bg-[#fff1f7] ring-[#be185d]/35',
+    boardFill: '#fff1f7',
+    cellFill: '#ffffff',
+    cellStroke: '#f9a8d4',
+    starCellFill: '#fb7185',
+    starCellStroke: '#9f1239',
+    starIconColor: '#fff1f2',
+    quadInnerFill: '#fff7fb',
+    quadInnerStroke: '#f472b6',
+    quadFillOpacity: 0.9,
+    centerCircleFill: '#be185d',
+    centerCircleStroke: '#fdf2f8',
+  },
+  desierto_dorado: {
+    outerWrap: 'from-[#b45309] via-[#92400e] to-[#451a03] ring-[#fcd34d]/80',
+    innerBorder: 'bg-[#2b1a0a] ring-[#fcd34d]/40',
+    boardFill: '#3b2410',
+    cellFill: '#5a3a1c',
+    cellStroke: '#d97706',
+    starCellFill: '#fcd34d',
+    starCellStroke: '#92400e',
+    starIconColor: '#451a03',
+    quadInnerFill: '#2b1a0a',
+    quadInnerStroke: '#fbbf24',
+    quadFillOpacity: 0.85,
+    centerCircleFill: '#451a03',
+    centerCircleStroke: '#fcd34d',
+  },
+  medianoche_plata: {
+    outerWrap: 'from-[#334155] via-[#0f172a] to-[#020617] ring-[#cbd5e1]/75',
+    innerBorder: 'bg-[#0b1020] ring-[#cbd5e1]/35',
+    boardFill: '#111827',
+    cellFill: '#1f2937',
+    cellStroke: '#64748b',
+    starCellFill: '#e2e8f0',
+    starCellStroke: '#475569',
+    starIconColor: '#0f172a',
+    quadInnerFill: '#0b1020',
+    quadInnerStroke: '#94a3b8',
+    quadFillOpacity: 0.85,
+    centerCircleFill: '#1e293b',
+    centerCircleStroke: '#e2e8f0',
+  },
+  caribe_turquesa: {
+    outerWrap: 'from-[#0891b2] via-[#0e7490] to-[#164e63] ring-[#fef08a]/80',
+    innerBorder: 'bg-[#ecfeff] ring-[#0e7490]/35',
+    boardFill: '#cffafe',
+    cellFill: '#ffffff',
+    cellStroke: '#22d3ee',
+    starCellFill: '#fde047',
+    starCellStroke: '#a16207',
+    starIconColor: '#854d0e',
+    quadInnerFill: '#f0fdff',
+    quadInnerStroke: '#06b6d4',
+    quadFillOpacity: 0.9,
+    centerCircleFill: '#0e7490',
+    centerCircleStroke: '#fef08a',
+  },
 };
+
+// Mueve cada ficha una casilla por vez hacia su posición real, para que en el
+// teléfono del rival se vea el recorrido (y la captura de regreso a la base)
+// en lugar de un salto.
+const STEP_MS = 170;
+function stepToward(p: number, t: number): number {
+  if (p === BASE) return 0;
+  if (t === BASE) return p - 1;
+  return t > p ? p + 1 : p - 1;
+}
+function useSteppedPieces(target: number[][]): number[][] {
+  const [shown, setShown] = useState<number[][]>(target);
+  const targetRef = useRef(target);
+  targetRef.current = target;
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setShown((prev) => {
+        let changed = false;
+        const next = prev.map((seat, s) =>
+          seat.map((p, i) => {
+            const t = targetRef.current[s]?.[i] ?? p;
+            if (p === t) return p;
+            changed = true;
+            return stepToward(p, t);
+          })
+        );
+        return changed ? next : prev;
+      });
+    }, STEP_MS);
+    return () => window.clearInterval(id);
+  }, []);
+  return shown;
+}
 
 export const LudoBoard: React.FC<LudoBoardProps> = React.memo(({
   state,
@@ -1392,6 +1516,7 @@ export const LudoBoard: React.FC<LudoBoardProps> = React.memo(({
   const centerMid = viewSize / 2;
   const cellRectSize = cell - 4;
   const basePieceScale = isKillArena ? 1.05 : 1;
+  const shownPieces = useSteppedPieces(state.pieces);
 
   const legal =
     canInteract && state.phase === 'move' ? new Set(legalMoves(state)) : new Set<number>();
@@ -1409,7 +1534,7 @@ export const LudoBoard: React.FC<LudoBoardProps> = React.memo(({
 
   const groups: Record<string, PieceRenderItem[]> = {};
   state.colors.forEach((color, seat) => {
-    state.pieces[seat].forEach((pos, pieceId) => {
+    (shownPieces[seat] ?? state.pieces[seat]).forEach((pos, pieceId) => {
       const [gx, gy] = cellForPiece(color, pos, pieceId, state.arena);
       const cellKey = `${gx.toFixed(2)},${gy.toFixed(2)}`;
       if (!groups[cellKey]) groups[cellKey] = [];
@@ -2902,7 +3027,7 @@ export const LudoBoard: React.FC<LudoBoardProps> = React.memo(({
                 <g
                   key={pieceKey}
                   className={`ludo-piece-group ${item.isLegal ? 'legal cursor-pointer' : ''}`}
-                  style={{ transform: `translate(${cx}px, ${cy}px)` }}
+                  style={{ transform: `translate(${cx}px, ${cy}px)`, transition: `transform ${STEP_MS}ms linear` }}
                   onClick={() => {
                     if (item.isLegal && !previewMode) onSelectPiece(item.pieceId);
                   }}

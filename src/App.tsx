@@ -2935,7 +2935,7 @@ export default function App() {
                   id: 'm_arcade_5',
                   icon: '🎲',
                   title: 'Rey del Azar',
-                  desc: 'Completa 5 rondas en Dados o Rueda',
+                  desc: 'Completa 5 rondas en Dados, Rueda o minijuegos',
                   val: currentUser.arcadePlayed || 0,
                   target: 5,
                   rewardCoins: 150,
