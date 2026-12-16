@@ -55,7 +55,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
   return (
     <div className="space-y-3">
       {/* Compact Header with Copy ID + Toggleable + Add Button */}
-      <div className="flex items-center justify-between gap-2 rounded-[20px] border-2 border-[#ffd166]/60 bg-gradient-to-br from-[#2a1d04]/90 via-[#0d3b26]/95 to-[#062216]/95 p-3.5 shadow-xl">
+      <div className="flex items-center justify-between gap-2 rounded-[20px] border-2 border-[#ffd166]/60 bg-gradient-to-br from-[#2a1d04]/90 via-[#0d0d3b]/95 to-[#060622]/95 p-3.5 shadow-xl">
         <button
           type="button"
           onClick={handleCopy}
@@ -153,7 +153,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                     onClick={() => onInviteFriend({ username: fname, playerId: acc.playerId })}
                     aria-label={`Invitar a ${fname}`}
                     title="Invitar a mesa"
-                    className="inline-flex h-8 items-center gap-1 rounded-xl bg-gradient-to-b from-[#1d7a4a] to-[#0f5132] px-2.5 text-[11px] font-bold text-white shadow-[0_2px_0_#0a3a23] active:translate-y-0.5 cursor-pointer"
+                    className="inline-flex h-8 items-center gap-1 rounded-xl bg-gradient-to-b from-[#1d1d7a] to-[#0f0f51] px-2.5 text-[11px] font-bold text-white shadow-[0_2px_0_#0a0a3a] active:translate-y-0.5 cursor-pointer"
                   >
                     <Send className="h-3.5 w-3.5" />
                   </button>

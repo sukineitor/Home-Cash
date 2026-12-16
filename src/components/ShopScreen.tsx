@@ -104,7 +104,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
   return (
     <div className="space-y-3">
       {/* Ludo Shop Header */}
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#ffd166]/35 bg-gradient-to-r from-[#0d3b27]/95 to-[#062115]/95 px-3.5 py-2.5 shadow-lg">
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#ffd166]/35 bg-gradient-to-r from-[#0d0d3b]/95 to-[#060621]/95 px-3.5 py-2.5 shadow-lg">
         <div className="flex items-center gap-2.5">
           {onGoBack && (
             <button
@@ -206,7 +206,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                 key={item.id}
                 className={`flex flex-col justify-between rounded-[22px] border p-4 shadow-lg backdrop-blur-sm transition-all ${
                   equipped
-                    ? 'border-[#ffd166] bg-[#0d462d]/90 ring-1 ring-[#ffd166]/40'
+                    ? 'border-[#ffd166] bg-[#0d0d46]/90 ring-1 ring-[#ffd166]/40'
                     : 'border-white/15 bg-white/[0.08]'
                 }`}
               >
@@ -245,7 +245,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                       className={`flex min-h-[38px] w-full items-center justify-center gap-1 rounded-xl text-xs font-bold transition-all ${
                         equipped
                           ? 'bg-[#5ee69a]/20 text-[#5ee69a] border border-[#5ee69a]/40 cursor-default'
-                          : 'bg-gradient-to-b from-[#1d7a4a] to-[#0f5132] text-white shadow-[0_3px_0_#0a3a23] active:translate-y-0.5 cursor-pointer'
+                          : 'bg-gradient-to-b from-[#1d1d7a] to-[#0f0f51] text-white shadow-[0_3px_0_#0a0a3a] active:translate-y-0.5 cursor-pointer'
                       }`}
                     >
                       {equipped ? '✓ En uso' : 'Equipar'}
@@ -292,12 +292,12 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                 key={item.id}
                 className={`flex flex-col justify-between rounded-[22px] border p-4 shadow-lg backdrop-blur-sm transition-all ${
                   equipped
-                    ? 'border-[#ffd166] bg-[#0d462d]/90 ring-1 ring-[#ffd166]/40'
+                    ? 'border-[#ffd166] bg-[#0d0d46]/90 ring-1 ring-[#ffd166]/40'
                     : 'border-white/15 bg-white/[0.08]'
                 }`}
               >
                 <div>
-                  <div className="flex h-28 items-center justify-center rounded-2xl border border-white/10 bg-[#052316]/85 p-3">
+                  <div className="flex h-28 items-center justify-center rounded-2xl border border-white/10 bg-[#050523]/85 p-3">
                     <svg viewBox="0 0 220 56" className="h-full w-full max-w-[220px]">
                       <defs>
                         {COL_HEX.map((hex, c) => (
@@ -357,7 +357,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                       className={`flex min-h-[38px] w-full items-center justify-center gap-1 rounded-xl text-xs font-bold transition-all ${
                         equipped
                           ? 'bg-[#5ee69a]/20 text-[#5ee69a] border border-[#5ee69a]/40 cursor-default'
-                          : 'bg-gradient-to-b from-[#1d7a4a] to-[#0f5132] text-white shadow-[0_3px_0_#0a3a23] active:translate-y-0.5 cursor-pointer'
+                          : 'bg-gradient-to-b from-[#1d1d7a] to-[#0f0f51] text-white shadow-[0_3px_0_#0a0a3a] active:translate-y-0.5 cursor-pointer'
                       }`}
                     >
                       {equipped ? '✓ En uso' : 'Equipar'}
@@ -405,12 +405,12 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                 key={item.id}
                 className={`flex flex-col justify-between rounded-[22px] border p-4 shadow-lg backdrop-blur-sm transition-all ${
                   equipped
-                    ? 'border-[#ffd166] bg-[#0d462d]/90 ring-1 ring-[#ffd166]/40'
+                    ? 'border-[#ffd166] bg-[#0d0d46]/90 ring-1 ring-[#ffd166]/40'
                     : 'border-white/15 bg-white/[0.08]'
                 }`}
               >
                 <div>
-                  <div className="flex h-28 flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#052316]/85 p-3">
+                  <div className="flex h-28 flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#050523]/85 p-3">
                     <Dice3D
                       value={pState?.value ?? 6}
                       rollCount={pState?.rollCount ?? 0}
@@ -442,7 +442,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                       className={`flex min-h-[38px] w-full items-center justify-center gap-1 rounded-xl text-xs font-bold transition-all ${
                         equipped
                           ? 'bg-[#5ee69a]/20 text-[#5ee69a] border border-[#5ee69a]/40 cursor-default'
-                          : 'bg-gradient-to-b from-[#1d7a4a] to-[#0f5132] text-white shadow-[0_3px_0_#0a3a23] active:translate-y-0.5 cursor-pointer'
+                          : 'bg-gradient-to-b from-[#1d1d7a] to-[#0f0f51] text-white shadow-[0_3px_0_#0a0a3a] active:translate-y-0.5 cursor-pointer'
                       }`}
                     >
                       {equipped ? '✓ En uso' : 'Equipar'}

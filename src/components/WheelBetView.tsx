@@ -57,9 +57,9 @@ const WHEEL_SECTORS: SectorOption[] = [
     label: 'Esmeralda',
     mult: 2,
     count: 7,
-    color: '#10b981',
+    color: '#1010b9',
     textColor: '#ffffff',
-    badgeBg: 'from-[#34d399] to-[#059669]',
+    badgeBg: 'from-[#34d399] to-[#050596]',
   },
   {
     key: 'sapphire',
@@ -410,7 +410,7 @@ export const WheelBetView: React.FC<WheelBetViewProps> = ({
       <WinCelebration win={winPopup} onDismiss={() => setWinPopup(null)} />
 
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#ffd166]/25 bg-[#071f14]/90 px-4 py-3 shadow-lg">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#ffd166]/25 bg-[#07071f]/90 px-4 py-3 shadow-lg">
         <button
           type="button"
           onClick={onGoBack}
@@ -445,7 +445,7 @@ export const WheelBetView: React.FC<WheelBetViewProps> = ({
 
       {/* Main Content */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="space-y-4 rounded-[28px] border-2 border-[#ffd166]/35 bg-gradient-to-b from-[#0b2f1e] via-[#061f13] to-[#04140c] p-4 shadow-2xl lg:col-span-7 sm:p-5">
+        <div className="space-y-4 rounded-[28px] border-2 border-[#ffd166]/35 bg-gradient-to-b from-[#0b0b2f] via-[#06061f] to-[#040414] p-4 shadow-2xl lg:col-span-7 sm:p-5">
           {/* Wheel Stage */}
           <div className="relative flex flex-col items-center justify-center rounded-3xl border border-[#ffd166]/25 bg-black/45 px-4 py-5">
             <div className="mb-2 flex items-center gap-1.5 text-[11px] font-black tracking-widest text-[#ffe89e]/80 uppercase">
@@ -477,7 +477,7 @@ export const WheelBetView: React.FC<WheelBetViewProps> = ({
                       <path
                         d={s.d}
                         fill={s.def.color}
-                        stroke="#051b10"
+                        stroke="#05051b"
                         strokeWidth="2.5"
                       />
                       <text
@@ -499,7 +499,7 @@ export const WheelBetView: React.FC<WheelBetViewProps> = ({
                     cx="150"
                     cy="150"
                     r="30"
-                    fill="#071f14"
+                    fill="#07071f"
                     stroke="#ffd166"
                     strokeWidth="4"
                   />
@@ -599,7 +599,7 @@ export const WheelBetView: React.FC<WheelBetViewProps> = ({
                 onClick={() => setBetKind('cash')}
                 className={`flex min-h-[42px] items-center justify-center gap-2 rounded-xl text-xs font-black transition cursor-pointer ${
                   betKind === 'cash'
-                    ? 'bg-[#5ee69a] text-[#052414] shadow'
+                    ? 'bg-[#5ee69a] text-[#050524] shadow'
                     : 'bg-white/5 text-[#bfe0cd] hover:bg-white/10'
                 }`}
               >

@@ -59,10 +59,10 @@ const MODE_OPTIONS: {
     id: 'classic',
     label: 'Clásico',
     sub: '4 ★',
-    tileCls: 'from-[#22c55e] to-[#15803d] shadow-[0_6px_0_#0d4f25] text-white',
+    tileCls: 'from-[#22c55e] to-[#151580] shadow-[0_6px_0_#0d0d4f] text-white',
     activeRing: 'ring-3 ring-[#ffd166] scale-[1.02]',
     icon: (
-      <div className="relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border border-[#ffd166]/80 bg-[#0d4f25] shadow-[0_0_12px_rgba(255,209,102,0.4)]">
+      <div className="relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border border-[#ffd166]/80 bg-[#0d0d4f] shadow-[0_0_12px_rgba(255,209,102,0.4)]">
         <Crown className="h-6 w-6 text-[#ffd166]" />
         <img
           src={classicEmblemImg}
@@ -128,7 +128,7 @@ const PLAYER_OPTIONS: { count: PlayerCount; dots: number[] }[] = [
   { count: 4, dots: [0, 1, 2, 3] },
 ];
 
-const PAWN_COLORS = ['#DC0B2B', '#009E49', '#F59E0B', '#0B5FFF'];
+const PAWN_COLORS = ['#DC0B2B', '#00009e', '#F59E0B', '#0B5FFF'];
 const COIN_STAKES = [50, 100, 250, 500];
 // Cents: 50 = 5 Cr (S/ 0.50), 100 = 10 Cr (S/ 1), 500 = 50 Cr (S/ 5), 1000 = 100 Cr (S/ 10)
 const CASH_STAKES = [50, 100, 500, 1000];
@@ -380,7 +380,7 @@ export const PlayLobby: React.FC<PlayLobbyProps> = ({
                 type="button"
                 disabled={roomBusy || roomCodeInput.trim().length < 6}
                 onClick={handleJoinByCode}
-                className="min-h-[40px] shrink-0 rounded-xl bg-gradient-to-b from-[#34d399] to-[#15803d] px-4 text-xs font-black text-white shadow disabled:opacity-45 cursor-pointer"
+                className="min-h-[40px] shrink-0 rounded-xl bg-gradient-to-b from-[#34d399] to-[#151580] px-4 text-xs font-black text-white shadow disabled:opacity-45 cursor-pointer"
               >
                 Unirse
               </button>

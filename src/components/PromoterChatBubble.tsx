@@ -62,9 +62,9 @@ export const PromoterChatBubble: React.FC<PromoterChatBubbleProps> = ({
           type="button"
           onClick={() => onToggle(true)}
           aria-label="Pasos y ayuda del promotor"
-          className="fixed bottom-16 right-3 z-30 flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#ffd166] bg-gradient-to-b from-[#174f35] to-[#082417] p-0.5 shadow-[0_10px_28px_rgba(0,0,0,0.48)] transition-transform hover:scale-105 active:scale-95 lg:bottom-5 lg:right-5 cursor-pointer"
+          className="fixed bottom-16 right-3 z-30 flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#ffd166] bg-gradient-to-b from-[#17174f] to-[#080824] p-0.5 shadow-[0_10px_28px_rgba(0,0,0,0.48)] transition-transform hover:scale-105 active:scale-95 lg:bottom-5 lg:right-5 cursor-pointer"
         >
-          <span className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#0d3b27] text-[#ffd166]">
+          <span className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#0d0d3b] text-[#ffd166]">
             <User className="h-6 w-6" />
             <img
               src={promoterAvatarImg}
@@ -78,7 +78,7 @@ export const PromoterChatBubble: React.FC<PromoterChatBubbleProps> = ({
           </span>
           <span
             aria-hidden="true"
-            className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-[#082417] bg-[#22c55e] shadow"
+            className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-[#080824] bg-[#22c55e] shadow"
           />
         </button>
       )}
@@ -89,7 +89,7 @@ export const PromoterChatBubble: React.FC<PromoterChatBubbleProps> = ({
           {/* Clean White Header */}
           <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3">
             <div className="flex min-w-0 items-center gap-2.5">
-              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#16a34a]/40 bg-[#16a34a] text-white shadow-sm">
+              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#1616a3]/40 bg-[#1616a3] text-white shadow-sm">
                 <MessageCircle className="h-4 w-4" />
                 <img
                   src={promoterAvatarImg}
@@ -193,7 +193,7 @@ export const PromoterChatBubble: React.FC<PromoterChatBubbleProps> = ({
                 onClick={() => setFocusMode('recarga')}
                 className={`flex min-h-[42px] w-full items-center justify-between rounded-xl px-3.5 text-xs font-extrabold transition ${
                   focusMode === 'recarga'
-                    ? 'bg-[#16a34a] text-white shadow-sm hover:bg-[#15803d]'
+                    ? 'bg-[#1616a3] text-white shadow-sm hover:bg-[#151580]'
                     : 'border border-slate-200 bg-slate-100 text-slate-900 hover:bg-slate-200'
                 }`}
               >
@@ -211,7 +211,7 @@ export const PromoterChatBubble: React.FC<PromoterChatBubbleProps> = ({
                 onClick={() => setFocusMode('retiro')}
                 className={`flex min-h-[42px] w-full items-center justify-between rounded-xl px-3.5 text-xs font-extrabold transition ${
                   focusMode === 'retiro'
-                    ? 'bg-[#16a34a] text-white shadow-sm hover:bg-[#15803d]'
+                    ? 'bg-[#1616a3] text-white shadow-sm hover:bg-[#151580]'
                     : 'border border-slate-200 bg-white text-slate-900 hover:bg-slate-100'
                 }`}
               >

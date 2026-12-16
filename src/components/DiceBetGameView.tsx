@@ -425,7 +425,7 @@ export const DiceBetGameView: React.FC<DiceBetGameViewProps> = ({
       <WinCelebration win={winPopup} onDismiss={() => setWinPopup(null)} />
 
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#ffd166]/25 bg-[#071f14]/90 px-4 py-3 shadow-lg">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#ffd166]/25 bg-[#07071f]/90 px-4 py-3 shadow-lg">
         <button
           type="button"
           onClick={onGoBack}
@@ -461,7 +461,7 @@ export const DiceBetGameView: React.FC<DiceBetGameViewProps> = ({
       {/* Main Arena + Live Panel */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Dice Table */}
-        <div className="space-y-4 rounded-[28px] border-2 border-[#ffd166]/35 bg-gradient-to-b from-[#0b2f1e] via-[#061f13] to-[#04140c] p-4 shadow-2xl lg:col-span-7 sm:p-5">
+        <div className="space-y-4 rounded-[28px] border-2 border-[#ffd166]/35 bg-gradient-to-b from-[#0b0b2f] via-[#06061f] to-[#040414] p-4 shadow-2xl lg:col-span-7 sm:p-5">
           {/* Felt Roll Stage */}
           <div className="relative overflow-hidden rounded-3xl border border-[#ffd166]/30 bg-[radial-gradient(circle_at_50%_40%,#145333_0%,#051b10_78%)] px-4 py-6 text-center shadow-inner">
             <div className="mb-3 flex items-center justify-center gap-1.5 text-[11px] font-black tracking-widest text-[#ffe89e]/80 uppercase">
@@ -562,7 +562,7 @@ export const DiceBetGameView: React.FC<DiceBetGameViewProps> = ({
                 onClick={() => setBetKind('cash')}
                 className={`flex min-h-[42px] items-center justify-center gap-2 rounded-xl text-xs font-black transition cursor-pointer ${
                   betKind === 'cash'
-                    ? 'bg-[#5ee69a] text-[#052414] shadow'
+                    ? 'bg-[#5ee69a] text-[#050524] shadow'
                     : 'bg-white/5 text-[#bfe0cd] hover:bg-white/10'
                 }`}
               >

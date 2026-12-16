@@ -496,7 +496,7 @@ export const TaiwanBingoView: React.FC<TaiwanBingoViewProps> = ({
                       key={fruit.id}
                       className={`flex items-center justify-between gap-2 rounded-xl border px-2.5 py-1.5 transition-all ${
                         completed
-                          ? 'border-[#fde047] bg-[#14532d]/90 shadow-[0_0_16px_rgba(253,224,71,0.45)]'
+                          ? 'border-[#fde047] bg-[#141453]/90 shadow-[0_0_16px_rgba(253,224,71,0.45)]'
                           : 'border-white/15 bg-black/35'
                       }`}
                     >
@@ -611,7 +611,7 @@ export const TaiwanBingoView: React.FC<TaiwanBingoViewProps> = ({
                   <div
                     className={`rounded-2xl border-2 px-4 py-2 text-center shadow-xl backdrop-blur-md ${
                       roundResult.won
-                        ? 'border-[#5ee69a] bg-[#06361f]/95 text-[#bbf7d0]'
+                        ? 'border-[#5ee69a] bg-[#060636]/95 text-[#bbf7d0]'
                         : 'border-rose-400/70 bg-[#2d0a12]/95 text-rose-100'
                     }`}
                   >
@@ -638,7 +638,7 @@ export const TaiwanBingoView: React.FC<TaiwanBingoViewProps> = ({
                 type="button"
                 disabled={launching || availableBalance < totalStake}
                 onClick={() => void handleLaunchFourBalls()}
-                className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-2 border-[#86efac] bg-gradient-to-b from-[#22c55e] to-[#15803d] px-5 text-sm font-black text-white shadow-[0_4px_0_#0d4f25] active:translate-y-0.5 disabled:opacity-50 cursor-pointer sm:col-span-7"
+                className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-2 border-[#86efac] bg-gradient-to-b from-[#22c55e] to-[#151580] px-5 text-sm font-black text-white shadow-[0_4px_0_#0d0d4f] active:translate-y-0.5 disabled:opacity-50 cursor-pointer sm:col-span-7"
               >
                 <Play className="h-4 w-4" />
                 <span>

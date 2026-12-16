@@ -1790,7 +1790,7 @@ export default function App() {
       {showSplash && <LoadingSplash onFinish={handleSplashFinish} />}
       {loadingGame && (
         <div className="fixed inset-0 z-[150] flex flex-col items-center justify-center bg-[#020b22]/95 px-4 text-center backdrop-blur-md">
-          <div className="relative mb-4 flex h-36 w-36 items-center justify-center overflow-hidden rounded-3xl border-2 border-[#ffd166] bg-gradient-to-b from-[#0d3b27] to-[#051a11] shadow-2xl animate-pulse">
+          <div className="relative mb-4 flex h-36 w-36 items-center justify-center overflow-hidden rounded-3xl border-2 border-[#ffd166] bg-gradient-to-b from-[#0d0d3b] to-[#05051a] shadow-2xl animate-pulse">
             {loadingGameMeta.img ? (
               <img
                 src={loadingGameMeta.img}
@@ -1818,7 +1818,7 @@ export default function App() {
       {/* AUTH VIEW (Google Sign-In Primary + Admin & Demo shortcuts) */}
       {!currentUser ? (
         <div className="relative z-10 mx-auto max-w-[420px] px-4 pb-12 pt-12">
-          <div className="relative overflow-hidden rounded-[26px] border-2 border-[#ffd166]/80 bg-gradient-to-b from-[#172814]/95 via-[#072618]/95 to-[#2b0910]/95 p-7 text-center shadow-[0_20px_60px_rgba(0,0,0,0.65)] backdrop-blur-md">
+          <div className="relative overflow-hidden rounded-[26px] border-2 border-[#ffd166]/80 bg-gradient-to-b from-[#141428]/95 via-[#070726]/95 to-[#2b0910]/95 p-7 text-center shadow-[0_20px_60px_rgba(0,0,0,0.65)] backdrop-blur-md">
             <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-[#ffd166]/20 blur-2xl" />
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-b from-[#ffe89e] via-[#ffd166] to-[#b8760b] text-[#2a1b00] shadow-lg">
               <Crown className="h-8 w-8" />
@@ -1848,7 +1848,7 @@ export default function App() {
                     d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
                   />
                   <path
-                    fill="#34A853"
+                    fill="#3434a8"
                     d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
                   />
                   <path
@@ -1890,7 +1890,7 @@ export default function App() {
         /* APP SHELL */
         <div className="relative z-10 min-h-screen pb-24 pt-5 lg:pb-10 lg:pl-[248px]">
           {/* Desktop Sidebar (Clean Two-Section Organization) */}
-          <aside className="fixed bottom-4 left-4 top-5 z-20 hidden w-[216px] flex-col rounded-[24px] border-2 border-[#ffd166]/80 bg-[#041e13]/95 p-3.5 backdrop-blur-md lg:flex">
+          <aside className="fixed bottom-4 left-4 top-5 z-20 hidden w-[216px] flex-col rounded-[24px] border-2 border-[#ffd166]/80 bg-[#04041e]/95 p-3.5 backdrop-blur-md lg:flex">
             <div className="mb-3 flex items-center gap-2.5 border-b border-white/15 px-1.5 pb-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-b from-[#ffe89e] to-[#b8760b] text-[#2a1b00] shadow">
                 <Crown className="h-5 w-5" />
@@ -2071,7 +2071,7 @@ export default function App() {
                   className={`flex h-8 w-8 items-center justify-center rounded-full border cursor-pointer ${
                     menuMusicMuted || sfxMuted || musicVolume <= 0
                       ? 'border-white/15 bg-white/10 text-white/45'
-                      : 'border-[#ffd166]/60 bg-[#0b3b27] text-[#ffd166]'
+                      : 'border-[#ffd166]/60 bg-[#0b0b3b] text-[#ffd166]'
                   }`}
                 >
                   <Music className="h-3.5 w-3.5" />
@@ -2079,7 +2079,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setScreen('wallet')}
-                  className="whitespace-nowrap rounded-full border border-[#ffd166]/60 bg-[#0b3b27] px-2.5 py-1 text-[11px] font-extrabold text-[#ffd166] tabular-nums cursor-pointer"
+                  className="whitespace-nowrap rounded-full border border-[#ffd166]/60 bg-[#0b0b3b] px-2.5 py-1 text-[11px] font-extrabold text-[#ffd166] tabular-nums cursor-pointer"
                 >
                   🪙 {formatCoins(currentUser.coins)}
                 </button>
@@ -2094,7 +2094,7 @@ export default function App() {
               </div>
 
               {audioMenuOpen && (
-                <div className="absolute right-0 top-11 z-40 w-64 rounded-2xl border border-[#ffd166]/45 bg-[#062216]/95 p-3 shadow-2xl backdrop-blur-md space-y-2.5">
+                <div className="absolute right-0 top-11 z-40 w-64 rounded-2xl border border-[#ffd166]/45 bg-[#060622]/95 p-3 shadow-2xl backdrop-blur-md space-y-2.5">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-black text-[#ffd166]">Música y Volumen</span>
                     <button
@@ -2168,7 +2168,7 @@ export default function App() {
             {screen === 'home' && (
               <div className="mx-auto max-w-[920px] space-y-5">
                 {/* Compact Player Greeting Strip */}
-                <div className="flex items-center justify-between gap-3 rounded-[22px] border border-[#ffd166]/35 bg-gradient-to-r from-[#0d3b27]/95 via-[#072618]/95 to-[#051a11]/95 px-4 py-3 shadow-lg">
+                <div className="flex items-center justify-between gap-3 rounded-[22px] border border-[#ffd166]/35 bg-gradient-to-r from-[#0d0d3b]/95 via-[#070726]/95 to-[#05051a]/95 px-4 py-3 shadow-lg">
                   <div className="flex min-w-0 items-center gap-3">
                     {currentUser.photoURL ? (
                       <img
@@ -2219,7 +2219,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => handleOpenLudo('classic')}
-                      className="group relative aspect-[4/3] w-full overflow-hidden rounded-[24px] border-2 border-[#34d399]/50 bg-[#041810] text-left shadow-[0_14px_32px_rgba(0,0,0,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ffd166] sm:col-span-2 sm:aspect-[21/9] cursor-pointer"
+                      className="group relative aspect-[4/3] w-full overflow-hidden rounded-[24px] border-2 border-[#34d399]/50 bg-[#040418] text-left shadow-[0_14px_32px_rgba(0,0,0,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ffd166] sm:col-span-2 sm:aspect-[21/9] cursor-pointer"
                     >
                       <img
                         src={ludoCoverImg}
@@ -2227,7 +2227,7 @@ export default function App() {
                         referrerPolicy="no-referrer"
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#03130c]/95 via-[#03130c]/30 to-transparent" />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030313]/95 via-[#030313]/30 to-transparent" />
                       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4">
                         <div className="min-w-0">
                           <div className="font-display text-lg font-black tracking-wide text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] sm:text-xl">
@@ -2323,7 +2323,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={handleOpenDice}
-                      className="group relative aspect-[4/3] w-full overflow-hidden rounded-[24px] border-2 border-[#ffd166]/55 bg-gradient-to-b from-[#134e32] via-[#072618] to-[#04140d] text-left shadow-[0_14px_32px_rgba(0,0,0,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ffd166] cursor-pointer"
+                      className="group relative aspect-[4/3] w-full overflow-hidden rounded-[24px] border-2 border-[#ffd166]/55 bg-gradient-to-b from-[#13134e] via-[#070726] to-[#040414] text-left shadow-[0_14px_32px_rgba(0,0,0,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ffd166] cursor-pointer"
                     >
                       <div className="flex h-full w-full flex-col items-center justify-center pb-14">
                         <div className="flex items-center gap-4">
@@ -2335,7 +2335,7 @@ export default function App() {
                           </div>
                         </div>
                       </div>
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#03130c]/95 via-[#03130c]/20 to-transparent" />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030313]/95 via-[#030313]/20 to-transparent" />
                       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4">
                         <div className="min-w-0">
                           <div className="font-display text-lg font-black tracking-wide text-white drop-shadow sm:text-xl">
@@ -2473,9 +2473,9 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setScreen('rueda')}
-                    className="flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-[#ffd166]/50 bg-gradient-to-b from-[#1f3d2b] to-[#0b1f14] p-3 text-center cursor-pointer"
+                    className="flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-[#ffd166]/50 bg-gradient-to-b from-[#1f1f3d] to-[#0b0b1f] p-3 text-center cursor-pointer"
                   >
-                    <span className="text-3xl">🎡</span>
+                    <img src="/game-art/rueda.svg" alt="" className="h-20 w-full rounded-xl object-cover" />
                     <span className="font-display text-sm font-black text-[#ffd166]">Rueda Imperial</span>
                   </button>
                   {MINI_GAMES.map((g) => (
@@ -2486,7 +2486,7 @@ export default function App() {
                       className="flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-2xl border-2 bg-black/35 p-3 text-center cursor-pointer"
                       style={{ borderColor: `${g.accent}88` }}
                     >
-                      <span className="text-3xl">{g.emoji}</span>
+                      <img src={`/game-art/${g.id}.svg`} alt="" className="h-20 w-full rounded-xl object-cover" />
                       <span className="font-display text-sm font-black" style={{ color: g.accent }}>{g.title}</span>
                       <span className="text-[10px] font-bold text-white/60">{g.tagline}</span>
                     </button>
@@ -2568,7 +2568,7 @@ export default function App() {
                     onClick={() => setWalletTab('withdraw')}
                     className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-extrabold transition-all cursor-pointer ${
                       walletTab === 'withdraw'
-                        ? 'bg-gradient-to-b from-[#1d7a4a] to-[#0f5132] text-white shadow'
+                        ? 'bg-gradient-to-b from-[#1d1d7a] to-[#0f0f51] text-white shadow'
                         : 'text-[#bfe0cd] hover:text-white'
                     }`}
                   >
@@ -2635,7 +2635,7 @@ export default function App() {
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] text-xs font-extrabold text-[#052912] shadow-[0_4px_0_#15803d] active:translate-y-0.5"
+                      className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] text-xs font-extrabold text-[#050529] shadow-[0_4px_0_#151580] active:translate-y-0.5"
                     >
                       <span>Enviar captura por WhatsApp</span>
                       <ExternalLink className="h-4 w-4" />
@@ -2673,7 +2673,7 @@ export default function App() {
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] text-xs font-extrabold text-[#052912] shadow-[0_4px_0_#15803d] active:translate-y-0.5"
+                      className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] text-xs font-extrabold text-[#050529] shadow-[0_4px_0_#151580] active:translate-y-0.5"
                     >
                       <span>Solicitar retiro por WhatsApp</span>
                       <ExternalLink className="h-4 w-4" />
@@ -3006,7 +3006,7 @@ export default function App() {
                   {accountTab === 'perfil' ? (
                     <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                       {/* Left Column: Avatar, Name, Reference ID, Level & Stats */}
-                      <div className="space-y-3 rounded-[22px] border border-[#ffd166]/35 bg-gradient-to-b from-[#0d3b27]/95 to-[#061e13]/95 p-4 shadow-xl">
+                      <div className="space-y-3 rounded-[22px] border border-[#ffd166]/35 bg-gradient-to-b from-[#0d0d3b]/95 to-[#06061e]/95 p-4 shadow-xl">
                         {/* Player Hero Header */}
                         <div className="flex items-center gap-3.5">
                           <div className="relative h-16 w-16 shrink-0">
@@ -3024,7 +3024,7 @@ export default function App() {
                             )}
                             <span
                               title="Perú"
-                              className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border border-white/40 bg-[#082519] text-xs shadow"
+                              className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border border-white/40 bg-[#080825] text-xs shadow"
                             >
                               🇵🇪
                             </span>
@@ -3089,7 +3089,7 @@ export default function App() {
                                 type="button"
                                 disabled={nameSaving}
                                 onClick={handleChangeUsername}
-                                className="flex min-h-[38px] items-center gap-1 rounded-xl bg-gradient-to-b from-[#34d399] to-[#15803d] px-3 text-xs font-black text-white disabled:opacity-50 cursor-pointer"
+                                className="flex min-h-[38px] items-center gap-1 rounded-xl bg-gradient-to-b from-[#34d399] to-[#151580] px-3 text-xs font-black text-white disabled:opacity-50 cursor-pointer"
                               >
                                 <Check className="h-3.5 w-3.5" />
                                 <span>Guardar</span>
@@ -3254,9 +3254,9 @@ export default function App() {
                             key={m.id}
                             className={`flex flex-col justify-between gap-2.5 rounded-2xl border p-3.5 ${
                               claimed
-                                ? 'border-[#5ee69a]/50 bg-[#0b2e1f]/80'
+                                ? 'border-[#5ee69a]/50 bg-[#0b0b2e]/80'
                                 : unlocked
-                                  ? 'border-[#ffd166] bg-gradient-to-r from-[#244a1f]/95 to-[#0e3221]/95 shadow-lg'
+                                  ? 'border-[#ffd166] bg-gradient-to-r from-[#1f1f4a]/95 to-[#0e0e32]/95 shadow-lg'
                                   : 'border-white/12 bg-black/35 opacity-85'
                             }`}
                           >
@@ -3325,7 +3325,7 @@ export default function App() {
           </div>
 
           {/* Mobile Bottom Navigation (Compact 5-tab bar) */}
-          <nav className="fixed bottom-0 left-0 right-0 z-20 flex h-14 items-center justify-around border-t border-[#ffd166]/60 bg-[#041e13]/95 backdrop-blur-md lg:hidden">
+          <nav className="fixed bottom-0 left-0 right-0 z-20 flex h-14 items-center justify-around border-t border-[#ffd166]/60 bg-[#04041e]/95 backdrop-blur-md lg:hidden">
             {mobileBottomNav.map((item) => {
               const active = screen === item.id;
               return (
@@ -3381,7 +3381,7 @@ export default function App() {
       {/* REAL-TIME WAITING ROOM MODAL */}
       {waitingRoom && !activeMatch && (
         <div className="fixed inset-0 z-[75] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-[410px] space-y-4 rounded-[26px] border-2 border-[#ffd166] bg-gradient-to-b from-[#134e32] to-[#082417] p-6 text-center shadow-2xl">
+          <div className="w-full max-w-[410px] space-y-4 rounded-[26px] border-2 border-[#ffd166] bg-gradient-to-b from-[#13134e] to-[#080824] p-6 text-center shadow-2xl">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#ffd166]/20 text-[#ffd166]">
               {waitingRoom.mode === 'friends' ? (
                 <Users className="h-6 w-6" />
@@ -3460,7 +3460,7 @@ export default function App() {
 
       {/* Toast */}
       {toastMsg && (
-        <div className="fixed bottom-20 left-1/2 z-[60] max-w-[90vw] -translate-x-1/2 rounded-2xl border-2 border-[#ffd166] bg-[#0b2e1f] px-4 py-2.5 text-sm font-semibold text-white shadow-2xl">
+        <div className="fixed bottom-20 left-1/2 z-[60] max-w-[90vw] -translate-x-1/2 rounded-2xl border-2 border-[#ffd166] bg-[#0b0b2e] px-4 py-2.5 text-sm font-semibold text-white shadow-2xl">
           {toastMsg}
         </div>
       )}
@@ -3468,7 +3468,7 @@ export default function App() {
       {/* Info Dialog */}
       {infoDialog && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-[400px] rounded-[24px] border-2 border-[#ffd166] bg-gradient-to-b from-[#14603c] to-[#0a3a25] p-6 text-center shadow-2xl">
+          <div className="w-full max-w-[400px] rounded-[24px] border-2 border-[#ffd166] bg-gradient-to-b from-[#141460] to-[#0a0a3a] p-6 text-center shadow-2xl">
             <h2 className="text-2xl font-bold text-white">{infoDialog.title}</h2>
             <p className="mt-2 text-sm text-[#e4f7ea]">{infoDialog.body}</p>
             <button
@@ -3485,7 +3485,7 @@ export default function App() {
       {/* Confirm Dialog */}
       {confirmDialog && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-[400px] rounded-[24px] border-2 border-[#ffd166] bg-gradient-to-b from-[#14603c] to-[#0a3a25] p-6 text-center shadow-2xl">
+          <div className="w-full max-w-[400px] rounded-[24px] border-2 border-[#ffd166] bg-gradient-to-b from-[#141460] to-[#0a0a3a] p-6 text-center shadow-2xl">
             <h2 className="text-xl font-bold text-white">{confirmDialog.title}</h2>
             <p className="mt-2 text-sm text-[#e4f7ea]">{confirmDialog.body}</p>
             <div className="mt-5 space-y-2.5">
@@ -3512,7 +3512,7 @@ export default function App() {
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
           <div className="relative w-full max-w-[440px] overflow-hidden rounded-[24px] border-2 border-[#d99b1e] bg-[#fff9eb] text-[#2d1e0f] shadow-2xl">
             {/* Spiral binding header */}
-            <div className="flex items-center justify-between border-b-2 border-[#e8d5a7] bg-gradient-to-r from-[#8e0c20] to-[#0f5132] px-5 py-3.5 text-white">
+            <div className="flex items-center justify-between border-b-2 border-[#e8d5a7] bg-gradient-to-r from-[#8e0c20] to-[#0f0f51] px-5 py-3.5 text-white">
               <div className="flex items-center gap-2">
                 <BookOpen className="h-5 w-5 text-[#ffd166]" />
                 <h2 className="font-display text-lg font-bold">Cuadernito de novedades</h2>
@@ -3540,7 +3540,7 @@ export default function App() {
                 </div>
               </div>
               <div className="flex items-start gap-3 py-2.5">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0f5132] text-xs font-extrabold text-white">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0f0f51] text-xs font-extrabold text-white">
                   2
                 </span>
                 <div>
@@ -3578,7 +3578,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setShowNotebook(false)}
-                className="flex min-h-[42px] w-full items-center justify-center rounded-xl bg-gradient-to-b from-[#1d7a4a] to-[#0f5132] font-bold text-white shadow-[0_4px_0_#0a3a23] active:translate-y-0.5 cursor-pointer"
+                className="flex min-h-[42px] w-full items-center justify-center rounded-xl bg-gradient-to-b from-[#1d1d7a] to-[#0f0f51] font-bold text-white shadow-[0_4px_0_#0a0a3a] active:translate-y-0.5 cursor-pointer"
               >
                 Cerrar
               </button>

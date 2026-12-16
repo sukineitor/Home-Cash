@@ -95,11 +95,11 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.92, y: 10 }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed right-2.5 top-14 z-50 flex w-[min(calc(100vw-20px),332px)] flex-col overflow-hidden rounded-2xl border border-[#ffd166]/55 bg-[#06281a]/96 shadow-[0_18px_48px_rgba(0,0,0,0.65)] backdrop-blur-md lg:bottom-22 lg:right-5 lg:top-auto"
+            className="fixed right-2.5 top-14 z-50 flex w-[min(calc(100vw-20px),332px)] flex-col overflow-hidden rounded-2xl border border-[#ffd166]/55 bg-[#060628]/96 shadow-[0_18px_48px_rgba(0,0,0,0.65)] backdrop-blur-md lg:bottom-22 lg:right-5 lg:top-auto"
             style={{ height: 'min(58vh, 420px)' }}
           >
             {/* Header + Tabs (Chat | Emotes) */}
-            <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#0b3b27] px-3 py-2">
+            <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#0b0b3b] px-3 py-2">
               <div className="flex items-center gap-1 rounded-xl bg-black/25 p-1">
                 <button
                   type="button"
@@ -287,7 +287,7 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
                 {/* Input Form */}
                 <form
                   onSubmit={handleSubmit}
-                  className="flex items-center gap-1.5 border-t border-white/10 bg-[#041d13] p-2"
+                  className="flex items-center gap-1.5 border-t border-white/10 bg-[#04041d] p-2"
                 >
                   <button
                     type="button"
@@ -333,7 +333,7 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
                 onSetTab('chat');
                 onSetOpen(true);
               }}
-              className="flex max-w-[210px] items-center gap-1.5 truncate rounded-2xl rounded-br-sm border border-[#ffd166]/45 bg-[#072b1c]/95 px-3 py-1.5 text-left text-xs text-white shadow-xl backdrop-blur-md cursor-pointer"
+              className="flex max-w-[210px] items-center gap-1.5 truncate rounded-2xl rounded-br-sm border border-[#ffd166]/45 bg-[#07072b]/95 px-3 py-1.5 text-left text-xs text-white shadow-xl backdrop-blur-md cursor-pointer"
             >
               <span className="font-bold text-[#ffd166]">{previewMsg.senderName}:</span>
               <span className={previewMsg.isBigEmoji ? 'text-2xl leading-none' : 'truncate'}>
@@ -354,7 +354,7 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
             }
           }}
           aria-label="Abrir emotes"
-          className="flex h-12 w-12 items-center justify-center rounded-full border border-[#ffd166]/60 bg-[#0b3b27] text-2xl shadow-lg hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+          className="flex h-12 w-12 items-center justify-center rounded-full border border-[#ffd166]/60 bg-[#0b0b3b] text-2xl shadow-lg hover:scale-105 active:scale-95 transition-transform cursor-pointer"
         >
           😄
         </button>

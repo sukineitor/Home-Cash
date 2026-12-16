@@ -48,7 +48,7 @@ export const WinCelebration: React.FC<WinCelebrationProps> = ({ win, onDismiss }
         onClick={() => onDismissRef.current()}
         className={`win-celebration-card pointer-events-auto relative w-full max-w-[380px] overflow-hidden rounded-[28px] border-2 px-6 py-5 text-center shadow-[0_24px_70px_rgba(0,0,0,0.75)] backdrop-blur-md cursor-pointer ${
           isCash
-            ? 'border-[#5ee69a] bg-gradient-to-b from-[#0a3d24]/95 via-[#062717]/95 to-[#04180e]/95 shadow-[0_0_55px_rgba(94,230,154,0.45)]'
+            ? 'border-[#5ee69a] bg-gradient-to-b from-[#0a0a3d]/95 via-[#060627]/95 to-[#040418]/95 shadow-[0_0_55px_rgba(94,230,154,0.45)]'
             : 'border-[#ffd166] bg-gradient-to-b from-[#3b2504]/95 via-[#221504]/95 to-[#120b02]/95 shadow-[0_0_55px_rgba(255,209,102,0.48)]'
         }`}
       >
