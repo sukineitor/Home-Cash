@@ -4,21 +4,11 @@ import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 
 export const ADMIN_EMAIL = import.meta.env.VITE_ADMIN_EMAIL || '';
 
-function isHostedOrigin(): boolean {
-  if (typeof window === 'undefined') return false;
-  const h = window.location.hostname;
-  return h !== 'localhost' && h !== '127.0.0.1' && h !== '';
-}
-
 // Firebase web config comes from Vite env vars (see .env.example).
 // Create the project in the Firebase console (plan Spark / gratis) and copy the web app config.
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  // In hosted builds the auth helper runs on the app's own domain (proxied to Firebase by netlify.toml),
-  // which avoids third-party storage blocks on mobile browsers. Local dev keeps the Firebase domain.
-  authDomain: isHostedOrigin()
-    ? window.location.host
-    : import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
   storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
   messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
