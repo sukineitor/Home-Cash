@@ -99,66 +99,66 @@ service cloud.firestore {
 
     function hasValidMissionRewardClaim() {
       let prevClaimed = existing().get('claimedMissions', []);
-      let nextClaimed = incoming().get('claimedMissions', []);
-      return incoming().diff(existing()).affectedKeys().hasOnly(['claimedMissions', 'coins', 'updatedAt'])
+      let nextClaimed = request.resource.data.get('claimedMissions', []);
+      return request.resource.data.diff(existing()).affectedKeys().hasOnly(['claimedMissions', 'coins', 'updatedAt'])
         && nextClaimed.size() == prevClaimed.size() + 1
         && nextClaimed.size() <= 20
         && nextClaimed.hasAll(prevClaimed)
-        && incoming().coins > existing().coins
-        && incoming().coins <= existing().coins + 500;
+        && request.resource.data.coins > existing().coins
+        && request.resource.data.coins <= existing().coins + 500;
     }
 
     function validDailyMissionUpdate() {
       let prev = existing().get('dailyMissions', {'day': '', 'claimed': []});
-      let next = incoming().get('dailyMissions', {'day': '', 'claimed': []});
+      let next = request.resource.data.get('dailyMissions', {'day': '', 'claimed': []});
       let dayChanged = next.day != prev.day;
       return next.day is string && next.day.size() <= 10
         && next.claimed is list && next.claimed.size() <= 10
-        && incoming().coins >= existing().coins
+        && request.resource.data.coins >= existing().coins
         && (dayChanged
-          ? (next.claimed.size() == 0 && incoming().coins == existing().coins)
+          ? (next.claimed.size() == 0 && request.resource.data.coins == existing().coins)
           : (next.claimed.size() == prev.claimed.size() + 1
              && next.claimed.hasAll(prev.claimed)
-             && incoming().coins > existing().coins
-             && incoming().coins <= existing().coins + 500));
+             && request.resource.data.coins > existing().coins
+             && request.resource.data.coins <= existing().coins + 500));
     }
 
     function validOwnerProfileConstraints() {
       let prevRenames = existing().get('nameChangesUsed', 0);
-      let nextRenames = incoming().get('nameChangesUsed', 0);
-      return incoming().balance <= existing().balance
-        && incoming().coins <= existing().coins
+      let nextRenames = request.resource.data.get('nameChangesUsed', 0);
+      return request.resource.data.balance <= existing().balance
+        && request.resource.data.coins <= existing().coins
         && nextRenames >= prevRenames
         && nextRenames <= prevRenames + 1
-        && (nextRenames <= 2 || nextRenames == prevRenames || incoming().balance <= existing().balance - 200)
-        && incoming().excludedUntil >= existing().excludedUntil
-        && (incoming().kyc == existing().kyc || (existing().kyc == 'none' && incoming().kyc == 'pending'));
+        && (nextRenames <= 2 || nextRenames == prevRenames || request.resource.data.balance <= existing().balance - 200)
+        && request.resource.data.excludedUntil >= existing().excludedUntil
+        && (request.resource.data.kyc == existing().kyc || (existing().kyc == 'none' && request.resource.data.kyc == 'pending'));
     }
 
     function validOwnerUnlocksMutation() {
       let prevMusic = existing().get('unlockedMusic', ['christmas_menu']);
-      let nextMusic = incoming().get('unlockedMusic', ['christmas_menu']);
+      let nextMusic = request.resource.data.get('unlockedMusic', ['christmas_menu']);
       let newUnlockCount =
-        (incoming().unlockedBoards.size() - existing().unlockedBoards.size())
-        + (incoming().unlockedPieces.size() - existing().unlockedPieces.size())
-        + (incoming().unlockedDice.size() - existing().unlockedDice.size())
+        (request.resource.data.unlockedBoards.size() - existing().unlockedBoards.size())
+        + (request.resource.data.unlockedPieces.size() - existing().unlockedPieces.size())
+        + (request.resource.data.unlockedDice.size() - existing().unlockedDice.size())
         + (nextMusic.size() - prevMusic.size());
-      return incoming().unlockedBoards.hasAll(existing().unlockedBoards)
-        && incoming().unlockedPieces.hasAll(existing().unlockedPieces)
-        && incoming().unlockedDice.hasAll(existing().unlockedDice)
+      return request.resource.data.unlockedBoards.hasAll(existing().unlockedBoards)
+        && request.resource.data.unlockedPieces.hasAll(existing().unlockedPieces)
+        && request.resource.data.unlockedDice.hasAll(existing().unlockedDice)
         && nextMusic.hasAll(prevMusic)
-        && incoming().equippedBoard in incoming().unlockedBoards
-        && incoming().equippedPiece in incoming().unlockedPieces
-        && incoming().equippedDice in incoming().unlockedDice
-        && (!('equippedMusic' in incoming()) || incoming().equippedMusic in nextMusic)
+        && request.resource.data.equippedBoard in request.resource.data.unlockedBoards
+        && request.resource.data.equippedPiece in request.resource.data.unlockedPieces
+        && request.resource.data.equippedDice in request.resource.data.unlockedDice
+        && (!('equippedMusic' in request.resource.data) || request.resource.data.equippedMusic in nextMusic)
         && (newUnlockCount == 0 || (
           newUnlockCount == 1
-          && (incoming().coins <= existing().coins - 800 || incoming().balance <= existing().balance - 50)
+          && (request.resource.data.coins <= existing().coins - 800 || request.resource.data.balance <= existing().balance - 50)
         ));
     }
 
     function validOwnerUnlocks() {
-      return !incoming().diff(existing()).affectedKeys().hasAny([
+      return !request.resource.data.diff(existing()).affectedKeys().hasAny([
         'unlockedBoards', 'unlockedPieces', 'unlockedDice', 'unlockedMusic',
         'equippedBoard', 'equippedPiece', 'equippedDice', 'equippedMusic'
       ]) || validOwnerUnlocksMutation();
@@ -172,18 +172,18 @@ service cloud.firestore {
         && (
           (room.status == 'finished'
             && room.winnerUid == uid
-            && incoming().balance <= existing().balance + (room.stakeAmount * room.playerCount)
-            && incoming().played == existing().played + 1
-            && incoming().wins == existing().wins + 1)
+            && request.resource.data.balance <= existing().balance + (room.stakeAmount * room.playerCount)
+            && request.resource.data.played == existing().played + 1
+            && request.resource.data.wins == existing().wins + 1)
           ||
           (room.status == 'cancelled'
-            && incoming().balance <= existing().balance + room.stakeAmount
-            && incoming().balance > existing().balance + room.stakeAmount - 1)
+            && request.resource.data.balance <= existing().balance + room.stakeAmount
+            && request.resource.data.balance > existing().balance + room.stakeAmount - 1)
         );
     }
 
     function hasValidCashClaim(uid) {
-      let roomId = incoming().get('lastClaimRoomId', '');
+      let roomId = request.resource.data.get('lastClaimRoomId', '');
       let prevClaimId = existing().get('lastClaimRoomId', '');
       return isValidId(roomId)
         && roomId != prevClaimId
@@ -198,15 +198,15 @@ service cloud.firestore {
         && room.stakeAmount > 0
         && room.status == 'cancelled'
         && uid in room.participantUids
-        && incoming().coins <= existing().coins + room.stakeAmount
-        && incoming().coins > existing().coins + room.stakeAmount - 1;
+        && request.resource.data.coins <= existing().coins + room.stakeAmount
+        && request.resource.data.coins > existing().coins + room.stakeAmount - 1;
     }
 
     function hasValidCoinsClaim(uid) {
-      let roomId = incoming().get('lastClaimRoomId', '');
+      let roomId = request.resource.data.get('lastClaimRoomId', '');
       let prevClaimId = existing().get('lastClaimRoomId', '');
       return (
-        (incoming().played == existing().played + 1 && incoming().coins <= existing().coins + 1000000)
+        (request.resource.data.played == existing().played + 1 && request.resource.data.coins <= existing().coins + 1000000)
         ||
         (isValidId(roomId)
           && roomId != prevClaimId
@@ -264,20 +264,20 @@ service cloud.firestore {
         && g.status == 'won'
         && g.payoutAmount > 0
         && (!('lastArcadeGameAt' in existing()) || !(existing().lastArcadeGameAt is timestamp) || g.createdAt > existing().lastArcadeGameAt)
-        && 'lastArcadeGameAt' in incoming() && incoming().lastArcadeGameAt == request.time
-        && incoming().balance <= existing().balance + g.payoutAmount;
+        && 'lastArcadeGameAt' in request.resource.data && request.resource.data.lastArcadeGameAt == request.time
+        && request.resource.data.balance <= existing().balance + g.payoutAmount;
     }
 
     function hasValidArcadeCashClaim(uid) {
-      let gameId = incoming().get('lastArcadeGameId', '');
+      let gameId = request.resource.data.get('lastArcadeGameId', '');
       let prevGameId = existing().get('lastArcadeGameId', '');
       return isValidId(gameId)
         && gameId != prevGameId
         && exists(/databases/$(database)/documents/arcadeGames/$(gameId))
         && hasValidArcadeCashGame(gameId, uid)
-        && incoming().played == existing().played + 1
-        && incoming().wins == existing().wins + 1
-        && incoming().balance <= existing().balance + 500000;
+        && request.resource.data.played == existing().played + 1
+        && request.resource.data.wins == existing().wins + 1
+        && request.resource.data.balance <= existing().balance + 500000;
     }
 
     function hasValidArcadeCoinsGame(gameId, uid) {
@@ -285,28 +285,28 @@ service cloud.firestore {
       return g.uid == uid
         && g.status == 'won'
         && (!('lastArcadeGameAt' in existing()) || !(existing().lastArcadeGameAt is timestamp) || g.createdAt > existing().lastArcadeGameAt)
-        && 'lastArcadeGameAt' in incoming() && incoming().lastArcadeGameAt == request.time
+        && 'lastArcadeGameAt' in request.resource.data && request.resource.data.lastArcadeGameAt == request.time
         && (
           (g.betKind == 'coins'
             && g.payoutAmount > 0
-            && incoming().coins <= existing().coins + g.payoutAmount) ||
+            && request.resource.data.coins <= existing().coins + g.payoutAmount) ||
           (g.gameType == 'claw'
             && g.betKind == 'cash'
             && g.coinReward > 0
-            && incoming().coins <= existing().coins + g.coinReward)
+            && request.resource.data.coins <= existing().coins + g.coinReward)
         );
     }
 
     function hasValidArcadeCoinsClaim(uid) {
-      let gameId = incoming().get('lastArcadeGameId', '');
+      let gameId = request.resource.data.get('lastArcadeGameId', '');
       let prevGameId = existing().get('lastArcadeGameId', '');
       return isValidId(gameId)
         && gameId != prevGameId
         && exists(/databases/$(database)/documents/arcadeGames/$(gameId))
         && hasValidArcadeCoinsGame(gameId, uid)
-        && incoming().played == existing().played + 1
-        && incoming().wins == existing().wins + 1
-        && incoming().coins <= existing().coins + 1000000;
+        && request.resource.data.played == existing().played + 1
+        && request.resource.data.wins == existing().wins + 1
+        && request.resource.data.coins <= existing().coins + 1000000;
     }
 
     function isValidLiveBet(data) {
@@ -532,21 +532,21 @@ service cloud.firestore {
     function isValidClassicFinish() {
       let turnSeatUid = existing().seats[existing().stateTurn].uid;
       return turnSeatUid == request.auth.uid
-        && incoming().winnerUid == request.auth.uid
+        && request.resource.data.winnerUid == request.auth.uid
         && (
-          (incoming().stateWinner == 0 && incoming().pieces0 == [55, 55, 55, 55])
-          || (incoming().stateWinner == 1 && incoming().pieces1 == [55, 55, 55, 55])
-          || (incoming().stateWinner == 2 && incoming().pieces2 == [55, 55, 55, 55])
-          || (incoming().stateWinner == 3 && incoming().pieces3 == [55, 55, 55, 55])
+          (request.resource.data.stateWinner == 0 && request.resource.data.pieces0 == [55, 55, 55, 55])
+          || (request.resource.data.stateWinner == 1 && request.resource.data.pieces1 == [55, 55, 55, 55])
+          || (request.resource.data.stateWinner == 2 && request.resource.data.pieces2 == [55, 55, 55, 55])
+          || (request.resource.data.stateWinner == 3 && request.resource.data.pieces3 == [55, 55, 55, 55])
         );
     }
 
     function isValidPlayingUpdate() {
       let turnSeatUid = existing().seats[existing().stateTurn].uid;
-      let chatOnly = incoming().diff(existing()).affectedKeys().hasOnly([
+      let chatOnly = request.resource.data.diff(existing()).affectedKeys().hasOnly([
         'lastChatId', 'lastChatSenderIdx', 'lastChatSenderName', 'lastChatText', 'lastChatIsEmoji', 'updatedAt'
       ]);
-      let turnKeys = incoming().diff(existing()).affectedKeys().hasOnly([
+      let turnKeys = request.resource.data.diff(existing()).affectedKeys().hasOnly([
         'stateTurn', 'statePhase', 'stateDice', 'stateConsecutiveSixes',
         'stateWinner', 'statePassed', 'pieces0', 'pieces1', 'pieces2', 'pieces3',
         'kills', 'rollCount', 'status', 'winnerUid',
@@ -555,18 +555,18 @@ service cloud.firestore {
       ]);
       return existing().status == 'playing'
         && request.auth.uid in existing().participantUids
-        && incoming().participantUids == existing().participantUids
-        && incoming().seats == existing().seats
+        && request.resource.data.participantUids == existing().participantUids
+        && request.resource.data.seats == existing().seats
         && (
-          (chatOnly && incoming().status == 'playing')
+          (chatOnly && request.resource.data.status == 'playing')
           ||
           (turnKeys && (
-            (incoming().status == 'playing' && turnSeatUid == request.auth.uid)
+            (request.resource.data.status == 'playing' && turnSeatUid == request.auth.uid)
             ||
-            (incoming().status == 'finished'
-              && incoming().winnerUid in existing().participantUids
+            (request.resource.data.status == 'finished'
+              && request.resource.data.winnerUid in existing().participantUids
               && (
-                incoming().winnerUid != request.auth.uid
+                request.resource.data.winnerUid != request.auth.uid
                 || (existing().gameMode != 'classic' && existing().betKind == 'free')
                 || isValidClassicFinish()
               ))
@@ -577,19 +577,19 @@ service cloud.firestore {
     function isValidRoomClaimMatch(roomId, uid) {
       let room = getAfter(/databases/$(database)/documents/matchRooms/$(roomId)).data;
       return uid in room.participantUids && (
-        (incoming().kind == 'refund'
+        (request.resource.data.kind == 'refund'
           && room.status == 'cancelled'
           && room.betKind != 'free'
-          && incoming().amount == room.stakeAmount)
+          && request.resource.data.amount == room.stakeAmount)
         ||
-        (incoming().kind == 'win'
+        (request.resource.data.kind == 'win'
           && room.status == 'finished'
           && room.winnerUid == uid
-          && incoming().amount <= room.stakeAmount * room.playerCount)
+          && request.resource.data.amount <= room.stakeAmount * room.playerCount)
         ||
-        (incoming().kind == 'loss'
+        (request.resource.data.kind == 'loss'
           && room.status == 'finished'
-          && incoming().amount == 0)
+          && request.resource.data.amount == 0)
       );
     }
 
@@ -601,49 +601,49 @@ service cloud.firestore {
       allow create: if isVerifiedUser()
         && isValidId(uid)
         && isOwner(uid)
-        && isValidUserAccount(incoming())
-        && incoming().uid == uid
-        && incoming().balance == 0
-        && incoming().coins == 150
-        && incoming().kyc == 'none'
-        && incoming().played == 0
-        && incoming().wins == 0
-        && incoming().unlockedBoards == ['navidad']
-        && incoming().unlockedPieces == ['clasica']
-        && incoming().unlockedDice == ['marfil']
-        && (!('unlockedMusic' in incoming()) || incoming().unlockedMusic == ['christmas_menu'])
-        && incoming().equippedBoard == 'navidad'
-        && incoming().equippedPiece == 'clasica'
-        && incoming().equippedDice == 'marfil'
-        && (!('equippedMusic' in incoming()) || incoming().equippedMusic == 'christmas_menu')
-        && (!('claimedMissions' in incoming()) || incoming().claimedMissions == [])
-        && (!('clawPlayed' in incoming()) || incoming().clawPlayed == 0)
-        && (!('bingoPlayed' in incoming()) || incoming().bingoPlayed == 0)
-        && (!('arcadePlayed' in incoming()) || incoming().arcadePlayed == 0)
-        && (!('nameChangesUsed' in incoming()) || incoming().nameChangesUsed == 0)
-        && (!('lastClaimRoomId' in incoming()) || incoming().lastClaimRoomId == '')
-        && (!('lastMinesGameId' in incoming()) || incoming().lastMinesGameId == '')
-        && (!('lastArcadeGameId' in incoming()) || incoming().lastArcadeGameId == '')
-        && !('lastArcadeGameAt' in incoming())
-        && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time;
+        && isValidUserAccount(request.resource.data)
+        && request.resource.data.uid == uid
+        && request.resource.data.balance == 0
+        && request.resource.data.coins == 150
+        && request.resource.data.kyc == 'none'
+        && request.resource.data.played == 0
+        && request.resource.data.wins == 0
+        && request.resource.data.unlockedBoards == ['navidad']
+        && request.resource.data.unlockedPieces == ['clasica']
+        && request.resource.data.unlockedDice == ['marfil']
+        && (!('unlockedMusic' in request.resource.data) || request.resource.data.unlockedMusic == ['christmas_menu'])
+        && request.resource.data.equippedBoard == 'navidad'
+        && request.resource.data.equippedPiece == 'clasica'
+        && request.resource.data.equippedDice == 'marfil'
+        && (!('equippedMusic' in request.resource.data) || request.resource.data.equippedMusic == 'christmas_menu')
+        && (!('claimedMissions' in request.resource.data) || request.resource.data.claimedMissions == [])
+        && (!('clawPlayed' in request.resource.data) || request.resource.data.clawPlayed == 0)
+        && (!('bingoPlayed' in request.resource.data) || request.resource.data.bingoPlayed == 0)
+        && (!('arcadePlayed' in request.resource.data) || request.resource.data.arcadePlayed == 0)
+        && (!('nameChangesUsed' in request.resource.data) || request.resource.data.nameChangesUsed == 0)
+        && (!('lastClaimRoomId' in request.resource.data) || request.resource.data.lastClaimRoomId == '')
+        && (!('lastMinesGameId' in request.resource.data) || request.resource.data.lastMinesGameId == '')
+        && (!('lastArcadeGameId' in request.resource.data) || request.resource.data.lastArcadeGameId == '')
+        && !('lastArcadeGameAt' in request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
 
       allow update: if isVerifiedUser()
         && isValidId(uid)
-        && isValidUserAccount(incoming())
-        && incoming().uid == existing().uid
-        && incoming().playerId == existing().playerId
-        && incoming().createdAt == existing().createdAt
-        && incoming().updatedAt == request.time
+        && isValidUserAccount(request.resource.data)
+        && request.resource.data.uid == existing().uid
+        && request.resource.data.playerId == existing().playerId
+        && request.resource.data.createdAt == existing().createdAt
+        && request.resource.data.updatedAt == request.time
         && (
           // Action 1: Verified Admin treasury/KYC adjustment
-          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+          (isAdmin() && request.resource.data.diff(existing()).affectedKeys().hasOnly([
             'balance', 'coins', 'kyc', 'updatedAt'
           ]))
           ||
           // Action 2: Owner profile, friends, exclusion, KYC request, shop unlock/equip, or stake escrow
           (isOwner(uid)
-            && incoming().diff(existing()).affectedKeys().hasOnly([
+            && request.resource.data.diff(existing()).affectedKeys().hasOnly([
               'username', 'photoURL', 'balance', 'coins', 'kyc',
               'excludedUntil', 'friends',
               'unlockedBoards', 'unlockedPieces', 'unlockedDice', 'unlockedMusic',
@@ -656,37 +656,37 @@ service cloud.firestore {
           ||
           // Action 3: Owner integer Arcade round settlement (Garra Gold, Bingo Taiwanés, Dados de Oro, Rueda Imperial)
           (isOwner(uid)
-            && incoming().diff(existing()).affectedKeys().hasOnly([
+            && request.resource.data.diff(existing()).affectedKeys().hasOnly([
               'played', 'wins', 'clawPlayed', 'bingoPlayed', 'arcadePlayed', 'creditsSpent',
               'balance', 'coins', 'lastArcadeGameId', 'lastArcadeGameAt', 'updatedAt'
             ])
-            && incoming().get('creditsSpent', 0) >= existing().get('creditsSpent', 0)
-            && incoming().get('creditsSpent', 0) <= existing().get('creditsSpent', 0) + 100000
-            && incoming().played >= existing().played
-            && incoming().played <= existing().played + 1
-            && incoming().wins >= existing().wins
-            && incoming().wins <= existing().wins + 1
-            && (incoming().balance <= existing().balance || hasValidArcadeCashClaim(uid))
-            && (incoming().coins <= existing().coins || hasValidArcadeCoinsClaim(uid))
+            && request.resource.data.get('creditsSpent', 0) >= existing().get('creditsSpent', 0)
+            && request.resource.data.get('creditsSpent', 0) <= existing().get('creditsSpent', 0) + 100000
+            && request.resource.data.played >= existing().played
+            && request.resource.data.played <= existing().played + 1
+            && request.resource.data.wins >= existing().wins
+            && request.resource.data.wins <= existing().wins + 1
+            && (request.resource.data.balance <= existing().balance || hasValidArcadeCashClaim(uid))
+            && (request.resource.data.coins <= existing().coins || hasValidArcadeCoinsClaim(uid))
           )
           ||
           // Action 3b: Owner daily missions (new-day baseline, or claim of a completed mission for Oro)
           (isOwner(uid)
-            && incoming().diff(existing()).affectedKeys().hasOnly(['dailyMissions', 'coins', 'updatedAt'])
+            && request.resource.data.diff(existing()).affectedKeys().hasOnly(['dailyMissions', 'coins', 'updatedAt'])
             && validDailyMissionUpdate()
           )
           ||
           // Action 4: Owner Ludo match settlement/refund (multiplayer room claim or bot/local match completion)
           (isOwner(uid)
-            && incoming().diff(existing()).affectedKeys().hasOnly([
+            && request.resource.data.diff(existing()).affectedKeys().hasOnly([
               'played', 'wins', 'balance', 'coins', 'lastClaimRoomId', 'updatedAt'
             ])
-            && incoming().played >= existing().played
-            && incoming().played <= existing().played + 1
-            && incoming().wins >= existing().wins
-            && incoming().wins <= existing().wins + 1
-            && (incoming().balance <= existing().balance || hasValidCashClaim(uid))
-            && (incoming().coins <= existing().coins || hasValidCoinsClaim(uid))
+            && request.resource.data.played >= existing().played
+            && request.resource.data.played <= existing().played + 1
+            && request.resource.data.wins >= existing().wins
+            && request.resource.data.wins <= existing().wins + 1
+            && (request.resource.data.balance <= existing().balance || hasValidCashClaim(uid))
+            && (request.resource.data.coins <= existing().coins || hasValidCoinsClaim(uid))
           )
           ||
           // Action 5: Owner mission reward claim (strictly +1 mission ID, <= 500 coins)
@@ -703,9 +703,9 @@ service cloud.firestore {
           && isValidId(uid)
           && isValidId(movId)
           && exists(/databases/$(database)/documents/users/$(uid))
-          && isValidUserMovement(incoming())
-          && incoming().uid == uid
-          && incoming().createdAt == request.time
+          && isValidUserMovement(request.resource.data)
+          && request.resource.data.uid == uid
+          && request.resource.data.createdAt == request.time
           && (isOwner(uid) || isAdmin());
         allow update, delete: if false;
       }
@@ -719,12 +719,12 @@ service cloud.firestore {
       allow create, update: if isVerifiedUser()
         && isValidId(uid)
         && isOwner(uid)
-        && incoming().keys().hasOnly(['uid', 'playerId', 'username', 'online', 'lastSeen'])
-        && incoming().uid == uid
-        && incoming().playerId is string && incoming().playerId.size() <= 32
-        && incoming().username is string && incoming().username.size() <= 40
-        && incoming().online is bool
-        && incoming().lastSeen == request.time;
+        && request.resource.data.keys().hasOnly(['uid', 'playerId', 'username', 'online', 'lastSeen'])
+        && request.resource.data.uid == uid
+        && request.resource.data.playerId is string && request.resource.data.playerId.size() <= 32
+        && request.resource.data.username is string && request.resource.data.username.size() <= 40
+        && request.resource.data.online is bool
+        && request.resource.data.lastSeen == request.time;
       allow delete: if false;
     }
 
@@ -741,15 +741,15 @@ service cloud.firestore {
         && (resource.data.from.uid == request.auth.uid || resource.data.to.uid == request.auth.uid);
 
       allow create: if isVerifiedUser()
-        && incoming().from.uid == request.auth.uid
-        && incoming().from.uid != incoming().to.uid
-        && reqId == incoming().from.uid + '_' + incoming().to.uid
-        && incoming().keys().hasOnly(['from', 'to', 'status', 'createdAt', 'updatedAt'])
-        && validFriendPerson(incoming().from)
-        && validFriendPerson(incoming().to)
-        && incoming().status == 'pending'
-        && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time;
+        && request.resource.data.from.uid == request.auth.uid
+        && request.resource.data.from.uid != request.resource.data.to.uid
+        && reqId == request.resource.data.from.uid + '_' + request.resource.data.to.uid
+        && request.resource.data.keys().hasOnly(['from', 'to', 'status', 'createdAt', 'updatedAt'])
+        && validFriendPerson(request.resource.data.from)
+        && validFriendPerson(request.resource.data.to)
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
 
       // El destinatario acepta/rechaza una pendiente; el remitente puede reenviar una rechazada.
       allow update: if isVerifiedUser()
@@ -775,30 +775,30 @@ service cloud.firestore {
 
       allow create: if isVerifiedUser()
         && isValidPlayerId(playerId)
-        && isValidPublicProfile(incoming())
-        && incoming().uid == request.auth.uid
-        && incoming().playerId == playerId
-        && incoming().wins == 0
-        && incoming().played == 0
-        && incoming().updatedAt == request.time;
+        && isValidPublicProfile(request.resource.data)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.playerId == playerId
+        && request.resource.data.wins == 0
+        && request.resource.data.played == 0
+        && request.resource.data.updatedAt == request.time;
 
       allow update: if isVerifiedUser()
         && isValidPlayerId(playerId)
-        && isValidPublicProfile(incoming())
-        && incoming().uid == existing().uid
-        && incoming().playerId == existing().playerId
-        && incoming().updatedAt == request.time
+        && isValidPublicProfile(request.resource.data)
+        && request.resource.data.uid == existing().uid
+        && request.resource.data.playerId == existing().playerId
+        && request.resource.data.updatedAt == request.time
         && (
           isAdmin() ||
           (existing().uid == request.auth.uid
-            && incoming().diff(existing()).affectedKeys().hasOnly([
+            && request.resource.data.diff(existing()).affectedKeys().hasOnly([
               'username', 'wins', 'played', 'updatedAt'
             ])
-            && incoming().played >= existing().played
-            && incoming().played <= existing().played + 1
-            && incoming().wins >= existing().wins
-            && incoming().wins <= existing().wins + 1
-            && (incoming().wins == existing().wins || incoming().played == existing().played + 1)
+            && request.resource.data.played >= existing().played
+            && request.resource.data.played <= existing().played + 1
+            && request.resource.data.wins >= existing().wins
+            && request.resource.data.wins <= existing().wins + 1
+            && (request.resource.data.wins == existing().wins || request.resource.data.played == existing().played + 1)
           )
         );
 
@@ -812,25 +812,25 @@ service cloud.firestore {
 
       allow create: if isVerifiedUser()
         && isValidId(reqId)
-        && isValidPaymentRequest(incoming())
-        && incoming().uid == request.auth.uid
-        && incoming().status == 'pending'
-        && incoming().approvedAmountCents == 0
-        && incoming().handledBy == ''
-        && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time;
+        && isValidPaymentRequest(request.resource.data)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.approvedAmountCents == 0
+        && request.resource.data.handledBy == ''
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
 
       allow update: if isVerifiedUser()
         && isValidId(reqId)
         && isAdmin()
-        && isValidPaymentRequest(incoming())
-        && incoming().uid == existing().uid
-        && incoming().playerId == existing().playerId
-        && incoming().kind == existing().kind
-        && incoming().createdAt == existing().createdAt
-        && incoming().updatedAt == request.time
+        && isValidPaymentRequest(request.resource.data)
+        && request.resource.data.uid == existing().uid
+        && request.resource.data.playerId == existing().playerId
+        && request.resource.data.kind == existing().kind
+        && request.resource.data.createdAt == existing().createdAt
+        && request.resource.data.updatedAt == request.time
         && (existing().status == 'pending' || isAdmin())
-        && incoming().diff(existing()).affectedKeys().hasOnly([
+        && request.resource.data.diff(existing()).affectedKeys().hasOnly([
           'approvedAmountCents', 'status', 'handledBy', 'note', 'updatedAt'
         ]);
 
@@ -843,9 +843,9 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow create: if isVerifiedUser()
         && isValidId(entryId)
-        && isValidHouseCommission(incoming())
-        && incoming().uid == request.auth.uid
-        && incoming().createdAt == request.time;
+        && isValidHouseCommission(request.resource.data)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time;
       allow update, delete: if false;
     }
 
@@ -855,8 +855,8 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow create: if isAdmin()
         && isValidId(entryId)
-        && isValidTreasuryLog(incoming())
-        && incoming().createdAt == request.time;
+        && isValidTreasuryLog(request.resource.data)
+        && request.resource.data.createdAt == request.time;
       allow update, delete: if false;
     }
 
@@ -867,8 +867,8 @@ service cloud.firestore {
       allow create, update: if isVerifiedUser()
         && isValidId(docId)
         && isAdmin()
-        && isValidPromoterConfig(incoming())
-        && incoming().updatedAt == request.time;
+        && isValidPromoterConfig(request.resource.data)
+        && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }
 
@@ -888,48 +888,48 @@ service cloud.firestore {
 
       allow create: if isVerifiedUser()
         && isValidId(roomId)
-        && isValidMatchRoom(incoming())
-        && incoming().roomCode == roomId
-        && incoming().hostUid == request.auth.uid
-        && incoming().participantUids.size() == 1
-        && incoming().participantUids[0] == request.auth.uid
-        && incoming().invitedUids.size() == (incoming().mode == 'friends' ? incoming().playerCount - 1 : 0)
-        && !(request.auth.uid in incoming().invitedUids)
-        && incoming().seats.size() == 1
-        && incoming().status == 'waiting'
-        && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time
-        && hasEscrowedStake(request.auth.uid, incoming().betKind, incoming().stakeAmount);
+        && isValidMatchRoom(request.resource.data)
+        && request.resource.data.roomCode == roomId
+        && request.resource.data.hostUid == request.auth.uid
+        && request.resource.data.participantUids.size() == 1
+        && request.resource.data.participantUids[0] == request.auth.uid
+        && request.resource.data.invitedUids.size() == (request.resource.data.mode == 'friends' ? request.resource.data.playerCount - 1 : 0)
+        && !(request.auth.uid in request.resource.data.invitedUids)
+        && request.resource.data.seats.size() == 1
+        && request.resource.data.status == 'waiting'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && hasEscrowedStake(request.auth.uid, request.resource.data.betKind, request.resource.data.stakeAmount);
 
       allow update: if isVerifiedUser()
         && isValidId(roomId)
-        && isValidMatchRoom(incoming())
-        && incoming().roomCode == existing().roomCode
-        && incoming().hostUid == existing().hostUid
-        && incoming().mode == existing().mode
-        && incoming().gameMode == existing().gameMode
-        && incoming().betKind == existing().betKind
-        && incoming().stakeAmount == existing().stakeAmount
-        && incoming().playerCount == existing().playerCount
-        && incoming().createdAt == existing().createdAt
-        && incoming().updatedAt == request.time
+        && isValidMatchRoom(request.resource.data)
+        && request.resource.data.roomCode == existing().roomCode
+        && request.resource.data.hostUid == existing().hostUid
+        && request.resource.data.mode == existing().mode
+        && request.resource.data.gameMode == existing().gameMode
+        && request.resource.data.betKind == existing().betKind
+        && request.resource.data.stakeAmount == existing().stakeAmount
+        && request.resource.data.playerCount == existing().playerCount
+        && request.resource.data.createdAt == existing().createdAt
+        && request.resource.data.updatedAt == request.time
         && !(existing().status in ['finished', 'cancelled'])
         && (
           (existing().status == 'waiting'
             && existing().hostUid == request.auth.uid
-            && incoming().status == 'cancelled'
-            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+            && request.resource.data.status == 'cancelled'
+            && request.resource.data.diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
           ||
           (existing().status == 'waiting'
             && !(request.auth.uid in existing().participantUids)
             && (existing().mode == 'online' || request.auth.uid in existing().invitedUids)
             && existing().participantUids.size() < existing().playerCount
-            && incoming().participantUids.size() == existing().participantUids.size() + 1
-            && incoming().participantUids.hasAll(existing().participantUids)
-            && request.auth.uid in incoming().participantUids
-            && incoming().seats.size() == existing().seats.size() + 1
-            && incoming().status in ['waiting', 'playing']
-            && incoming().diff(existing()).affectedKeys().hasOnly([
+            && request.resource.data.participantUids.size() == existing().participantUids.size() + 1
+            && request.resource.data.participantUids.hasAll(existing().participantUids)
+            && request.auth.uid in request.resource.data.participantUids
+            && request.resource.data.seats.size() == existing().seats.size() + 1
+            && request.resource.data.status in ['waiting', 'playing']
+            && request.resource.data.diff(existing()).affectedKeys().hasOnly([
               'seats', 'participantUids', 'status', 'updatedAt'
             ])
             && hasEscrowedStake(request.auth.uid, existing().betKind, existing().stakeAmount))
@@ -946,9 +946,9 @@ service cloud.firestore {
           && isValidId(roomId)
           && isValidId(uid)
           && isOwner(uid)
-          && isValidRoomClaim(incoming())
-          && incoming().uid == uid
-          && incoming().createdAt == request.time
+          && isValidRoomClaim(request.resource.data)
+          && request.resource.data.uid == uid
+          && request.resource.data.createdAt == request.time
           && !exists(/databases/$(database)/documents/matchRooms/$(roomId)/claims/$(uid))
           && exists(/databases/$(database)/documents/matchRooms/$(roomId))
           && isValidRoomClaimMatch(roomId, uid);
@@ -976,48 +976,48 @@ service cloud.firestore {
 
       allow create: if isVerifiedUser()
         && isValidId(gameId)
-        && isValidArcadeGame(incoming())
-        && incoming().uid == request.auth.uid
-        && incoming().status == 'playing'
-        && incoming().multiplierBps == 100
-        && incoming().payoutAmount == 0
-        && incoming().coinReward == 0
-        && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time
-        && hasEscrowedArcadeStake(request.auth.uid, incoming().betKind, incoming().stakeAmount);
+        && isValidArcadeGame(request.resource.data)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'playing'
+        && request.resource.data.multiplierBps == 100
+        && request.resource.data.payoutAmount == 0
+        && request.resource.data.coinReward == 0
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && hasEscrowedArcadeStake(request.auth.uid, request.resource.data.betKind, request.resource.data.stakeAmount);
 
       allow update: if isVerifiedUser()
         && isValidId(gameId)
-        && isValidArcadeGame(incoming())
+        && isValidArcadeGame(request.resource.data)
         && existing().uid == request.auth.uid
         && existing().status == 'playing'
-        && incoming().uid == existing().uid
-        && incoming().gameType == existing().gameType
-        && incoming().betKind == existing().betKind
-        && incoming().stakeAmount == existing().stakeAmount
-        && incoming().createdAt == existing().createdAt
-        && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly([
+        && request.resource.data.uid == existing().uid
+        && request.resource.data.gameType == existing().gameType
+        && request.resource.data.betKind == existing().betKind
+        && request.resource.data.stakeAmount == existing().stakeAmount
+        && request.resource.data.createdAt == existing().createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(existing()).affectedKeys().hasOnly([
           'status', 'multiplierBps', 'payoutAmount', 'coinReward', 'summary', 'updatedAt'
         ])
         && (
-          (incoming().status == 'lost'
-            && incoming().multiplierBps == 0
-            && incoming().payoutAmount == 0
-            && incoming().coinReward == 0)
+          (request.resource.data.status == 'lost'
+            && request.resource.data.multiplierBps == 0
+            && request.resource.data.payoutAmount == 0
+            && request.resource.data.coinReward == 0)
           ||
-          (incoming().status == 'won'
+          (request.resource.data.status == 'won'
             && (
-              (incoming().payoutAmount > 0
-                && incoming().coinReward == 0
-                && incoming().multiplierBps >= 100
-                && incoming().payoutAmount * 100 <= existing().stakeAmount * incoming().multiplierBps)
+              (request.resource.data.payoutAmount > 0
+                && request.resource.data.coinReward == 0
+                && request.resource.data.multiplierBps >= 100
+                && request.resource.data.payoutAmount * 100 <= existing().stakeAmount * request.resource.data.multiplierBps)
               ||
               (existing().gameType == 'claw'
                 && existing().betKind == 'cash'
-                && incoming().payoutAmount == 0
-                && incoming().coinReward > 0
-                && incoming().coinReward <= 50000)
+                && request.resource.data.payoutAmount == 0
+                && request.resource.data.coinReward > 0
+                && request.resource.data.coinReward <= 50000)
             ))
         );
 
@@ -1037,22 +1037,22 @@ service cloud.firestore {
 
       allow create: if isVerifiedUser()
         && isValidId(betId)
-        && isValidLiveBet(incoming())
-        && incoming().uid == request.auth.uid
-        && incoming().createdAt == request.time
-        && incoming().updatedAt == request.time;
+        && isValidLiveBet(request.resource.data)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
 
       allow update: if isVerifiedUser()
         && isValidId(betId)
-        && isValidLiveBet(incoming())
+        && isValidLiveBet(request.resource.data)
         && existing().uid == request.auth.uid
-        && incoming().uid == existing().uid
-        && incoming().gameType == existing().gameType
-        && incoming().betKind == existing().betKind
-        && incoming().stakeAmount == existing().stakeAmount
-        && incoming().createdAt == existing().createdAt
-        && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly([
+        && request.resource.data.uid == existing().uid
+        && request.resource.data.gameType == existing().gameType
+        && request.resource.data.betKind == existing().betKind
+        && request.resource.data.stakeAmount == existing().stakeAmount
+        && request.resource.data.createdAt == existing().createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(existing()).affectedKeys().hasOnly([
           'status', 'multiplierBps', 'payoutAmount', 'detail', 'updatedAt'
         ]);
 
