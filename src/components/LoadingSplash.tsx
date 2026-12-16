@@ -63,7 +63,7 @@ export const LoadingSplash: React.FC<LoadingSplashProps> = ({ onFinish }) => {
       }`}
       role="status"
       aria-live="polite"
-      aria-label="Cargando LUCK CASH"
+      aria-label="Cargando HOME CASH"
     >
       <div
         aria-hidden="true"
@@ -89,20 +89,41 @@ export const LoadingSplash: React.FC<LoadingSplashProps> = ({ onFinish }) => {
       <div className="relative z-10 flex w-full max-w-[400px] flex-col items-center">
         <div className="relative flex w-full items-center justify-center overflow-hidden rounded-[28px] border-2 border-[#ffd166]/65 bg-[#04143d] shadow-[0_24px_64px_rgba(0,0,0,0.75)]">
           {!imgFailed ? (
+            <>
             <img
               src={SPLASH_IMAGE}
-              alt="LUCK CASH Arcade y Casino"
+              alt="HOME CASH Arcade y Casino"
               referrerPolicy="no-referrer"
               onError={() => setImgFailed(true)}
               className="max-h-[64vh] w-full object-cover object-center select-none"
             />
+              {/* Tapa el título horneado en la imagen y muestra el nombre correcto */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[34%] bg-gradient-to-b from-[#2c4f86] via-[#5f7fa6] to-[#d8a98a]"
+              />
+              <div className="pointer-events-none absolute inset-x-0 top-[7%] flex flex-col items-center">
+                <span
+                  className="text-[13vw] max-w-[360px] font-black leading-none tracking-wide text-[#ffd166] sm:text-6xl"
+                  style={{ WebkitTextStroke: '2px #1c6b3c', textShadow: '0 4px 0 #1c6b3c, 0 8px 18px rgba(0,0,0,0.45)' }}
+                >
+                  HOME
+                </span>
+                <span
+                  className="text-[13vw] max-w-[360px] font-black leading-none tracking-wide text-[#ffd166] sm:text-6xl"
+                  style={{ WebkitTextStroke: '2px #1c6b3c', textShadow: '0 4px 0 #1c6b3c, 0 8px 18px rgba(0,0,0,0.45)' }}
+                >
+                  CASH
+                </span>
+              </div>
+            </>
           ) : (
             <div className="flex aspect-[3/4] w-full flex-col items-center justify-center gap-3 bg-gradient-to-b from-[#0b2a78] to-[#041033] p-8 text-center">
               <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-b from-[#ffe89e] via-[#ffd166] to-[#b8760b] text-[#2a1b00] shadow-xl">
                 <Crown className="h-11 w-11" />
               </div>
               <div className="bg-gradient-to-r from-[#fff3c4] via-[#ffd166] to-[#e59a18] bg-clip-text text-4xl font-black tracking-wide text-transparent">
-                LUCK CASH
+                HOME CASH
               </div>
             </div>
           )}

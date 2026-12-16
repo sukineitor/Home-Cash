@@ -497,7 +497,7 @@ export default function App() {
     try {
       await signInWithPopup(auth, googleProvider);
       setScreen('home');
-      showToast('👑 ¡Bienvenido a LUCK CASH!');
+      showToast('👑 ¡Bienvenido a HOME CASH!');
     } catch (err) {
       const code = (err as { code?: string })?.code || '';
       const msg = err instanceof Error ? err.message : '';
@@ -1926,7 +1926,7 @@ export default function App() {
             </div>
             <div className="mt-3 flex items-center justify-center gap-2">
               <h1 className="bg-gradient-to-r from-[#fff3c4] via-[#ffd166] to-[#e59a18] bg-clip-text text-3xl font-black tracking-wide text-transparent">
-                LUCK CASH
+                HOME CASH
               </h1>
               <span className="rounded-md bg-gradient-to-r from-[#ffe89e] to-[#b8760b] px-1.5 py-0.5 text-[10px] font-black tracking-wider text-[#2a1b00]">
                 GOLD
@@ -1998,7 +1998,7 @@ export default function App() {
               </span>
               <div className="min-w-0">
                 <div className="font-display text-base font-black tracking-wide text-[#ffd166] leading-tight">
-                  LUCK CASH
+                  HOME CASH
                 </div>
                 <button
                   type="button"
@@ -2149,7 +2149,7 @@ export default function App() {
                 </span>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1 font-display text-sm font-black tracking-wide text-[#ffd166] leading-none">
-                    <span className="truncate">LUCK CASH</span>
+                    <span className="truncate">HOME CASH</span>
                     <span className="shrink-0 rounded bg-[#ffd166] px-1 py-0.5 text-[8px] font-black text-[#2a1b00]">
                       GOLD
                     </span>
@@ -2713,7 +2713,7 @@ export default function App() {
 
                     <a
                       href={`https://wa.me/${promoterConfig.promoterPhone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                        `Hola ${promoterConfig.promoterName}, soy ${effectiveUsername} (ID: ${currentUser.playerId}). Te envío la captura de mi Yape para recargar Créditos en LUCK CASH.`
+                        `Hola ${promoterConfig.promoterName}, soy ${effectiveUsername} (ID: ${currentUser.playerId}). Te envío la captura de mi Yape para recargar Créditos en HOME CASH.`
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
