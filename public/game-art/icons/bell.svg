@@ -3,6 +3,6 @@
 <filter id="ish" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
 <linearGradient id="bell" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff6c2"/><stop offset="50%" stop-color="#facc15"/><stop offset="100%" stop-color="#a16207"/></linearGradient>
 </defs>
-<ellipse cx="48" cy="88" rx="26" ry="5" fill="#000" opacity="0.4" filter="url(#ish)"/>
+<ellipse cx="48" cy="88" rx="26" ry="5" fill="#000" opacity="0.18" filter="url(#ish)"/>
 <path d="M48 14 C32 14 26 28 26 44 L22 60 L74 60 L70 44 C70 28 64 14 48 14 Z" fill="url(#bell)" stroke="#7a4e08" stroke-width="2"/><rect x="18" y="58" width="60" height="9" rx="4" fill="#a16207"/><circle cx="48" cy="74" r="6" fill="url(#bell)" stroke="#7a4e08" stroke-width="1.5"/><path d="M36 30 Q38 22 46 20" stroke="#fff" stroke-opacity="0.7" stroke-width="3" fill="none" stroke-linecap="round"/>
 </svg>

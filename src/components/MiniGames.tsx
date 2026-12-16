@@ -234,10 +234,19 @@ export const MiniGame: React.FC<MiniGameProps> = ({
           {[0, 1, 2].map((i) => (
             <div
               key={i}
+              style={
+                revealed > i
+                  ? undefined
+                  : {
+                      backgroundImage:
+                        'repeating-linear-gradient(135deg, rgba(255,255,255,0.22) 0 6px, transparent 6px 12px), linear-gradient(160deg, #f8fafc 0%, #cbd5e1 35%, #94a3b8 70%, #e2e8f0 100%)',
+                      boxShadow: 'inset 0 2px 6px rgba(255,255,255,0.7), inset 0 -4px 10px rgba(0,0,0,0.25), 0 8px 16px rgba(0,0,0,0.45)',
+                    }
+              }
               className={`flex h-24 w-20 items-center justify-center rounded-2xl border-2 text-4xl transition-all duration-300 ${
                 revealed > i
-                  ? 'border-[#a3e635] bg-gradient-to-b from-white to-[#e2e8f0] text-5xl'
-                  : 'border-[#94a3b8] bg-gradient-to-br from-[#cbd5e1] via-[#94a3b8] to-[#64748b] text-white/60'
+                  ? 'border-[#a3e635] bg-gradient-to-b from-white to-[#e2e8f0] text-5xl shadow-[0_8px_16px_rgba(0,0,0,0.4)]'
+                  : 'border-[#e2e8f0]/80 text-white/60'
               }`}
             >
               {revealed > i ? <GameSymbol symbol={shown[i]} size={58} /> : '?'}
@@ -251,11 +260,11 @@ export const MiniGame: React.FC<MiniGameProps> = ({
       return (
         <div className="flex flex-col items-center gap-4">
           <div
-            className={`flex h-28 w-28 items-center justify-center rounded-full border-4 border-[#fde68a] bg-gradient-to-br from-[#fcd34d] to-[#b45309] text-5xl font-black text-[#451a03] shadow-xl transition-transform duration-700 ${
+            className={`flex h-32 w-32 items-center justify-center rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.35),transparent_70%)] transition-transform duration-700 ${
               isPlaying ? 'animate-spin' : ''
             }`}
           >
-            {phase === 'result' && showing ? (showing === 'cara' ? '👑' : '🦅') : '🪙'}
+            <GameSymbol symbol={phase === 'result' && showing ? (showing === 'cara' ? '👑' : '⭐') : '🪙'} size={112} />
           </div>
           <div className="flex gap-2">
             {(['cara', 'cruz'] as const).map((s) => (
@@ -268,7 +277,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
                   side === s ? 'bg-[#fbbf24] text-[#2a1b00]' : 'bg-white/10 text-white/80'
                 }`}
               >
-                {s === 'cara' ? '👑 Cara' : '🦅 Cruz'}
+                {s === 'cara' ? '👑 Cara' : '⭐ Cruz'}
               </button>
             ))}
           </div>
@@ -299,15 +308,26 @@ export const MiniGame: React.FC<MiniGameProps> = ({
           return (
             <div
               key={i}
-              className={`flex aspect-square items-center justify-center rounded-xl border-2 text-lg font-black transition-all ${
+              className={`flex aspect-square flex-col items-center justify-center rounded-xl border-2 text-lg font-black transition-all ${
                 isPicked
-                  ? 'border-[#fde68a] bg-[#fb923c] text-[#2a1b00] scale-110'
+                  ? 'border-[#fde68a] bg-gradient-to-b from-[#fde68a]/30 to-[#fb923c]/40 text-[#fff7cf] scale-110 shadow-[0_0_18px_rgba(251,191,36,0.6)]'
                   : open
                     ? 'border-white/10 bg-black/40 text-white/40'
-                    : 'border-[#fb923c]/60 bg-gradient-to-b from-[#9a3412] to-[#431407] text-2xl'
+                    : 'border-[#fb923c]/60 bg-gradient-to-b from-[#9a3412] to-[#431407] shadow-[0_6px_12px_rgba(0,0,0,0.5)]'
               }`}
             >
-              {open ? (prize! > 0 ? `${prize}×` : '✖') : '🧰'}
+              {open ? (
+                prize! > 0 ? (
+                  <>
+                    <GameSymbol symbol="🪙" size={34} />
+                    <span className="text-xs">{prize}×</span>
+                  </>
+                ) : (
+                  <span>✖</span>
+                )
+              ) : (
+                <GameSymbol symbol="🧰" size={50} />
+              )}
             </div>
           );
         })}

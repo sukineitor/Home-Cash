@@ -3,6 +3,6 @@
 <filter id="ish" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
 <radialGradient id="o" cx="32%" cy="28%" r="78%"><stop offset="0%" stop-color="#ffe0b0"/><stop offset="45%" stop-color="#f97316"/><stop offset="100%" stop-color="#9a3412"/></radialGradient>
 </defs>
-<ellipse cx="48" cy="88" rx="26" ry="5" fill="#000" opacity="0.4" filter="url(#ish)"/>
+<ellipse cx="48" cy="88" rx="26" ry="5" fill="#000" opacity="0.18" filter="url(#ish)"/>
 <circle cx="48" cy="54" r="32" fill="url(#o)"/><ellipse cx="37.76" cy="40.56" rx="8.32" ry="4.8" fill="#fff" opacity="0.85" transform="rotate(-25 37.76 40.56)"/><path d="M48 24 Q52 14 62 16 Q56 24 48 24 Z" fill="#22c55e"/>
 </svg>

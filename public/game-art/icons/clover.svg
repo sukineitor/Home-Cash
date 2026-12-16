@@ -3,6 +3,6 @@
 <filter id="ish" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
 <radialGradient id="cl" cx="32%" cy="28%" r="78%"><stop offset="0%" stop-color="#d9ffe0"/><stop offset="45%" stop-color="#22c55e"/><stop offset="100%" stop-color="#14532d"/></radialGradient>
 </defs>
-<ellipse cx="48" cy="88" rx="26" ry="5" fill="#000" opacity="0.4" filter="url(#ish)"/>
+<ellipse cx="48" cy="88" rx="26" ry="5" fill="#000" opacity="0.18" filter="url(#ish)"/>
 <circle cx="36" cy="36" r="14" fill="url(#cl)"/><ellipse cx="31.52" cy="30.12" rx="3.64" ry="2.1" fill="#fff" opacity="0.85" transform="rotate(-25 31.52 30.12)"/><circle cx="60" cy="36" r="14" fill="url(#cl)"/><ellipse cx="55.519999999999996" cy="30.12" rx="3.64" ry="2.1" fill="#fff" opacity="0.85" transform="rotate(-25 55.519999999999996 30.12)"/><circle cx="36" cy="60" r="14" fill="url(#cl)"/><ellipse cx="31.52" cy="54.12" rx="3.64" ry="2.1" fill="#fff" opacity="0.85" transform="rotate(-25 31.52 54.12)"/><circle cx="60" cy="60" r="14" fill="url(#cl)"/><ellipse cx="55.519999999999996" cy="54.12" rx="3.64" ry="2.1" fill="#fff" opacity="0.85" transform="rotate(-25 55.519999999999996 54.12)"/><path d="M48 64 Q46 80 40 88" stroke="#14532d" stroke-width="4" fill="none" stroke-linecap="round"/>
 </svg>

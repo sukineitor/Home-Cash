@@ -3,6 +3,6 @@
 <filter id="ish" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
 <linearGradient id="tw" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a0662b"/><stop offset="50%" stop-color="#7a4619"/><stop offset="100%" stop-color="#4a2a0c"/></linearGradient><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff1b8"/><stop offset="50%" stop-color="#e0a52a"/><stop offset="100%" stop-color="#8a5a0a"/></linearGradient>
 </defs>
-<ellipse cx="48" cy="88" rx="26" ry="5" fill="#000" opacity="0.4" filter="url(#ish)"/>
+<ellipse cx="48" cy="88" rx="26" ry="5" fill="#000" opacity="0.18" filter="url(#ish)"/>
 <rect x="14" y="44" width="68" height="40" rx="6" fill="url(#tw)" stroke="url(#tg)" stroke-width="3"/><path d="M14 44 Q14 22 48 22 Q82 22 82 44 Z" fill="url(#tw)" stroke="url(#tg)" stroke-width="3"/><rect x="42" y="50" width="12" height="16" rx="3" fill="url(#tg)"/><rect x="22" y="46" width="5" height="34" fill="url(#tg)"/><rect x="69" y="46" width="5" height="34" fill="url(#tg)"/>
 </svg>

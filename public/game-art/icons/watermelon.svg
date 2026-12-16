@@ -3,6 +3,6 @@
 <filter id="ish" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
 
 </defs>
-<ellipse cx="48" cy="88" rx="26" ry="5" fill="#000" opacity="0.4" filter="url(#ish)"/>
+<ellipse cx="48" cy="88" rx="26" ry="5" fill="#000" opacity="0.18" filter="url(#ish)"/>
 <path d="M10 40 A38 38 0 0 0 86 40 Z" fill="#15803d"/><path d="M16 42 A32 32 0 0 0 80 42 Z" fill="#ef4444"/><ellipse cx="30" cy="50" rx="2" ry="3.5" fill="#1f2937"/><ellipse cx="44" cy="56" rx="2" ry="3.5" fill="#1f2937"/><ellipse cx="58" cy="52" rx="2" ry="3.5" fill="#1f2937"/><ellipse cx="50" cy="46" rx="2" ry="3.5" fill="#1f2937"/><ellipse cx="36" cy="40" rx="2" ry="3.5" fill="#1f2937"/><ellipse cx="64" cy="42" rx="2" ry="3.5" fill="#1f2937"/>
 </svg>

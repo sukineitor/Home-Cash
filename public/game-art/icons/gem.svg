@@ -3,6 +3,6 @@
 <filter id="ish" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
 <linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#075985"/></linearGradient>
 </defs>
-<ellipse cx="48" cy="88" rx="26" ry="5" fill="#000" opacity="0.4" filter="url(#ish)"/>
+<ellipse cx="48" cy="88" rx="26" ry="5" fill="#000" opacity="0.18" filter="url(#ish)"/>
 <polygon points="48,14 80,38 48,84 16,38" fill="url(#gm)" stroke="#0c4a6e" stroke-width="2" stroke-linejoin="round"/><polygon points="16,38 80,38 48,84" fill="#0284c7" opacity="0.35"/><polygon points="48,14 32,38 48,84 64,38" fill="#fff" opacity="0.12"/><polygon points="48,14 80,38 16,38" fill="#fff" opacity="0.3"/>
 </svg>
