@@ -480,6 +480,11 @@ export async function adminFetchHouseCommissions(): Promise<HouseCommissionEntry
         'mines',
         'roulette',
         'crash',
+        'slots',
+        'scratch',
+        'coinflip',
+        'fishing',
+        'chest',
       ];
       const entryType: HouseCommissionEntry['entryType'] = allowedEntryTypes.includes(
         et as HouseCommissionEntry['entryType']

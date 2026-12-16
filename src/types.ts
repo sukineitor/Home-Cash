@@ -5,6 +5,12 @@ export type AppScreen =
   | 'bingo'
   | 'dados'
   | 'rueda'
+  | 'more'
+  | 'slots'
+  | 'scratch'
+  | 'coinflip'
+  | 'fishing'
+  | 'chest'
   | 'shop'
   | 'friends'
   | 'wallet'
@@ -15,7 +21,16 @@ export type PlayerCount = 2 | 3 | 4;
 export type TableOpponentMode = 'online' | 'friends' | 'bots' | 'local';
 export type GameMode = 'classic' | 'timed_3' | 'timed_5';
 export type BetKind = 'free' | 'coins' | 'cash';
-export type ArcadeGameType = 'claw' | 'taiwan_bingo' | 'dice' | 'wheel';
+export type ArcadeGameType =
+  | 'claw'
+  | 'taiwan_bingo'
+  | 'dice'
+  | 'wheel'
+  | 'slots'
+  | 'scratch'
+  | 'coinflip'
+  | 'fishing'
+  | 'chest';
 export type KycStatus = 'none' | 'pending' | 'verified';
 export type MovementKind = 'partida' | 'recarga' | 'retiro' | 'tienda' | 'mision';
 export type MovementStatus = 'paid' | 'pending' | 'requested' | 'approved' | 'failed';
@@ -246,7 +261,12 @@ export interface HouseCommissionEntry {
     | 'wheel'
     | 'mines'
     | 'roulette'
-    | 'crash';
+    | 'crash'
+    | 'slots'
+    | 'scratch'
+    | 'coinflip'
+    | 'fishing'
+    | 'chest';
   mode: string;
   playerCount: number;
   stakeCents: number;

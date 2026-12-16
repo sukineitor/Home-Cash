@@ -40,6 +40,8 @@ import {
 import ludoCoverImg from './assets/images/ludo_gold_cover_1797350140789.jpg';
 import { AdminConsole } from './components/AdminConsole';
 import { ClawMachineView } from './components/ClawMachineView';
+import { MINI_GAMES, MiniGame } from './components/MiniGames';
+import type { MiniGameId } from './utils/miniOutcomes';
 import { CreditIcon } from './components/CreditIcon';
 import { DiceBetGameView } from './components/DiceBetGameView';
 import { FriendsScreen } from './components/FriendsScreen';
@@ -1497,13 +1499,17 @@ export default function App() {
       if (!currentUser) return;
       const stake = Math.round(params.stakeAmount);
       const label =
-        gameType === 'claw'
-          ? 'Garra Gold'
-          : gameType === 'taiwan_bingo'
-            ? 'Bingo Taiwanés'
-            : gameType === 'dice'
-              ? 'Dados de Oro'
-              : 'Rueda Imperial';
+        ({
+          claw: 'Garra Gold',
+          taiwan_bingo: 'Bingo Taiwanés',
+          dice: 'Dados de Oro',
+          wheel: 'Rueda Imperial',
+          slots: 'Tragamonedas',
+          scratch: 'Rasca y Gana',
+          coinflip: 'Cara o Cruz',
+          fishing: 'Pesca Dorada',
+          chest: 'Cofres',
+        } as Record<ArcadeGameType, string>)[gameType];
 
       if (isCloudMode && fbUser) {
         const res = await settleCloudArcadeRound({
@@ -1588,7 +1594,7 @@ export default function App() {
       if (!sessionUser) return;
       const cleanPayout = params.outcome === 'won' ? Math.round(params.payoutAmount) : 0;
       const cleanCoinReward =
-        gameType === 'claw' && params.outcome === 'won'
+        params.outcome === 'won'
           ? Math.round(params.coinReward || 0)
           : 0;
       const wonAny = cleanPayout > 0 || cleanCoinReward > 0;
@@ -2209,6 +2215,33 @@ export default function App() {
                   </div>
 
                   <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                    {/* 5. Ludo Gold */}
+                    <button
+                      type="button"
+                      onClick={() => handleOpenLudo('classic')}
+                      className="group relative aspect-[4/3] w-full overflow-hidden rounded-[24px] border-2 border-[#34d399]/50 bg-[#041810] text-left shadow-[0_14px_32px_rgba(0,0,0,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ffd166] sm:col-span-2 sm:aspect-[21/9] cursor-pointer"
+                    >
+                      <img
+                        src={ludoCoverImg}
+                        alt="LUDO GOLD"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#03130c]/95 via-[#03130c]/30 to-transparent" />
+                      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4">
+                        <div className="min-w-0">
+                          <div className="font-display text-lg font-black tracking-wide text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] sm:text-xl">
+                            LUDO GOLD
+                          </div>
+                          <div className="mt-0.5 text-xs font-bold text-[#ffe89e] drop-shadow">
+                            Mesas 2–4 jugadores · Tienda incluida
+                          </div>
+                        </div>
+                        <span className="shrink-0 rounded-xl bg-[#ffd166] px-3 py-1.5 text-xs font-black text-[#2a1b00] shadow-md transition-transform group-hover:scale-105">
+                          Jugar
+                        </span>
+                      </div>
+                    </button>
                     {/* 1. Garra Gold */}
                     <button
                       type="button"
@@ -2318,69 +2351,15 @@ export default function App() {
                       </div>
                     </button>
 
-                    {/* 4. Rueda Imperial */}
+                    {/* Más juegos */}
                     <button
                       type="button"
-                      onClick={handleOpenWheel}
-                      className="group relative aspect-[4/3] w-full overflow-hidden rounded-[24px] border-2 border-[#10b981]/50 bg-gradient-to-b from-[#064e3b] via-[#042f2e] to-[#021917] text-left shadow-[0_14px_32px_rgba(0,0,0,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ffd166] cursor-pointer"
+                      onClick={() => setScreen('more')}
+                      className="group relative flex min-h-[120px] w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-[24px] border-2 border-dashed border-[#ffd166]/60 bg-black/30 text-center transition hover:border-[#ffd166] cursor-pointer"
                     >
-                      <div className="flex h-full w-full flex-col items-center justify-center pb-14">
-                        <svg
-                          viewBox="0 0 120 120"
-                          className="h-28 w-28 drop-shadow-[0_10px_22px_rgba(0,0,0,0.6)] transition-transform duration-500 group-hover:rotate-45"
-                        >
-                          <circle cx="60" cy="60" r="54" fill="#062216" stroke="#ffd166" strokeWidth="5" />
-                          <path d="M60 60 L60 8 A52 52 0 0 1 105 34 Z" fill="#10b981" />
-                          <path d="M60 60 L105 34 A52 52 0 0 1 105 86 Z" fill="#3b82f6" />
-                          <path d="M60 60 L105 86 A52 52 0 0 1 60 112 Z" fill="#f43f5e" />
-                          <path d="M60 60 L60 112 A52 52 0 0 1 15 86 Z" fill="#10b981" />
-                          <path d="M60 60 L15 86 A52 52 0 0 1 15 34 Z" fill="#3b82f6" />
-                          <path d="M60 60 L15 34 A52 52 0 0 1 60 8 Z" fill="#ffd166" />
-                          <circle cx="60" cy="60" r="14" fill="#071f14" stroke="#ffd166" strokeWidth="3" />
-                        </svg>
-                      </div>
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#021917]/95 via-[#021917]/20 to-transparent" />
-                      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4">
-                        <div className="min-w-0">
-                          <div className="font-display text-lg font-black tracking-wide text-white drop-shadow sm:text-xl">
-                            RUEDA IMPERIAL
-                          </div>
-                          <div className="mt-0.5 text-xs font-bold text-[#5ee69a]">
-                            Sectores en vivo · Hasta 12×
-                          </div>
-                        </div>
-                        <span className="shrink-0 rounded-xl bg-[#ffd166] px-3 py-1.5 text-xs font-black text-[#2a1b00] shadow-md transition-transform group-hover:scale-105">
-                          Jugar
-                        </span>
-                      </div>
-                    </button>
-
-                    {/* 5. Ludo Gold */}
-                    <button
-                      type="button"
-                      onClick={() => handleOpenLudo('classic')}
-                      className="group relative aspect-[4/3] w-full overflow-hidden rounded-[24px] border-2 border-[#34d399]/50 bg-[#041810] text-left shadow-[0_14px_32px_rgba(0,0,0,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ffd166] sm:col-span-2 sm:aspect-[21/9] cursor-pointer"
-                    >
-                      <img
-                        src={ludoCoverImg}
-                        alt="LUDO GOLD"
-                        referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#03130c]/95 via-[#03130c]/30 to-transparent" />
-                      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4">
-                        <div className="min-w-0">
-                          <div className="font-display text-lg font-black tracking-wide text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] sm:text-xl">
-                            LUDO GOLD
-                          </div>
-                          <div className="mt-0.5 text-xs font-bold text-[#ffe89e] drop-shadow">
-                            Mesas 2–4 jugadores · Tienda incluida
-                          </div>
-                        </div>
-                        <span className="shrink-0 rounded-xl bg-[#ffd166] px-3 py-1.5 text-xs font-black text-[#2a1b00] shadow-md transition-transform group-hover:scale-105">
-                          Jugar
-                        </span>
-                      </div>
+                      <span className="text-4xl">🎮</span>
+                      <span className="font-display text-lg font-black tracking-wide text-[#ffd166]">Más juegos</span>
+                      <span className="text-[11px] font-bold text-[#bfe0cd]">Slots, rasca, pesca, cofres y más</span>
                     </button>
                   </div>
                 </section>
@@ -2477,6 +2456,60 @@ export default function App() {
             )}
 
             {/* RUEDA IMPERIAL */}
+            {screen === 'more' && (
+              <div className="mx-auto max-w-[520px] space-y-3">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setScreen('home')}
+                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white cursor-pointer"
+                    aria-label="Volver"
+                  >
+                    ←
+                  </button>
+                  <h2 className="font-display text-xl font-black tracking-wide text-[#ffd166]">Más juegos</h2>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setScreen('rueda')}
+                    className="flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-[#ffd166]/50 bg-gradient-to-b from-[#1f3d2b] to-[#0b1f14] p-3 text-center cursor-pointer"
+                  >
+                    <span className="text-3xl">🎡</span>
+                    <span className="font-display text-sm font-black text-[#ffd166]">Rueda Imperial</span>
+                  </button>
+                  {MINI_GAMES.map((g) => (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() => setScreen(g.id)}
+                      className="flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-2xl border-2 bg-black/35 p-3 text-center cursor-pointer"
+                      style={{ borderColor: `${g.accent}88` }}
+                    >
+                      <span className="text-3xl">{g.emoji}</span>
+                      <span className="font-display text-sm font-black" style={{ color: g.accent }}>{g.title}</span>
+                      <span className="text-[10px] font-bold text-white/60">{g.tagline}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {MINI_GAMES.map((g) =>
+              screen === g.id ? (
+                <MiniGame
+                  key={g.id}
+                  game={g.id as MiniGameId}
+                  user={currentUser}
+                  onGoBack={() => setScreen('more')}
+                  onGoWallet={() => setScreen('wallet')}
+                  onStartRound={(p) => handleStartArcadeRound(g.id, p)}
+                  onSettleRound={(p) => handleSettleArcadeRound(g.id, p)}
+                  onToast={showToast}
+                />
+              ) : null
+            )}
+
             {screen === 'rueda' && (
               <WheelBetView
                 user={currentUser}
