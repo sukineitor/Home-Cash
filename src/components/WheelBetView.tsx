@@ -7,6 +7,7 @@ import {
 } from '../services/firestoreService';
 import {
   LiveTableBetEntry,
+  generateWheelBotBets,
 } from '../utils/liveTableFeed';
 import { sound } from '../utils/sound';
 import { formatCoins, formatCredits, formatCreditsLabel } from '../utils/storage';
@@ -148,6 +149,20 @@ export const WheelBetView: React.FC<WheelBetViewProps> = ({
   const [userLiveEntry, setUserLiveEntry] = useState<LiveTableBetEntry | null>(
     null
   );
+  const roundSeqRef = useRef<number>(1);
+  const [botFeed, setBotFeed] = useState<LiveTableBetEntry[]>(() =>
+    generateWheelBotBets(1, communityNames, username).map((b, i) => {
+      if (i >= 4) return b;
+      const mult = b.pickKind === 'x12' ? 12 : b.pickKind === 'x5' ? 5 : b.pickKind === 'x3' ? 3 : 2;
+      const won = Math.random() < (mult === 12 ? 0.14 : mult === 5 ? 0.25 : 0.4);
+      return {
+        ...b,
+        status: won ? ('won' as const) : ('lost' as const),
+        multiplierBps: won ? mult * 100 : 0,
+        payoutAmount: won ? b.stakeAmount * mult : 0,
+      };
+    })
+  );
   const [cloudFeed, setCloudFeed] = useState<CloudLiveBetDoc[]>([]);
   const mountedRef = useRef(true);
   const tickTimerRef = useRef<number | null>(null);
@@ -162,6 +177,29 @@ export const WheelBetView: React.FC<WheelBetViewProps> = ({
     };
   }, []);
 
+  // Continuous live bets stream (bots always keep rolling even when solo)
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      roundSeqRef.current += 1;
+      const fresh = generateWheelBotBets(
+        roundSeqRef.current,
+        communityNames,
+        username
+      ).slice(0, 3).map((b) => {
+        const mult = b.pickKind === 'x12' ? 12 : b.pickKind === 'x5' ? 5 : b.pickKind === 'x3' ? 3 : 2;
+        const won = Math.random() < (mult === 12 ? 0.12 : mult === 5 ? 0.24 : mult === 3 ? 0.34 : 0.45);
+        return {
+          ...b,
+          status: won ? ('won' as const) : ('lost' as const),
+          multiplierBps: won ? mult * 100 : 0,
+          payoutAmount: won ? b.stakeAmount * mult : 0,
+          updatedAt: Date.now(),
+        };
+      });
+      setBotFeed((prev) => [...fresh, ...prev].slice(0, 12));
+    }, 3600);
+    return () => window.clearInterval(interval);
+  }, [communityNames, username]);
 
   useEffect(() => {
     if (!isCloudMode) {
@@ -198,9 +236,9 @@ export const WheelBetView: React.FC<WheelBetViewProps> = ({
       }));
     const list: LiveTableBetEntry[] = [];
     if (userLiveEntry) list.push(userLiveEntry);
-    list.push(...mappedCloud);
+    list.push(...mappedCloud, ...botFeed);
     return list.slice(0, 14);
-  }, [cloudFeed, user.uid, userLiveEntry]);
+  }, [botFeed, cloudFeed, user.uid, userLiveEntry]);
 
   // SVG sector geometry
   const sectorPaths = useMemo(() => {

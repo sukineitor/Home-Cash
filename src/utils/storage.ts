@@ -128,6 +128,32 @@ export function hydrateUserAccount(u: Partial<UserAccount>, username = ''): User
   };
 }
 
+const COMMUNITY_SEEDS: { username: string; playerId: string; wins: number; played: number }[] = [
+  { username: 'carlos_gold', playerId: 'LC-774210', wins: 12, played: 18 },
+  { username: 'sofia_vip', playerId: 'LC-539104', wins: 9, played: 15 },
+  { username: 'mateo_pro', playerId: 'LC-882315', wins: 7, played: 14 },
+  { username: 'lucia_oro', playerId: 'LC-315902', wins: 5, played: 11 },
+];
+
+function ensureCommunityPlayers(users: Record<string, UserAccount>): void {
+  for (const seed of COMMUNITY_SEEDS) {
+    if (!users[seed.username]) {
+      users[seed.username] = hydrateUserAccount(
+        {
+          playerId: seed.playerId,
+          hash: 'community-seed-account',
+          balance: 2500,
+          coins: 300,
+          wins: seed.wins,
+          played: seed.played,
+          created: Date.now() - 86400000 * 5,
+        },
+        seed.username
+      );
+    }
+  }
+}
+
 export function loadDB(): UsersDB {
   try {
     const raw = localStorage.getItem(DB_KEY) || localStorage.getItem('ludoNavidad.demo.v1');
@@ -138,13 +164,16 @@ export function loadDB(): UsersDB {
         for (const [name, acc] of Object.entries(parsed.users)) {
           hydrated[name] = hydrateUserAccount(acc, name);
         }
+        ensureCommunityPlayers(hydrated);
         return { users: hydrated };
       }
     }
   } catch {
     // fallback
   }
-  return { users: {} };
+  const initialUsers: Record<string, UserAccount> = {};
+  ensureCommunityPlayers(initialUsers);
+  return { users: initialUsers };
 }
 
 export function saveDB(db: UsersDB): void {
