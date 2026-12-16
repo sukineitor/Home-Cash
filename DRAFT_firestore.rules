@@ -1,0 +1,976 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'nardellagyl@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidPlayerId(pid) {
+      return pid is string && pid.size() >= 9 && pid.size() <= 16 && pid.matches('^LC-[0-9]{6}$');
+    }
+
+    function isValidUserAccount(data) {
+      return data.keys().hasAll([
+          'uid', 'username', 'email', 'photoURL', 'playerId',
+          'balance', 'coins', 'kyc', 'played', 'wins', 'excludedUntil',
+          'friends', 'unlockedBoards', 'unlockedPieces', 'unlockedDice',
+          'equippedBoard', 'equippedPiece', 'equippedDice',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'username', 'email', 'photoURL', 'playerId',
+          'balance', 'coins', 'kyc', 'played', 'wins', 'excludedUntil',
+          'friends', 'unlockedBoards', 'unlockedPieces', 'unlockedDice', 'unlockedMusic',
+          'equippedBoard', 'equippedPiece', 'equippedDice', 'equippedMusic',
+          'claimedMissions', 'clawPlayed', 'bingoPlayed', 'arcadePlayed',
+          'nameChangesUsed', 'lastClaimRoomId', 'lastMinesGameId', 'lastArcadeGameId', 'lastArcadeGameAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.username is string && data.username.size() >= 2 && data.username.size() <= 40
+        && data.email is string && data.email.size() <= 120
+        && data.photoURL is string && data.photoURL.size() <= 500
+        && isValidPlayerId(data.playerId)
+        && data.balance is number && data.balance >= 0
+        && data.coins is number && data.coins >= 0
+        && data.kyc in ['none', 'pending', 'verified']
+        && data.played is number && data.played >= 0
+        && data.wins is number && data.wins >= 0
+        && data.excludedUntil is number && data.excludedUntil >= 0
+        && data.friends is list && data.friends.size() <= 50
+        && (data.friends.size() == 0 || data.friends[0] is string)
+        && (!('claimedMissions' in data) || (data.claimedMissions is list && data.claimedMissions.size() <= 20 && (data.claimedMissions.size() == 0 || data.claimedMissions[0] is string)))
+        && (!('clawPlayed' in data) || (data.clawPlayed is number && data.clawPlayed >= 0 && data.clawPlayed <= 1000000))
+        && (!('bingoPlayed' in data) || (data.bingoPlayed is number && data.bingoPlayed >= 0 && data.bingoPlayed <= 1000000))
+        && (!('arcadePlayed' in data) || (data.arcadePlayed is number && data.arcadePlayed >= 0 && data.arcadePlayed <= 1000000))
+        && data.unlockedBoards is list && data.unlockedBoards.size() >= 1 && data.unlockedBoards.size() <= 80
+        && data.unlockedBoards[0] is string
+        && data.unlockedPieces is list && data.unlockedPieces.size() >= 1 && data.unlockedPieces.size() <= 80
+        && data.unlockedPieces[0] is string
+        && data.unlockedDice is list && data.unlockedDice.size() >= 1 && data.unlockedDice.size() <= 80
+        && data.unlockedDice[0] is string
+        && (!('unlockedMusic' in data) || (data.unlockedMusic is list && data.unlockedMusic.size() >= 1 && data.unlockedMusic.size() <= 40 && data.unlockedMusic[0] is string))
+        && data.equippedBoard is string && data.equippedBoard.size() <= 40
+        && data.equippedPiece is string && data.equippedPiece.size() <= 40
+        && data.equippedDice is string && data.equippedDice.size() <= 40
+        && (!('equippedMusic' in data) || (data.equippedMusic is string && data.equippedMusic.size() <= 40))
+        && (!('nameChangesUsed' in data) || (data.nameChangesUsed is number && data.nameChangesUsed >= 0 && data.nameChangesUsed <= 1000))
+        && (!('lastClaimRoomId' in data) || (data.lastClaimRoomId is string && data.lastClaimRoomId.size() <= 64))
+        && (!('lastMinesGameId' in data) || (data.lastMinesGameId is string && data.lastMinesGameId.size() <= 64))
+        && (!('lastArcadeGameId' in data) || (data.lastArcadeGameId is string && data.lastArcadeGameId.size() <= 64))
+        && (!('lastArcadeGameAt' in data) || data.lastArcadeGameAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasValidMissionRewardClaim() {
+      let prevClaimed = existing().get('claimedMissions', []);
+      let nextClaimed = incoming().get('claimedMissions', []);
+      return incoming().diff(existing()).affectedKeys().hasOnly(['claimedMissions', 'coins', 'updatedAt'])
+        && nextClaimed.size() == prevClaimed.size() + 1
+        && nextClaimed.size() <= 20
+        && nextClaimed.hasAll(prevClaimed)
+        && incoming().coins > existing().coins
+        && incoming().coins <= existing().coins + 500;
+    }
+
+    function validOwnerProfileConstraints() {
+      let prevRenames = existing().get('nameChangesUsed', 0);
+      let nextRenames = incoming().get('nameChangesUsed', 0);
+      return incoming().balance <= existing().balance
+        && incoming().coins <= existing().coins
+        && nextRenames >= prevRenames
+        && nextRenames <= prevRenames + 1
+        && (nextRenames <= 2 || nextRenames == prevRenames || incoming().balance <= existing().balance - 200)
+        && incoming().excludedUntil >= existing().excludedUntil
+        && (incoming().kyc == existing().kyc || (existing().kyc == 'none' && incoming().kyc == 'pending'));
+    }
+
+    function validOwnerUnlocksMutation() {
+      let prevMusic = existing().get('unlockedMusic', ['christmas_menu']);
+      let nextMusic = incoming().get('unlockedMusic', ['christmas_menu']);
+      let newUnlockCount =
+        (incoming().unlockedBoards.size() - existing().unlockedBoards.size())
+        + (incoming().unlockedPieces.size() - existing().unlockedPieces.size())
+        + (incoming().unlockedDice.size() - existing().unlockedDice.size())
+        + (nextMusic.size() - prevMusic.size());
+      return incoming().unlockedBoards.hasAll(existing().unlockedBoards)
+        && incoming().unlockedPieces.hasAll(existing().unlockedPieces)
+        && incoming().unlockedDice.hasAll(existing().unlockedDice)
+        && nextMusic.hasAll(prevMusic)
+        && incoming().equippedBoard in incoming().unlockedBoards
+        && incoming().equippedPiece in incoming().unlockedPieces
+        && incoming().equippedDice in incoming().unlockedDice
+        && (!('equippedMusic' in incoming()) || incoming().equippedMusic in nextMusic)
+        && (newUnlockCount == 0 || (
+          newUnlockCount == 1
+          && (incoming().coins <= existing().coins - 800 || incoming().balance <= existing().balance - 50)
+        ));
+    }
+
+    function validOwnerUnlocks() {
+      return !incoming().diff(existing()).affectedKeys().hasAny([
+        'unlockedBoards', 'unlockedPieces', 'unlockedDice', 'unlockedMusic',
+        'equippedBoard', 'equippedPiece', 'equippedDice', 'equippedMusic'
+      ]) || validOwnerUnlocksMutation();
+    }
+
+    function hasValidCashClaimData(uid, roomId) {
+      let room = getAfter(/databases/$(database)/documents/matchRooms/$(roomId)).data;
+      return room.betKind == 'cash'
+        && room.stakeAmount > 0
+        && uid in room.participantUids
+        && (
+          (room.status == 'finished'
+            && room.winnerUid == uid
+            && incoming().balance <= existing().balance + (room.stakeAmount * room.playerCount)
+            && incoming().played == existing().played + 1
+            && incoming().wins == existing().wins + 1)
+          ||
+          (room.status == 'cancelled'
+            && incoming().balance <= existing().balance + room.stakeAmount
+            && incoming().balance > existing().balance + room.stakeAmount - 1)
+        );
+    }
+
+    function hasValidCashClaim(uid) {
+      let roomId = incoming().get('lastClaimRoomId', '');
+      let prevClaimId = existing().get('lastClaimRoomId', '');
+      return isValidId(roomId)
+        && roomId != prevClaimId
+        && !exists(/databases/$(database)/documents/matchRooms/$(roomId)/claims/$(uid))
+        && existsAfter(/databases/$(database)/documents/matchRooms/$(roomId)/claims/$(uid))
+        && hasValidCashClaimData(uid, roomId);
+    }
+
+    function hasValidCoinsRefundData(uid, roomId) {
+      let room = getAfter(/databases/$(database)/documents/matchRooms/$(roomId)).data;
+      return room.betKind == 'coins'
+        && room.stakeAmount > 0
+        && room.status == 'cancelled'
+        && uid in room.participantUids
+        && incoming().coins <= existing().coins + room.stakeAmount
+        && incoming().coins > existing().coins + room.stakeAmount - 1;
+    }
+
+    function hasValidCoinsClaim(uid) {
+      let roomId = incoming().get('lastClaimRoomId', '');
+      let prevClaimId = existing().get('lastClaimRoomId', '');
+      return (
+        (incoming().played == existing().played + 1 && incoming().coins <= existing().coins + 1000000)
+        ||
+        (isValidId(roomId)
+          && roomId != prevClaimId
+          && !exists(/databases/$(database)/documents/matchRooms/$(roomId)/claims/$(uid))
+          && existsAfter(/databases/$(database)/documents/matchRooms/$(roomId)/claims/$(uid))
+          && hasValidCoinsRefundData(uid, roomId))
+      );
+    }
+
+    function hasEscrowedArcadeStake(uid, betKind, stakeAmount) {
+      let beforeUser = get(/databases/$(database)/documents/users/$(uid)).data;
+      let afterUser = getAfter(/databases/$(database)/documents/users/$(uid)).data;
+      return (betKind == 'cash'
+          && beforeUser.excludedUntil <= request.time.toMillis()
+          && beforeUser.balance >= stakeAmount
+          && afterUser.balance <= beforeUser.balance - stakeAmount
+          && afterUser.balance > beforeUser.balance - stakeAmount - 1)
+        || (betKind == 'coins'
+          && beforeUser.coins >= stakeAmount
+          && afterUser.coins <= beforeUser.coins - stakeAmount
+          && afterUser.coins > beforeUser.coins - stakeAmount - 1);
+    }
+
+    function isValidArcadeGame(data) {
+      return data.keys().hasAll([
+          'uid', 'gameType', 'betKind', 'stakeAmount', 'status',
+          'multiplierBps', 'payoutAmount', 'coinReward', 'summary', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'gameType', 'betKind', 'stakeAmount', 'status',
+          'multiplierBps', 'payoutAmount', 'coinReward', 'summary', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.gameType in ['claw', 'taiwan_bingo', 'dice', 'wheel']
+        && data.betKind in ['coins', 'cash']
+        && data.stakeAmount is int
+        && (
+          (data.betKind == 'cash' && data.stakeAmount >= 10 && data.stakeAmount % 10 == 0 && data.stakeAmount <= 100000) ||
+          (data.betKind == 'coins' && data.stakeAmount >= 1 && data.stakeAmount <= 50000)
+        )
+        && data.status in ['playing', 'won', 'lost']
+        && data.multiplierBps is int && data.multiplierBps >= 0 && data.multiplierBps <= 5000
+        && data.payoutAmount is int && data.payoutAmount >= 0
+        && data.payoutAmount <= (data.betKind == 'cash' ? 500000 : 1000000)
+        && data.coinReward is int && data.coinReward >= 0 && data.coinReward <= 50000
+        && data.summary is string && data.summary.size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasValidArcadeCashGame(gameId, uid) {
+      let g = get(/databases/$(database)/documents/arcadeGames/$(gameId)).data;
+      return g.uid == uid
+        && g.betKind == 'cash'
+        && g.status == 'won'
+        && g.payoutAmount > 0
+        && (!('lastArcadeGameAt' in existing()) || !(existing().lastArcadeGameAt is timestamp) || g.createdAt > existing().lastArcadeGameAt)
+        && 'lastArcadeGameAt' in incoming() && incoming().lastArcadeGameAt == request.time
+        && incoming().balance <= existing().balance + g.payoutAmount;
+    }
+
+    function hasValidArcadeCashClaim(uid) {
+      let gameId = incoming().get('lastArcadeGameId', '');
+      let prevGameId = existing().get('lastArcadeGameId', '');
+      return isValidId(gameId)
+        && gameId != prevGameId
+        && exists(/databases/$(database)/documents/arcadeGames/$(gameId))
+        && hasValidArcadeCashGame(gameId, uid)
+        && incoming().played == existing().played + 1
+        && incoming().wins == existing().wins + 1
+        && incoming().balance <= existing().balance + 500000;
+    }
+
+    function hasValidArcadeCoinsGame(gameId, uid) {
+      let g = get(/databases/$(database)/documents/arcadeGames/$(gameId)).data;
+      return g.uid == uid
+        && g.status == 'won'
+        && (!('lastArcadeGameAt' in existing()) || !(existing().lastArcadeGameAt is timestamp) || g.createdAt > existing().lastArcadeGameAt)
+        && 'lastArcadeGameAt' in incoming() && incoming().lastArcadeGameAt == request.time
+        && (
+          (g.betKind == 'coins'
+            && g.payoutAmount > 0
+            && incoming().coins <= existing().coins + g.payoutAmount) ||
+          (g.gameType == 'claw'
+            && g.betKind == 'cash'
+            && g.coinReward > 0
+            && incoming().coins <= existing().coins + g.coinReward)
+        );
+    }
+
+    function hasValidArcadeCoinsClaim(uid) {
+      let gameId = incoming().get('lastArcadeGameId', '');
+      let prevGameId = existing().get('lastArcadeGameId', '');
+      return isValidId(gameId)
+        && gameId != prevGameId
+        && exists(/databases/$(database)/documents/arcadeGames/$(gameId))
+        && hasValidArcadeCoinsGame(gameId, uid)
+        && incoming().played == existing().played + 1
+        && incoming().wins == existing().wins + 1
+        && incoming().coins <= existing().coins + 1000000;
+    }
+
+    function isValidLiveBet(data) {
+      return data.keys().hasAll([
+          'uid', 'username', 'gameType', 'betKind', 'stakeAmount',
+          'status', 'multiplierBps', 'payoutAmount', 'detail', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'username', 'gameType', 'betKind', 'stakeAmount',
+          'status', 'multiplierBps', 'payoutAmount', 'detail', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.username is string && data.username.size() >= 2 && data.username.size() <= 40
+        && data.gameType in ['claw', 'taiwan_bingo', 'dice', 'wheel']
+        && data.betKind in ['coins', 'cash']
+        && data.stakeAmount is int && data.stakeAmount >= 1 && data.stakeAmount <= 100000
+        && data.status in ['playing', 'won', 'lost']
+        && data.multiplierBps is int && data.multiplierBps >= 0 && data.multiplierBps <= 500000
+        && data.payoutAmount is int && data.payoutAmount >= 0 && data.payoutAmount <= 500000
+        && data.detail is string && data.detail.size() <= 60
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserMovement(data) {
+      return data.keys().hasAll([
+          'uid', 'kind', 'title', 'detail', 'amount', 'amount0', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'kind', 'title', 'detail', 'amount', 'amount0', 'status',
+          'result', 'free', 'coinsEarned', 'coinDelta', 'createdAt'
+        ])
+        && isValidId(data.uid)
+        && data.kind in ['partida', 'recarga', 'retiro', 'tienda', 'mision']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
+        && data.detail is string && data.detail.size() <= 160
+        && data.amount is number
+        && data.amount0 is number
+        && data.status in ['paid', 'pending', 'requested', 'approved', 'failed']
+        && (!('result' in data) || data.result in ['ganada', 'perdida', ''])
+        && (!('free' in data) || data.free is bool)
+        && (!('coinsEarned' in data) || data.coinsEarned is number)
+        && (!('coinDelta' in data) || data.coinDelta is number)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPublicProfile(data) {
+      return data.keys().hasAll(['uid', 'playerId', 'username', 'wins', 'played', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'playerId', 'username', 'wins', 'played', 'updatedAt'])
+        && isValidId(data.uid)
+        && isValidPlayerId(data.playerId)
+        && data.username is string && data.username.size() >= 2 && data.username.size() <= 40
+        && data.wins is number && data.wins >= 0
+        && data.played is number && data.played >= 0
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPaymentRequest(data) {
+      return data.keys().hasAll([
+          'uid', 'playerId', 'username', 'kind', 'requestedAmountCents',
+          'approvedAmountCents', 'yapeTarget', 'proofImage', 'note',
+          'status', 'handledBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'playerId', 'username', 'kind', 'requestedAmountCents',
+          'approvedAmountCents', 'yapeTarget', 'proofImage', 'note',
+          'status', 'handledBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && isValidPlayerId(data.playerId)
+        && data.username is string && data.username.size() >= 2 && data.username.size() <= 40
+        && data.kind in ['recarga', 'retiro']
+        && data.requestedAmountCents is int && data.requestedAmountCents >= 0
+        && data.approvedAmountCents is int && data.approvedAmountCents >= 0
+        && data.yapeTarget is string && data.yapeTarget.size() <= 80
+        && data.proofImage is string && data.proofImage.size() <= 120000
+        && data.note is string && data.note.size() <= 200
+        && data.status in ['pending', 'completed', 'rejected']
+        && data.handledBy is string && data.handledBy.size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPromoterConfig(data) {
+      return data.keys().hasAll([
+          'promoterName', 'promoterPhone', 'yapeNumber', 'yapeHolder', 'welcomeMessage', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'promoterName', 'promoterPhone', 'yapeNumber', 'yapeHolder', 'welcomeMessage', 'houseFeePct', 'updatedAt'
+        ])
+        && data.promoterName is string && data.promoterName.size() >= 2 && data.promoterName.size() <= 60
+        && data.promoterPhone is string && data.promoterPhone.size() >= 6 && data.promoterPhone.size() <= 30
+        && data.yapeNumber is string && data.yapeNumber.size() >= 6 && data.yapeNumber.size() <= 30
+        && data.yapeHolder is string && data.yapeHolder.size() >= 2 && data.yapeHolder.size() <= 60
+        && data.welcomeMessage is string && data.welcomeMessage.size() <= 300
+        && (!('houseFeePct' in data) || (data.houseFeePct is int && data.houseFeePct >= 0 && data.houseFeePct <= 25))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidHouseCommission(data) {
+      return data.keys().hasAll([
+          'uid', 'playerId', 'username', 'entryType', 'mode', 'playerCount',
+          'stakeCents', 'potCents', 'prizeCents', 'feeCents', 'feePct', 'won', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'playerId', 'username', 'entryType', 'mode', 'playerCount',
+          'stakeCents', 'potCents', 'prizeCents', 'feeCents', 'feePct', 'won', 'createdAt'
+        ])
+        && isValidId(data.uid)
+        && isValidPlayerId(data.playerId)
+        && data.username is string && data.username.size() >= 2 && data.username.size() <= 40
+        && data.entryType in ['match', 'shop', 'claw', 'taiwan_bingo', 'dice', 'wheel', 'mines', 'roulette', 'crash']
+        && data.mode is string && data.mode.size() >= 1 && data.mode.size() <= 30
+        && data.playerCount is int && data.playerCount >= 1 && data.playerCount <= 4
+        && data.stakeCents is number && data.stakeCents >= 0
+        && data.potCents is number && data.potCents >= 0
+        && data.prizeCents is number && data.prizeCents >= 0
+        && data.feeCents is number && data.feeCents >= 0
+        && data.feePct is number && data.feePct >= 0 && data.feePct <= 25
+        && data.won is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidTreasuryLog(data) {
+      return data.keys().hasAll([
+          'targetUid', 'playerId', 'username', 'operation', 'amountValue', 'note', 'handledBy', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'targetUid', 'playerId', 'username', 'operation', 'amountValue', 'note', 'handledBy', 'createdAt'
+        ])
+        && isValidId(data.targetUid)
+        && isValidPlayerId(data.playerId)
+        && data.username is string && data.username.size() >= 2 && data.username.size() <= 40
+        && data.operation in ['recarga_cash', 'recarga_coins', 'retiro_cash']
+        && data.amountValue is int && data.amountValue > 0
+        && data.note is string && data.note.size() <= 200
+        && data.handledBy is string && data.handledBy.size() <= 80
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMatchRoom(data) {
+      return data.keys().hasAll([
+          'roomCode', 'hostUid', 'mode', 'gameMode', 'betKind', 'stakeAmount',
+          'playerCount', 'status', 'participantUids', 'seats',
+          'stateTurn', 'statePhase', 'stateDice', 'stateConsecutiveSixes', 'stateWinner',
+          'statePassed', 'stateAllowAnyStart', 'stateArena',
+          'pieces0', 'pieces1', 'pieces2', 'pieces3', 'kills', 'rollCount',
+          'lastChatId', 'lastChatSenderIdx', 'lastChatSenderName', 'lastChatText', 'lastChatIsEmoji',
+          'winnerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'roomCode', 'hostUid', 'mode', 'gameMode', 'betKind', 'stakeAmount',
+          'playerCount', 'status', 'participantUids', 'seats',
+          'stateTurn', 'statePhase', 'stateDice', 'stateConsecutiveSixes', 'stateWinner',
+          'statePassed', 'stateAllowAnyStart', 'stateArena',
+          'pieces0', 'pieces1', 'pieces2', 'pieces3', 'kills', 'rollCount',
+          'lastChatId', 'lastChatSenderIdx', 'lastChatSenderName', 'lastChatText', 'lastChatIsEmoji',
+          'winnerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.roomCode is string && data.roomCode.size() == 6 && data.roomCode.matches('^[A-Z0-9]{6}$')
+        && isValidId(data.hostUid)
+        && data.mode in ['online', 'friends']
+        && data.gameMode in ['classic', 'timed_3', 'timed_5']
+        && data.betKind in ['free', 'coins', 'cash']
+        && (
+          (data.betKind == 'free' && data.stakeAmount == 0) ||
+          (data.betKind in ['coins', 'cash'] && data.stakeAmount in [50, 100, 250, 500, 1000])
+        )
+        && data.playerCount is int && data.playerCount >= 2 && data.playerCount <= 4
+        && data.status in ['waiting', 'playing', 'finished', 'cancelled']
+        && data.participantUids is list && data.participantUids.size() >= 1 && data.participantUids.size() <= 4
+        && data.participantUids[0] is string
+        && data.seats is list && data.seats.size() >= 1 && data.seats.size() <= 4
+        && data.stateTurn is int && data.stateTurn >= 0 && data.stateTurn <= 3
+        && data.statePhase in ['roll', 'move', 'finished']
+        && (data.stateDice == null || (data.stateDice is int && data.stateDice >= 1 && data.stateDice <= 6))
+        && data.stateConsecutiveSixes is int && data.stateConsecutiveSixes >= 0 && data.stateConsecutiveSixes <= 3
+        && (data.stateWinner == null || (data.stateWinner is int && data.stateWinner >= 0 && data.stateWinner <= 3))
+        && data.statePassed is bool
+        && data.stateAllowAnyStart is bool
+        && data.stateArena in ['classic', 'kill_short']
+        && data.pieces0 is list && data.pieces0.size() == 4
+        && data.pieces1 is list && data.pieces1.size() == 4
+        && data.pieces2 is list && data.pieces2.size() == 4
+        && data.pieces3 is list && data.pieces3.size() == 4
+        && data.kills is list && data.kills.size() == 4
+        && data.rollCount is int && data.rollCount >= 0
+        && data.lastChatId is string && data.lastChatId.size() <= 60
+        && data.lastChatSenderIdx is int && data.lastChatSenderIdx >= 0 && data.lastChatSenderIdx <= 3
+        && data.lastChatSenderName is string && data.lastChatSenderName.size() <= 40
+        && data.lastChatText is string && data.lastChatText.size() <= 160
+        && data.lastChatIsEmoji is bool
+        && data.winnerUid is string && data.winnerUid.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRoomClaim(data) {
+      return data.keys().hasAll(['uid', 'kind', 'amount', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'kind', 'amount', 'createdAt'])
+        && isValidId(data.uid)
+        && data.kind in ['win', 'loss', 'refund']
+        && data.amount is int && data.amount >= 0 && data.amount <= 40000
+        && data.createdAt is timestamp;
+    }
+
+    function hasEscrowedStake(uid, betKind, stakeAmount) {
+      let beforeUser = get(/databases/$(database)/documents/users/$(uid)).data;
+      let afterUser = getAfter(/databases/$(database)/documents/users/$(uid)).data;
+      return betKind == 'free'
+        || stakeAmount == 0
+        || (betKind == 'cash'
+            && beforeUser.balance >= stakeAmount
+            && afterUser.balance <= beforeUser.balance - stakeAmount
+            && afterUser.balance > beforeUser.balance - stakeAmount - 1)
+        || (betKind == 'coins'
+            && beforeUser.coins >= stakeAmount
+            && afterUser.coins <= beforeUser.coins - stakeAmount
+            && afterUser.coins > beforeUser.coins - stakeAmount - 1);
+    }
+
+    function isValidClassicFinish() {
+      let turnSeatUid = existing().seats[existing().stateTurn].uid;
+      return turnSeatUid == request.auth.uid
+        && incoming().winnerUid == request.auth.uid
+        && (
+          (incoming().stateWinner == 0 && incoming().pieces0 == [55, 55, 55, 55])
+          || (incoming().stateWinner == 1 && incoming().pieces1 == [55, 55, 55, 55])
+          || (incoming().stateWinner == 2 && incoming().pieces2 == [55, 55, 55, 55])
+          || (incoming().stateWinner == 3 && incoming().pieces3 == [55, 55, 55, 55])
+        );
+    }
+
+    function isValidPlayingUpdate() {
+      let turnSeatUid = existing().seats[existing().stateTurn].uid;
+      let chatOnly = incoming().diff(existing()).affectedKeys().hasOnly([
+        'lastChatId', 'lastChatSenderIdx', 'lastChatSenderName', 'lastChatText', 'lastChatIsEmoji', 'updatedAt'
+      ]);
+      let turnKeys = incoming().diff(existing()).affectedKeys().hasOnly([
+        'stateTurn', 'statePhase', 'stateDice', 'stateConsecutiveSixes',
+        'stateWinner', 'statePassed', 'pieces0', 'pieces1', 'pieces2', 'pieces3',
+        'kills', 'rollCount', 'status', 'winnerUid',
+        'lastChatId', 'lastChatSenderIdx', 'lastChatSenderName', 'lastChatText', 'lastChatIsEmoji',
+        'updatedAt'
+      ]);
+      return existing().status == 'playing'
+        && request.auth.uid in existing().participantUids
+        && incoming().participantUids == existing().participantUids
+        && incoming().seats == existing().seats
+        && (
+          (chatOnly && incoming().status == 'playing')
+          ||
+          (turnKeys && (
+            (incoming().status == 'playing' && turnSeatUid == request.auth.uid)
+            ||
+            (incoming().status == 'finished'
+              && incoming().winnerUid in existing().participantUids
+              && (
+                incoming().winnerUid != request.auth.uid
+                || existing().gameMode != 'classic'
+                || isValidClassicFinish()
+              ))
+          ))
+        );
+    }
+
+    function isValidRoomClaimMatch(roomId, uid) {
+      let room = getAfter(/databases/$(database)/documents/matchRooms/$(roomId)).data;
+      return uid in room.participantUids && (
+        (incoming().kind == 'refund'
+          && room.status == 'cancelled'
+          && room.betKind != 'free'
+          && incoming().amount == room.stakeAmount)
+        ||
+        (incoming().kind == 'win'
+          && room.status == 'finished'
+          && room.winnerUid == uid
+          && incoming().amount <= room.stakeAmount * room.playerCount)
+        ||
+        (incoming().kind == 'loss'
+          && room.status == 'finished'
+          && incoming().amount == 0)
+      );
+    }
+
+    // Users collection (PII isolated to owner or Admin; currency/KYC/unlocks locked)
+    match /users/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin() || (isSignedIn() && existing().uid == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(uid)
+        && isOwner(uid)
+        && isValidUserAccount(incoming())
+        && incoming().uid == uid
+        && incoming().balance == 0
+        && incoming().coins == 150
+        && incoming().kyc == 'none'
+        && incoming().played == 0
+        && incoming().wins == 0
+        && incoming().unlockedBoards == ['navidad']
+        && incoming().unlockedPieces == ['clasica']
+        && incoming().unlockedDice == ['marfil']
+        && (!('unlockedMusic' in incoming()) || incoming().unlockedMusic == ['christmas_menu'])
+        && incoming().equippedBoard == 'navidad'
+        && incoming().equippedPiece == 'clasica'
+        && incoming().equippedDice == 'marfil'
+        && (!('equippedMusic' in incoming()) || incoming().equippedMusic == 'christmas_menu')
+        && (!('claimedMissions' in incoming()) || incoming().claimedMissions == [])
+        && (!('clawPlayed' in incoming()) || incoming().clawPlayed == 0)
+        && (!('bingoPlayed' in incoming()) || incoming().bingoPlayed == 0)
+        && (!('arcadePlayed' in incoming()) || incoming().arcadePlayed == 0)
+        && (!('nameChangesUsed' in incoming()) || incoming().nameChangesUsed == 0)
+        && (!('lastClaimRoomId' in incoming()) || incoming().lastClaimRoomId == '')
+        && (!('lastMinesGameId' in incoming()) || incoming().lastMinesGameId == '')
+        && (!('lastArcadeGameId' in incoming()) || incoming().lastArcadeGameId == '')
+        && !('lastArcadeGameAt' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(uid)
+        && isValidUserAccount(incoming())
+        && incoming().uid == existing().uid
+        && incoming().playerId == existing().playerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Verified Admin treasury/KYC adjustment
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'balance', 'coins', 'kyc', 'updatedAt'
+          ]))
+          ||
+          // Action 2: Owner profile, friends, exclusion, KYC request, shop unlock/equip, or stake escrow
+          (isOwner(uid)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'username', 'photoURL', 'balance', 'coins', 'kyc',
+              'excludedUntil', 'friends',
+              'unlockedBoards', 'unlockedPieces', 'unlockedDice', 'unlockedMusic',
+              'equippedBoard', 'equippedPiece', 'equippedDice', 'equippedMusic',
+              'nameChangesUsed', 'updatedAt'
+            ])
+            && validOwnerProfileConstraints()
+            && validOwnerUnlocks()
+          )
+          ||
+          // Action 3: Owner integer Arcade round settlement (Garra Gold, Bingo Taiwanés, Dados de Oro, Rueda Imperial)
+          (isOwner(uid)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'played', 'wins', 'clawPlayed', 'bingoPlayed', 'arcadePlayed',
+              'balance', 'coins', 'lastArcadeGameId', 'lastArcadeGameAt', 'updatedAt'
+            ])
+            && incoming().played >= existing().played
+            && incoming().played <= existing().played + 1
+            && incoming().wins >= existing().wins
+            && incoming().wins <= existing().wins + 1
+            && (incoming().balance <= existing().balance || hasValidArcadeCashClaim(uid))
+            && (incoming().coins <= existing().coins || hasValidArcadeCoinsClaim(uid))
+          )
+          ||
+          // Action 4: Owner Ludo match settlement/refund (multiplayer room claim or bot/local match completion)
+          (isOwner(uid)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'played', 'wins', 'balance', 'coins', 'lastClaimRoomId', 'updatedAt'
+            ])
+            && incoming().played >= existing().played
+            && incoming().played <= existing().played + 1
+            && incoming().wins >= existing().wins
+            && incoming().wins <= existing().wins + 1
+            && (incoming().balance <= existing().balance || hasValidCashClaim(uid))
+            && (incoming().coins <= existing().coins || hasValidCoinsClaim(uid))
+          )
+          ||
+          // Action 5: Owner mission reward claim (strictly +1 mission ID, <= 500 coins)
+          (isOwner(uid) && hasValidMissionRewardClaim())
+        );
+
+      allow delete: if false;
+
+      // Subcollection for financial/game movements (Master Gate enforced)
+      match /movements/{movId} {
+        allow get: if isValidId(uid) && isValidId(movId) && (isOwner(uid) || isAdmin());
+        allow list: if isOwner(uid) || isAdmin();
+        allow create: if isVerifiedUser()
+          && isValidId(uid)
+          && isValidId(movId)
+          && exists(/databases/$(database)/documents/users/$(uid))
+          && isValidUserMovement(incoming())
+          && incoming().uid == uid
+          && incoming().createdAt == request.time
+          && (isOwner(uid) || isAdmin());
+        allow update, delete: if false;
+      }
+    }
+
+    // PII-free public profiles keyed by LC-XXXXXX (bounded leaderboard & friend directory)
+    match /publicProfiles/{playerId} {
+      allow get: if isSignedIn() && isValidPlayerId(playerId);
+      allow list: if isSignedIn() && request.query.limit != null && request.query.limit <= 50;
+
+      allow create: if isVerifiedUser()
+        && isValidPlayerId(playerId)
+        && isValidPublicProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().playerId == playerId
+        && incoming().wins == 0
+        && incoming().played == 0
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidPlayerId(playerId)
+        && isValidPublicProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().playerId == existing().playerId
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (existing().uid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'username', 'wins', 'played', 'updatedAt'
+            ])
+            && incoming().played >= existing().played
+            && incoming().played <= existing().played + 1
+            && incoming().wins >= existing().wins
+            && incoming().wins <= existing().wins + 1
+            && (incoming().wins == existing().wins || incoming().played == existing().played + 1)
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // Promoter-assisted payment requests (Recarga / Retiro)
+    match /paymentRequests/{reqId} {
+      allow get: if isValidId(reqId) && (isAdmin() || (isSignedIn() && existing().uid == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && existing().uid == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(reqId)
+        && isValidPaymentRequest(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().approvedAmountCents == 0
+        && incoming().handledBy == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(reqId)
+        && isAdmin()
+        && isValidPaymentRequest(incoming())
+        && incoming().uid == existing().uid
+        && incoming().playerId == existing().playerId
+        && incoming().kind == existing().kind
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (existing().status == 'pending' || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'approvedAmountCents', 'status', 'handledBy', 'note', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // Internal company match commission & shop sales (Admin read-only)
+    match /houseCommissions/{entryId} {
+      allow get: if isValidId(entryId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(entryId)
+        && isValidHouseCommission(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Admin-only Yape treasury logs
+    match /treasuryLogs/{entryId} {
+      allow get: if isValidId(entryId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(entryId)
+        && isValidTreasuryLog(incoming())
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Promoter contact configuration
+    match /config/{docId} {
+      allow get: if isSignedIn() && isValidId(docId);
+      allow list: if false;
+      allow create, update: if isVerifiedUser()
+        && isValidId(docId)
+        && isAdmin()
+        && isValidPromoterConfig(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Admin markers
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // Real-time Multiplayer Match Rooms (Online & Friends) + Atomic Anti-Double-Claim Ledger
+    match /matchRooms/{roomId} {
+      allow get: if isSignedIn() && isValidId(roomId);
+      allow list: if isSignedIn()
+        && request.query.limit != null
+        && request.query.limit <= 20
+        && (existing().status == 'waiting' || request.auth.uid in existing().participantUids || isAdmin());
+
+      allow create: if isVerifiedUser()
+        && isValidId(roomId)
+        && isValidMatchRoom(incoming())
+        && incoming().roomCode == roomId
+        && incoming().hostUid == request.auth.uid
+        && incoming().participantUids.size() == 1
+        && incoming().participantUids[0] == request.auth.uid
+        && incoming().seats.size() == 1
+        && incoming().status == 'waiting'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && hasEscrowedStake(request.auth.uid, incoming().betKind, incoming().stakeAmount);
+
+      allow update: if isVerifiedUser()
+        && isValidId(roomId)
+        && isValidMatchRoom(incoming())
+        && incoming().roomCode == existing().roomCode
+        && incoming().hostUid == existing().hostUid
+        && incoming().mode == existing().mode
+        && incoming().gameMode == existing().gameMode
+        && incoming().betKind == existing().betKind
+        && incoming().stakeAmount == existing().stakeAmount
+        && incoming().playerCount == existing().playerCount
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && !(existing().status in ['finished', 'cancelled'])
+        && (
+          (existing().status == 'waiting'
+            && existing().hostUid == request.auth.uid
+            && incoming().status == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+          ||
+          (existing().status == 'waiting'
+            && !(request.auth.uid in existing().participantUids)
+            && existing().participantUids.size() < existing().playerCount
+            && incoming().participantUids.size() == existing().participantUids.size() + 1
+            && incoming().participantUids.hasAll(existing().participantUids)
+            && request.auth.uid in incoming().participantUids
+            && incoming().seats.size() == existing().seats.size() + 1
+            && incoming().status in ['waiting', 'playing']
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'seats', 'participantUids', 'status', 'updatedAt'
+            ])
+            && hasEscrowedStake(request.auth.uid, existing().betKind, existing().stakeAmount))
+          ||
+          isValidPlayingUpdate()
+        );
+
+      allow delete: if false;
+
+      match /claims/{uid} {
+        allow get: if isValidId(roomId) && isValidId(uid) && (isOwner(uid) || isAdmin());
+        allow list: if isAdmin();
+        allow create: if isVerifiedUser()
+          && isValidId(roomId)
+          && isValidId(uid)
+          && isOwner(uid)
+          && isValidRoomClaim(incoming())
+          && incoming().uid == uid
+          && incoming().createdAt == request.time
+          && !exists(/databases/$(database)/documents/matchRooms/$(roomId)/claims/$(uid))
+          && exists(/databases/$(database)/documents/matchRooms/$(roomId))
+          && isValidRoomClaimMatch(roomId, uid);
+        allow update, delete: if false;
+      }
+    }
+
+    // Legacy Mines records (read-only historical audit; new rounds disabled)
+    match /minesGames/{gameId} {
+      allow get: if isValidId(gameId) && (isAdmin() || (isSignedIn() && existing().uid == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && existing().uid == request.auth.uid);
+      allow create, update, delete: if false;
+
+      match /claims/{uid} {
+        allow get: if isValidId(gameId) && isValidId(uid) && (isOwner(uid) || isAdmin());
+        allow list: if isAdmin();
+        allow create, update, delete: if false;
+      }
+    }
+
+    // Integer-only Arcade games (Garra Gold, Bingo Taiwanés, Dados de Oro, Rueda Imperial)
+    match /arcadeGames/{gameId} {
+      allow get: if isValidId(gameId) && (isAdmin() || (isSignedIn() && existing().uid == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && existing().uid == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(gameId)
+        && isValidArcadeGame(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().status == 'playing'
+        && incoming().multiplierBps == 100
+        && incoming().payoutAmount == 0
+        && incoming().coinReward == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && hasEscrowedArcadeStake(request.auth.uid, incoming().betKind, incoming().stakeAmount);
+
+      allow update: if isVerifiedUser()
+        && isValidId(gameId)
+        && isValidArcadeGame(incoming())
+        && existing().uid == request.auth.uid
+        && existing().status == 'playing'
+        && incoming().uid == existing().uid
+        && incoming().gameType == existing().gameType
+        && incoming().betKind == existing().betKind
+        && incoming().stakeAmount == existing().stakeAmount
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'multiplierBps', 'payoutAmount', 'coinReward', 'summary', 'updatedAt'
+        ])
+        && (
+          (incoming().status == 'lost'
+            && incoming().multiplierBps == 0
+            && incoming().payoutAmount == 0
+            && incoming().coinReward == 0)
+          ||
+          (incoming().status == 'won'
+            && (
+              (incoming().payoutAmount > 0
+                && incoming().coinReward == 0
+                && incoming().multiplierBps >= 100
+                && incoming().payoutAmount * 100 <= existing().stakeAmount * incoming().multiplierBps)
+              ||
+              (existing().gameType == 'claw'
+                && existing().betKind == 'cash'
+                && incoming().payoutAmount == 0
+                && incoming().coinReward > 0
+                && incoming().coinReward <= 50000)
+            ))
+        );
+
+      allow delete: if false;
+
+      match /claims/{uid} {
+        allow get: if isValidId(gameId) && isValidId(uid) && (isOwner(uid) || isAdmin());
+        allow list: if isAdmin();
+        allow create, update, delete: if false;
+      }
+    }
+
+    // Public PII-free live bets feed for betting games (Garra Gold, Bingo Taiwanés, Dados, Rueda)
+    match /liveBets/{betId} {
+      allow get: if isSignedIn() && isValidId(betId);
+      allow list: if isSignedIn() && request.query.limit != null && request.query.limit <= 30;
+
+      allow create: if isVerifiedUser()
+        && isValidId(betId)
+        && isValidLiveBet(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(betId)
+        && isValidLiveBet(incoming())
+        && existing().uid == request.auth.uid
+        && incoming().uid == existing().uid
+        && incoming().gameType == existing().gameType
+        && incoming().betKind == existing().betKind
+        && incoming().stakeAmount == existing().stakeAmount
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'multiplierBps', 'payoutAmount', 'detail', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+  }
+}
