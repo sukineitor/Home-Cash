@@ -119,12 +119,12 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
     amountLabel: string;
   } | null>(null);
 
-  // One-time: give the admin's own account 1,000,000 Cr and 1,000,000 Oro (stored balance is Cr x 10).
+  // One-time: reset the admin's own account to the normal starting wallet (0 Cr, 150 Oro).
   useEffect(() => {
-    const flag = 'hc_admin_seed_1m_v2';
+    const flag = 'hc_admin_reset_v3';
     const uid = auth.currentUser?.uid;
     if (!uid || !isGoogleAdmin || localStorage.getItem(flag)) return;
-    adminSeedOwnWallet(uid, 10_000_000, 1_000_000)
+    adminSeedOwnWallet(uid, 0, 150)
       .then(() => localStorage.setItem(flag, '1'))
       .catch(() => undefined);
   }, [isGoogleAdmin]);
