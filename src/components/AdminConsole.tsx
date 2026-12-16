@@ -23,7 +23,6 @@ import {
 } from '../types';
 import {
   adminApplyBalanceOperation,
-  adminSeedOwnWallet,
   adminFetchHouseCommissions,
   adminFetchRecentUsers,
   adminFetchTreasuryLogs,
@@ -31,7 +30,7 @@ import {
   normalizePlayerId,
   savePromoterConfig,
 } from '../services/firestoreService';
-import { ADMIN_EMAIL, auth } from '../firebase';
+import { ADMIN_EMAIL } from '../firebase';
 import { sound } from '../utils/sound';
 import {
   APP_CFG,
@@ -118,16 +117,6 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
     subtitle: string;
     amountLabel: string;
   } | null>(null);
-
-  // One-time: reset the admin's own account to the normal starting wallet (0 Cr, 150 Oro).
-  useEffect(() => {
-    const flag = 'hc_admin_reset_v3';
-    const uid = auth.currentUser?.uid;
-    if (!uid || !isGoogleAdmin || localStorage.getItem(flag)) return;
-    adminSeedOwnWallet(uid, 0, 150)
-      .then(() => localStorage.setItem(flag, '1'))
-      .catch(() => undefined);
-  }, [isGoogleAdmin]);
 
   useEffect(() => {
     if (!successToast) return;

@@ -704,21 +704,6 @@ export async function adminFetchRecentUsers(): Promise<
   }
 }
 
-// One-time admin-only setup of the admin's own wallet. Writes the balances directly on the
-// account document (no treasury log, no movement), so it never shows in the Empresa panel.
-export async function adminSeedOwnWallet(uid: string, balanceCents: number, coins: number): Promise<void> {
-  const userRef = doc(db, 'users', uid);
-  try {
-    await updateDoc(userRef, {
-      balance: balanceCents,
-      coins,
-      updatedAt: serverTimestamp(),
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.UPDATE, `users/${uid}`);
-  }
-}
-
 export async function adminApplyBalanceOperation(params: {
   targetUid: string;
   operation: 'recarga_cash' | 'recarga_coins' | 'retiro_cash';
