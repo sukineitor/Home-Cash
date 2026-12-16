@@ -230,6 +230,8 @@ export interface UserAccount {
   equippedMusic: MusicTrackId;
   nameChangesUsed?: number;
   claimedMissions?: string[];
+  dailyMissions?: DailyMissionState;
+  creditsSpent?: number; // centavos de Créditos apostados en partidas (acumulado)
   clawPlayed?: number;
   bingoPlayed?: number;
   arcadePlayed?: number;
@@ -430,4 +432,19 @@ export interface GameLogEntry {
   id: string;
   text: string;
   tone?: 'normal' | 'capture' | 'goal' | 'warn';
+}
+
+export interface DailyCounters {
+  played: number;
+  wins: number;
+  clawPlayed: number;
+  bingoPlayed: number;
+  arcadePlayed: number;
+  creditsSpent: number;
+}
+
+export interface DailyMissionState {
+  day: string; // fecha local YYYY-MM-DD
+  base: DailyCounters; // contadores al inicio del día
+  claimed: string[]; // ids de misiones ya reclamadas hoy
 }

@@ -55,7 +55,7 @@ service cloud.firestore {
           'balance', 'coins', 'kyc', 'played', 'wins', 'excludedUntil',
           'friends', 'unlockedBoards', 'unlockedPieces', 'unlockedDice', 'unlockedMusic',
           'equippedBoard', 'equippedPiece', 'equippedDice', 'equippedMusic',
-          'claimedMissions', 'clawPlayed', 'bingoPlayed', 'arcadePlayed',
+          'claimedMissions', 'dailyMissions', 'creditsSpent', 'clawPlayed', 'bingoPlayed', 'arcadePlayed',
           'nameChangesUsed', 'lastClaimRoomId', 'lastMinesGameId', 'lastArcadeGameId', 'lastArcadeGameAt', 'createdAt', 'updatedAt'
         ])
         && isValidId(data.uid)
@@ -72,6 +72,8 @@ service cloud.firestore {
         && data.friends is list && data.friends.size() <= 50
         && (data.friends.size() == 0 || data.friends[0] is string)
         && (!('claimedMissions' in data) || (data.claimedMissions is list && data.claimedMissions.size() <= 20 && (data.claimedMissions.size() == 0 || data.claimedMissions[0] is string)))
+        && (!('dailyMissions' in data) || (data.dailyMissions is map && data.dailyMissions.day is string && data.dailyMissions.day.size() <= 10 && data.dailyMissions.base is map && data.dailyMissions.claimed is list && data.dailyMissions.claimed.size() <= 10))
+        && (!('creditsSpent' in data) || (data.creditsSpent is number && data.creditsSpent >= 0 && data.creditsSpent <= 100000000000))
         && (!('clawPlayed' in data) || (data.clawPlayed is number && data.clawPlayed >= 0 && data.clawPlayed <= 1000000))
         && (!('bingoPlayed' in data) || (data.bingoPlayed is number && data.bingoPlayed >= 0 && data.bingoPlayed <= 1000000))
         && (!('arcadePlayed' in data) || (data.arcadePlayed is number && data.arcadePlayed >= 0 && data.arcadePlayed <= 1000000))
@@ -104,6 +106,21 @@ service cloud.firestore {
         && nextClaimed.hasAll(prevClaimed)
         && incoming().coins > existing().coins
         && incoming().coins <= existing().coins + 500;
+    }
+
+    function validDailyMissionUpdate() {
+      let prev = existing().get('dailyMissions', {'day': '', 'claimed': []});
+      let next = incoming().get('dailyMissions', {'day': '', 'claimed': []});
+      let dayChanged = next.day != prev.day;
+      return next.day is string && next.day.size() <= 10
+        && next.claimed is list && next.claimed.size() <= 10
+        && incoming().coins >= existing().coins
+        && (dayChanged
+          ? (next.claimed.size() == 0 && incoming().coins == existing().coins)
+          : (next.claimed.size() == prev.claimed.size() + 1
+             && next.claimed.hasAll(prev.claimed)
+             && incoming().coins > existing().coins
+             && incoming().coins <= existing().coins + 500));
     }
 
     function validOwnerProfileConstraints() {
@@ -639,15 +656,23 @@ service cloud.firestore {
           // Action 3: Owner integer Arcade round settlement (Garra Gold, Bingo Taiwanés, Dados de Oro, Rueda Imperial)
           (isOwner(uid)
             && incoming().diff(existing()).affectedKeys().hasOnly([
-              'played', 'wins', 'clawPlayed', 'bingoPlayed', 'arcadePlayed',
+              'played', 'wins', 'clawPlayed', 'bingoPlayed', 'arcadePlayed', 'creditsSpent',
               'balance', 'coins', 'lastArcadeGameId', 'lastArcadeGameAt', 'updatedAt'
             ])
+            && incoming().get('creditsSpent', 0) >= existing().get('creditsSpent', 0)
+            && incoming().get('creditsSpent', 0) <= existing().get('creditsSpent', 0) + 100000
             && incoming().played >= existing().played
             && incoming().played <= existing().played + 1
             && incoming().wins >= existing().wins
             && incoming().wins <= existing().wins + 1
             && (incoming().balance <= existing().balance || hasValidArcadeCashClaim(uid))
             && (incoming().coins <= existing().coins || hasValidArcadeCoinsClaim(uid))
+          )
+          ||
+          // Action 3b: Owner daily missions (new-day baseline, or claim of a completed mission for Oro)
+          (isOwner(uid)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['dailyMissions', 'coins', 'updatedAt'])
+            && validDailyMissionUpdate()
           )
           ||
           // Action 4: Owner Ludo match settlement/refund (multiplayer room claim or bot/local match completion)

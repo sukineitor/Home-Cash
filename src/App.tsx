@@ -60,7 +60,6 @@ import {
   addCloudMovement,
   cancelWaitingMatchRoom,
   claimCancelledRoomRefund,
-  claimCloudMissionReward,
   createMatchRoom,
   DEFAULT_PROMOTER_CONFIG,
   ensureFirebaseUserAccount,
@@ -108,6 +107,8 @@ import {
   calculateCoinReward,
 } from './utils/catalog';
 import { maskProfanity } from './utils/chatFilter';
+import { countersOf, dailyStateFor, dayKey, pickDailyMissions, progressOf } from './utils/dailyMissions';
+import type { DailyMissionState } from './types';
 import { sound } from './utils/sound';
 import {
   APP_CFG,
@@ -1274,21 +1275,6 @@ export default function App() {
     [currentUser, isCloudMode, fbUser, sessionUser, screen, updateDB, showToast]
   );
 
-  // KYC (Cloud verification requires Admin approval; never self-verify on client)
-  const handleVerifyKyc = () => {
-    if (!currentUser || currentUser.kyc !== 'none') return;
-    if (isCloudMode && fbUser) {
-      void updateCloudUserFields(fbUser.uid, currentUser.playerId, { kyc: 'pending' });
-      showToast('Solicitud de verificación enviada al promotor/admin.');
-      return;
-    }
-    if (!sessionUser) return;
-    updateDB((draft) => {
-      draft.users[sessionUser].kyc = 'pending';
-    });
-    showToast('Identidad marcada en revisión (modo demo).');
-  };
-
   // Self-exclusion
   const handleExclude = (days: number) => {
     if (!currentUser) return;
@@ -1611,6 +1597,9 @@ export default function App() {
         if (gameType === 'claw') u.clawPlayed = (u.clawPlayed || 0) + 1;
         else if (gameType === 'taiwan_bingo') u.bingoPlayed = (u.bingoPlayed || 0) + 1;
         else u.arcadePlayed = (u.arcadePlayed || 0) + 1;
+        if (params.betKind === 'cash' && params.stakeAmount > 0) {
+          u.creditsSpent = (u.creditsSpent || 0) + Math.round(params.stakeAmount);
+        }
 
         if (params.betKind === 'cash') {
           if (cleanPayout > 0) u.balance = Math.floor(u.balance) + cleanPayout;
@@ -1670,42 +1659,32 @@ export default function App() {
   const handleClaimMission = useCallback(
     async (missionId: string, rewardCoins: number, title: string) => {
       if (!currentUser) return;
-      const already = (currentUser.claimedMissions || []).includes(missionId);
-      if (already) return;
+      const today = dayKey();
+      const state = dailyStateFor(currentUser, today);
+      if (state.claimed.includes(missionId)) return;
+      const def = pickDailyMissions(today).find((m) => m.id === missionId);
+      if (!def || progressOf(def, currentUser, state) < def.target) {
+        showToast('Aún no completas esta misión.');
+        return;
+      }
       const reward = Math.max(1, Math.min(500, Math.round(rewardCoins)));
 
       if (isCloudMode && fbUser) {
-        const applied = await claimCloudMissionReward({
-          uid: fbUser.uid,
-          missionId,
-          rewardCoins: reward,
-        });
-        if (applied) {
-          void addCloudMovement(fbUser.uid, {
-            kind: 'mision',
-            title: `Misión: ${title}`,
-            detail: 'Recompensa completada',
-            amount: 0,
-            amount0: 0,
-            status: 'paid',
-            coinsEarned: reward,
-            coinDelta: reward,
+        const nextState: DailyMissionState = {
+          day: today,
+          base: state.base,
+          claimed: [...state.claimed, missionId],
+        };
+        try {
+          await updateCloudUserFields(fbUser.uid, currentUser.playerId, {
+            dailyMissions: nextState,
+            coins: Math.floor(currentUser.coins || 0) + reward,
           });
-          sound.playWin();
-          showToast(`🎁 ¡Reclamaste +${formatCoins(reward)} 🪙!`);
+        } catch {
+          showToast('No se pudo reclamar la misión. Intenta de nuevo.');
+          return;
         }
-        return;
-      }
-
-      if (!sessionUser) return;
-      updateDB((draft) => {
-        const u = draft.users[sessionUser];
-        if (!u) return;
-        const prev = u.claimedMissions || [];
-        if (prev.includes(missionId)) return;
-        u.claimedMissions = [...prev, missionId];
-        u.coins = Math.floor(u.coins || 0) + reward;
-        addMovement(u, {
+        void addCloudMovement(fbUser.uid, {
           kind: 'mision',
           title: `Misión: ${title}`,
           detail: 'Recompensa completada',
@@ -1715,12 +1694,52 @@ export default function App() {
           coinsEarned: reward,
           coinDelta: reward,
         });
-      });
+      } else {
+        if (!sessionUser) return;
+        updateDB((draft) => {
+          const u = draft.users[sessionUser];
+          if (!u) return;
+          const st = dailyStateFor(u, today);
+          if (st.claimed.includes(missionId) || progressOf(def, u, st) < def.target) return;
+          u.dailyMissions = { day: today, base: st.base, claimed: [...st.claimed, missionId] };
+          u.coins = Math.floor(u.coins || 0) + reward;
+          addMovement(u, {
+            kind: 'mision',
+            title: `Misión: ${title}`,
+            detail: 'Recompensa completada',
+            amount: 0,
+            amount0: 0,
+            status: 'paid',
+            coinsEarned: reward,
+            coinDelta: reward,
+          });
+        });
+      }
       sound.playWin();
       showToast(`🎁 ¡Reclamaste +${formatCoins(reward)} 🪙!`);
     },
     [currentUser, isCloudMode, fbUser, sessionUser, updateDB, showToast]
   );
+
+  // Al empezar un día nuevo, guarda la base de progreso (los contadores de hoy comienzan en 0).
+  useEffect(() => {
+    if (!currentUser) return;
+    const today = dayKey();
+    if (currentUser.dailyMissions?.day === today) return;
+    if (isCloudMode && fbUser) {
+      const next: DailyMissionState = { day: today, base: countersOf(currentUser), claimed: [] };
+      void updateCloudUserFields(fbUser.uid, currentUser.playerId, { dailyMissions: next }).catch(() => {});
+      return;
+    }
+    if (!sessionUser) return;
+    updateDB((draft) => {
+      const u = draft.users[sessionUser];
+      if (!u || u.dailyMissions?.day === today) return;
+      u.dailyMissions = { day: today, base: countersOf(u), claimed: [] };
+    });
+    // Se depende solo del id y del día guardado para no repetir la escritura en cada render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentUser?.playerId, currentUser?.dailyMissions?.day, isCloudMode, fbUser, sessionUser]);
 
   const sidebarGamesNav: { id: AppScreen; label: string; icon: React.ReactNode }[] = [
     { id: 'home', label: 'Inicio', icon: <Home className="h-4.5 w-4.5" /> },
@@ -2865,63 +2884,18 @@ export default function App() {
               const usedNames = currentUser.nameChangesUsed ?? 0;
               const freeNamesLeft = Math.max(0, APP_CFG.freeNameChanges - usedNames);
 
-              const claimedMissions = currentUser.claimedMissions || [];
-              const missions = [
-                {
-                  id: 'm_first_win',
-                  icon: '🏆',
-                  title: 'Primera Victoria',
-                  desc: 'Gana tu primera partida en cualquier sala',
-                  val: currentUser.wins,
-                  target: 1,
-                  rewardCoins: 100,
-                },
-                {
-                  id: 'm_claw_3',
-                  icon: '🪝',
-                  title: 'Maestro de la Garra',
-                  desc: 'Juega 3 turnos en Garra Gold',
-                  val: currentUser.clawPlayed || 0,
-                  target: 3,
-                  rewardCoins: 120,
-                },
-                {
-                  id: 'm_bingo_3',
-                  icon: '🍒',
-                  title: 'Perla del Oriente',
-                  desc: 'Lanza 3 rondas en Bingo Taiwanés',
-                  val: currentUser.bingoPlayed || 0,
-                  target: 3,
-                  rewardCoins: 150,
-                },
-                {
-                  id: 'm_arcade_5',
-                  icon: '🎲',
-                  title: 'Rey del Azar',
-                  desc: 'Completa 5 rondas en Dados, Rueda o minijuegos',
-                  val: currentUser.arcadePlayed || 0,
-                  target: 5,
-                  rewardCoins: 150,
-                },
-                {
-                  id: 'm_veteran_15',
-                  icon: '🔥',
-                  title: 'Veterano Dorado',
-                  desc: 'Juega 15 partidas totales',
-                  val: currentUser.played,
-                  target: 15,
-                  rewardCoins: 250,
-                },
-                {
-                  id: 'm_social_2',
-                  icon: '🤝',
-                  title: 'Mesa con Amigos',
-                  desc: 'Agrega 2 amigos en LUCK CASH',
-                  val: currentUser.friends.length,
-                  target: 2,
-                  rewardCoins: 120,
-                },
-              ];
+              const today = dayKey();
+              const dailyState = dailyStateFor(currentUser, today);
+              const claimedMissions = dailyState.claimed;
+              const missions = pickDailyMissions(today).map((m) => ({
+                id: m.id,
+                icon: m.icon,
+                title: m.title,
+                desc: m.desc,
+                val: Math.min(m.target, progressOf(m, currentUser, dailyState)),
+                target: m.target,
+                rewardCoins: m.rewardCoins,
+              }));
 
               const claimableCount = missions.filter(
                 (m) => m.val >= m.target && !claimedMissions.includes(m.id)
@@ -3159,36 +3133,6 @@ export default function App() {
 
                       {/* Right Column: KYC, Limits, Admin & Logout */}
                       <div className="space-y-3">
-                        <div className="rounded-[20px] border border-white/15 bg-white/[0.08] p-4 backdrop-blur-sm">
-                          <div className="flex items-center justify-between text-xs">
-                            <span className="text-[#bfe0cd]">Identidad</span>
-                            <span
-                              className={`font-bold ${
-                                currentUser.kyc === 'verified'
-                                  ? 'text-[#5ee69a]'
-                                  : currentUser.kyc === 'pending'
-                                    ? 'text-[#ffd166]'
-                                    : 'text-[#bfe0cd]'
-                              }`}
-                            >
-                              {currentUser.kyc === 'verified'
-                                ? 'Verificada'
-                                : currentUser.kyc === 'pending'
-                                  ? 'En revisión'
-                                  : 'Sin verificar'}
-                            </span>
-                          </div>
-                          {currentUser.kyc === 'none' && (
-                            <button
-                              type="button"
-                              onClick={handleVerifyKyc}
-                              className="mt-3 flex min-h-[42px] w-full items-center justify-center rounded-xl bg-gradient-to-b from-[#ffe08a] to-[#d99b1e] text-xs font-extrabold text-[#3a2600] shadow-[0_3px_0_#9a6b10] cursor-pointer"
-                            >
-                              Verificar identidad
-                            </button>
-                          )}
-                        </div>
-
                         <div className="rounded-[20px] border border-white/15 bg-white/[0.08] p-4 backdrop-blur-sm">
                           <div className="flex items-center justify-between gap-2">
                             <div className="text-xs">
@@ -3559,7 +3503,7 @@ export default function App() {
                 <div>
                   <b className="text-[#1f1409]">Misiones y Recompensas</b>
                   <p className="text-xs text-[#5c4328]">
-                    Completa misiones en tu Cuenta para reclamar monedas gratis cada vez que juegas.
+                    Completa las 3 misiones del día en tu Cuenta para reclamar Oro. Cada día hay misiones nuevas.
                   </p>
                 </div>
               </div>

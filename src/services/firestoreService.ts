@@ -38,14 +38,15 @@ import {
   UserAccount,
 } from '../types';
 import { APP_CFG, generatePlayerId, roundCurrency } from '../utils/storage';
+import { normalizeDailyMissions } from '../utils/dailyMissions';
 
 export const DEFAULT_PROMOTER_CONFIG: PromoterConfig = {
-  promoterName: 'Samy',
-  promoterPhone: '+51 928 847 013',
+  promoterName: 'Home Cash',
+  promoterPhone: '+51 993 028 016',
   yapeNumber: '900543725',
   yapeHolder: 'Jhonatan Huaman',
   welcomeMessage:
-    'Yapea al 900543725 (Jhonatan Huaman) y envía tu captura + tu ID (LC-...) al WhatsApp de Samy para acreditar tus Créditos al instante.',
+    'Yapea al 900543725 (Jhonatan Huaman) y envía tu captura + tu ID (LC-...) al WhatsApp de Home Cash para acreditar tus Créditos al instante.',
   houseFeePct: APP_CFG.houseFeePct,
 };
 
@@ -91,6 +92,8 @@ export function mapDocToUserAccount(
     created: toMs(data.createdAt),
     friends: Array.isArray(data.friends) ? data.friends.map(String) : [],
     claimedMissions: Array.isArray(data.claimedMissions) ? data.claimedMissions.map(String) : [],
+    dailyMissions: normalizeDailyMissions(data.dailyMissions),
+    creditsSpent: Math.max(0, Math.round(Number(data.creditsSpent || 0))),
     unlockedBoards:
       Array.isArray(data.unlockedBoards) && data.unlockedBoards.length > 0
         ? (data.unlockedBoards as BoardThemeId[])
@@ -1094,6 +1097,9 @@ export async function settleCloudArcadeRound(params: {
       const nextPlayed = Math.round(user.played) + 1;
 
       const counterPatch: Record<string, number> = {};
+      if (betKind === 'cash' && stakeAmount > 0) {
+        counterPatch.creditsSpent = Math.round(user.creditsSpent || 0) + stakeAmount;
+      }
       if (gameType === 'claw') {
         counterPatch.clawPlayed = Math.round(user.clawPlayed || 0) + 1;
       } else if (gameType === 'taiwan_bingo') {

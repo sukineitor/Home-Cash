@@ -27,7 +27,6 @@ import {
   adminFetchRecentUsers,
   adminFetchTreasuryLogs,
   adminLookupUserByPlayerId,
-  adminVerifyUserKyc,
   normalizePlayerId,
   savePromoterConfig,
 } from '../services/firestoreService';
@@ -175,30 +174,6 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
     }
   }, [unlocked, loadAdminData]);
 
-  const handleVerifyTargetKyc = async () => {
-    if (!target || target.source !== 'cloud' || !isGoogleAdmin) return;
-    setOpBusy(true);
-    setStatusBanner(null);
-    try {
-      await adminVerifyUserKyc(target.uidOrKey);
-      setTarget({
-        ...target,
-        account: { ...target.account, kyc: 'verified' },
-      });
-      setStatusBanner({
-        ok: true,
-        msg: `Identidad KYC verificada para ${target.username}.`,
-      });
-      void loadAdminData();
-    } catch (err) {
-      setStatusBanner({
-        ok: false,
-        msg: err instanceof Error ? err.message : 'No se pudo verificar la identidad.',
-      });
-    } finally {
-      setOpBusy(false);
-    }
-  };
 
   const handleLookup = async (idOverride?: string) => {
     const raw = (idOverride ?? searchId).trim();
@@ -886,30 +861,6 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                         </div>
                       </div>
 
-                      {target.source === 'cloud' && (
-                        <div className="mt-2.5 flex items-center justify-between gap-2 rounded-[12px] px-2.5 py-2 text-[11px]" style={{ background: 'rgba(255,255,255,0.06)' }}>
-                          <span>
-                            KYC:{' '}
-                            <b className={target.account.kyc === 'verified' ? 'text-emerald-300' : 'text-amber-300'}>
-                              {target.account.kyc === 'verified'
-                                ? 'Verificada'
-                                : target.account.kyc === 'pending'
-                                  ? 'Pendiente'
-                                  : 'Sin verificar'}
-                            </b>
-                          </span>
-                          {target.account.kyc !== 'verified' && (
-                            <button
-                              type="button"
-                              disabled={opBusy}
-                              onClick={() => void handleVerifyTargetKyc()}
-                              className="rounded-lg bg-emerald-500 px-2.5 py-1 text-[10px] font-extrabold text-white hover:bg-emerald-400 cursor-pointer disabled:opacity-50"
-                            >
-                              Aprobar KYC
-                            </button>
-                          )}
-                        </div>
-                      )}
                     </div>
                   )}
                 </div>

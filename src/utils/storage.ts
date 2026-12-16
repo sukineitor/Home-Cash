@@ -1,3 +1,4 @@
+import { normalizeDailyMissions } from './dailyMissions';
 import { HouseCommissionEntry, Movement, TreasuryLogEntry, UserAccount, UsersDB } from '../types';
 
 export const APP_CFG = {
@@ -122,6 +123,8 @@ export function hydrateUserAccount(u: Partial<UserAccount>, username = ''): User
     clawPlayed: Math.max(0, Math.floor(Number(u.clawPlayed || 0))),
     bingoPlayed: Math.max(0, Math.floor(Number(u.bingoPlayed || 0))),
     arcadePlayed: Math.max(0, Math.floor(Number(u.arcadePlayed || 0))),
+    creditsSpent: Math.max(0, Math.floor(Number(u.creditsSpent || 0))),
+    dailyMissions: normalizeDailyMissions(u.dailyMissions),
   };
 }
 
