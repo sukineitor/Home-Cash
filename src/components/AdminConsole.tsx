@@ -6,7 +6,6 @@ import {
   Check,
   CheckCircle2,
   Coins,
-  Inbox,
   LogOut,
   RefreshCw,
   Search,
@@ -17,7 +16,6 @@ import {
 } from 'lucide-react';
 import {
   HouseCommissionEntry,
-  PaymentRequest,
   PromoterConfig,
   TreasuryLogEntry,
   UserAccount,
@@ -26,11 +24,9 @@ import {
 import {
   adminApplyBalanceOperation,
   adminFetchHouseCommissions,
-  adminFetchPaymentRequests,
   adminFetchRecentUsers,
   adminFetchTreasuryLogs,
   adminLookupUserByPlayerId,
-  adminRejectPaymentRequest,
   adminVerifyUserKyc,
   normalizePlayerId,
   savePromoterConfig,
@@ -63,7 +59,7 @@ interface AdminConsoleProps {
   initialUnlocked?: boolean;
 }
 
-type AdminTab = 'recarga' | 'retiro' | 'solicitudes' | 'empresa' | 'config';
+type AdminTab = 'recarga' | 'retiro' | 'empresa' | 'config';
 
 interface LookedUpPlayer {
   source: 'cloud' | 'local';
@@ -106,7 +102,6 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
   const [withdrawYape, setWithdrawYape] = useState('');
 
   // Requests queue & Company ledger
-  const [requests, setRequests] = useState<PaymentRequest[]>([]);
   const [commissions, setCommissions] = useState<HouseCommissionEntry[]>([]);
   const [treasuryLogs, setTreasuryLogs] = useState<TreasuryLogEntry[]>([]);
   const [loadingReqs, setLoadingReqs] = useState(false);
@@ -138,13 +133,11 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
     setLoadingReqs(true);
     try {
       if (isGoogleAdmin) {
-        const [reqs, users, comms, tLogs] = await Promise.all([
-          adminFetchPaymentRequests(),
+        const [users, comms, tLogs] = await Promise.all([
           adminFetchRecentUsers(),
           adminFetchHouseCommissions(),
           adminFetchTreasuryLogs(),
         ]);
-        setRequests(reqs);
         setCommissions(comms);
         setTreasuryLogs(tLogs);
         setRecentPlayers(
@@ -495,34 +488,6 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
     }
   };
 
-  const handleUseRequest = async (req: PaymentRequest) => {
-    setActiveRequestId(req.id);
-    setSearchId(req.playerId);
-    if (req.kind === 'recarga') {
-      setTab('recarga');
-      setCreditKind('cash');
-      setCreditAmount(String(Math.max(1, Math.round(req.requestedAmountCents / 100))));
-      setOpNote(req.note || 'Yape verificado');
-    } else {
-      setTab('retiro');
-      setWithdrawAmount(String(Math.max(1, Math.floor(req.requestedAmountCents / 10))));
-      setWithdrawYape(req.yapeTarget);
-    }
-    await handleLookup(req.playerId);
-  };
-
-  const handleRejectReq = async (reqId: string) => {
-    try {
-      await adminRejectPaymentRequest(reqId, 'Comprobante no válido', firebaseEmail || 'LudoCash');
-      void loadAdminData();
-    } catch (err) {
-      setStatusBanner({
-        ok: false,
-        msg: err instanceof Error ? err.message : 'Error al rechazar.',
-      });
-    }
-  };
-
   return (
     <div
       className="fixed inset-0 z-[80] overflow-y-auto px-4 py-6 sm:py-10"
@@ -702,15 +667,6 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                 [
                   { id: 'recarga', label: 'Recargar', icon: <ArrowDownLeft className="h-3.5 w-3.5" /> },
                   { id: 'retiro', label: 'Retirar', icon: <ArrowUpRight className="h-3.5 w-3.5" /> },
-                  {
-                    id: 'solicitudes',
-                    label: `Pedidos${
-                      requests.filter((r) => r.status === 'pending').length > 0
-                        ? ` (${requests.filter((r) => r.status === 'pending').length})`
-                        : ''
-                    }`,
-                    icon: <Inbox className="h-3.5 w-3.5" />,
-                  },
                   { id: 'empresa', label: 'Empresa', icon: <BarChart3 className="h-3.5 w-3.5" /> },
                   { id: 'config', label: 'Promotor', icon: <Settings className="h-3.5 w-3.5" /> },
                 ] as const
@@ -1186,130 +1142,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
             )}
 
             {/* SOLICITUDES VIEW */}
-            {tab === 'solicitudes' && (
-              <div
-                className="rounded-[24px] p-5 shadow-[0_18px_50px_rgba(0,0,0,0.22)] backdrop-blur-2xl"
-                style={{
-                  background:
-                    'linear-gradient(160deg, rgba(255,255,255,0.95), rgba(245,238,225,0.90))',
-                  border: '1px solid rgba(255,255,255,0.75)',
-                  color: 'rgba(18,18,22,0.95)',
-                }}
-              >
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold">Comprobantes y Solicitudes</h3>
-                  <button
-                    type="button"
-                    onClick={() => void loadAdminData()}
-                    className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold cursor-pointer"
-                    style={{ background: 'rgba(18,18,22,0.08)' }}
-                  >
-                    <RefreshCw className={`h-3.5 w-3.5 ${loadingReqs ? 'animate-spin' : ''}`} />
-                    <span>Actualizar</span>
-                  </button>
-                </div>
-
-                {requests.length === 0 ? (
-                  <div className="py-10 text-center text-xs text-[rgba(28,28,32,0.58)]">
-                    No hay solicitudes pendientes.
-                  </div>
-                ) : (
-                  <div className="mt-3 space-y-2.5">
-                    {requests.map((req) => (
-                      <div
-                        key={req.id}
-                        className="flex flex-wrap items-center gap-3 rounded-[18px] p-3"
-                        style={{
-                          background: 'rgba(18,18,22,0.04)',
-                          border: '1px solid rgba(18,18,22,0.10)',
-                        }}
-                      >
-                        {req.proofImage ? (
-                          <button
-                            type="button"
-                            onClick={() => setZoomProof(req.proofImage)}
-                            className="h-14 w-14 shrink-0 overflow-hidden rounded-[12px] border border-black/15 cursor-pointer"
-                          >
-                            <img
-                              src={req.proofImage}
-                              alt="Captura Yape"
-                              className="h-full w-full object-cover"
-                            />
-                          </button>
-                        ) : (
-                          <div
-                            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[12px]"
-                            style={{ background: 'rgba(18,18,22,0.08)' }}
-                          >
-                            {req.kind === 'recarga' ? (
-                              <ArrowDownLeft className="h-5 w-5" />
-                            ) : (
-                              <ArrowUpRight className="h-5 w-5" />
-                            )}
-                          </div>
-                        )}
-
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold">
-                              {req.kind === 'recarga' ? 'Recarga' : 'Retiro'} · {req.username}
-                            </span>
-                            <span className="font-mono text-[11px] font-bold opacity-70">
-                              {req.playerId}
-                            </span>
-                          </div>
-                          <div className="text-xs font-extrabold tabular-nums">
-                            {formatCreditsLabel(req.requestedAmountCents)} ({formatMoney(req.requestedAmountCents)})
-                            {req.yapeTarget ? ` · Yape: ${req.yapeTarget}` : ''}
-                          </div>
-                          <div className="text-[10px] opacity-65">
-                            {formatDateShort(req.createdAt)}
-                            {req.note ? ` · ${req.note}` : ''}
-                          </div>
-                        </div>
-
-                        {req.status === 'pending' ? (
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => void handleUseRequest(req)}
-                              className="rounded-full px-3 py-1.5 text-xs font-bold text-[#faf6ee] cursor-pointer"
-                              style={{ background: 'rgba(18,18,22,0.92)' }}
-                            >
-                              Atender
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => void handleRejectReq(req.id)}
-                              className="rounded-full px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
-                              style={{ background: 'rgba(18,18,22,0.10)' }}
-                            >
-                              Rechazar
-                            </button>
-                          </div>
-                        ) : (
-                          <span
-                            className="rounded-full px-2.5 py-1 text-[11px] font-bold"
-                            style={{
-                              background:
-                                req.status === 'completed'
-                                  ? 'rgba(18,18,22,0.92)'
-                                  : 'rgba(18,18,22,0.10)',
-                              color: req.status === 'completed' ? '#faf6ee' : 'rgba(18,18,22,0.7)',
-                            }}
-                          >
-                            {req.status === 'completed' ? 'Atendido' : 'Rechazado'}
-                          </span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* EMPRESA / COMISIONES INTERNAS VIEW */}
-            {tab === 'empresa' &&
+           {tab === 'empresa' &&
               (() => {
                 const matchComms = commissions.filter(
                   (c) =>

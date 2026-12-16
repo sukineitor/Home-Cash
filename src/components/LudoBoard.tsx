@@ -456,6 +456,46 @@ export const PieceGraphic: React.FC<{
     );
   }
 
+  if (pieceStyle === 'diamante') {
+    return renderThemedPiece(
+      <>
+        <polygon points="0,-10 8,-2 0,10 -8,-2" fill="#67e8f9" stroke="#0e7490" strokeWidth={1.2} />
+        <polygon points="0,-10 8,-2 0,-2 -8,-2" fill="#ffffff" fillOpacity={0.55} />
+      </>
+    );
+  }
+
+  if (pieceStyle === 'trebol_suerte') {
+    return renderThemedPiece(
+      <>
+        <circle cx="-4" cy="-4" r="4.5" fill="#22c55e" stroke="#14532d" strokeWidth={0.8} />
+        <circle cx="4" cy="-4" r="4.5" fill="#22c55e" stroke="#14532d" strokeWidth={0.8} />
+        <circle cx="-4" cy="4" r="4.5" fill="#22c55e" stroke="#14532d" strokeWidth={0.8} />
+        <circle cx="4" cy="4" r="4.5" fill="#22c55e" stroke="#14532d" strokeWidth={0.8} />
+        <rect x="-1.2" y="4" width="2.4" height="7" fill="#14532d" />
+      </>
+    );
+  }
+
+  if (pieceStyle === 'lobo_luna') {
+    return renderThemedPiece(
+      <>
+        <path d="M -4 -6 A 9 9 0 1 0 6 3 A 7 7 0 1 1 -4 -6 Z" fill="#e2e8f0" stroke="#334155" strokeWidth={1} />
+        <circle cx="5" cy="-6" r="1.4" fill="#fde047" />
+      </>
+    );
+  }
+
+  if (pieceStyle === 'faro') {
+    return renderThemedPiece(
+      <>
+        <polygon points="-5,8 -2.5,-6 2.5,-6 5,8" fill="#f8fafc" stroke="#475569" strokeWidth={1} />
+        <rect x="-3" y="-8" width="6" height="3" fill="#fde047" stroke="#854d0e" strokeWidth={0.8} />
+        <rect x="-4.5" y="8" width="9" height="2" fill="#475569" />
+      </>
+    );
+  }
+
   if (pieceStyle === 'katana') {
     return renderThemedPiece(
       <>

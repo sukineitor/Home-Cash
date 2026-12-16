@@ -129,6 +129,10 @@ export type PieceStyleId =
   | 'escudo_hero'
   | 'sombrero_mago'
   | 'mascara_terror'
+  | 'diamante'
+  | 'trebol_suerte'
+  | 'lobo_luna'
+  | 'faro'
   | 'sombrero_vaquero';
 export type DiceStyleId =
   | 'marfil'
@@ -166,6 +170,10 @@ export type DiceStyleId =
   | 'samurai_dado'
   | 'galaxia_dado'
   | 'hero_dado'
+  | 'zafiro'
+  | 'perla'
+  | 'cobre'
+  | 'nieve_neon'
   | 'magia_dado';
 
 export type MusicTrackId =
