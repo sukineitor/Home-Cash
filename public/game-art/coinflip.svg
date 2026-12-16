@@ -1,15 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
 <defs>
-<radialGradient id="bg" cx="50%" cy="35%" r="75%"><stop offset="0%" stop-color="#2a2f66"/><stop offset="100%" stop-color="#0a0c24"/></radialGradient>
-<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe89e"/><stop offset="55%" stop-color="#ffd166"/><stop offset="100%" stop-color="#b8760b"/></linearGradient>
-<linearGradient id="ruby" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff5470"/><stop offset="100%" stop-color="#9d0f2b"/></linearGradient>
-<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffd166" stop-opacity="0.55"/><stop offset="100%" stop-color="#ffd166" stop-opacity="0"/></radialGradient>
-
+<filter id="blur8" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+<filter id="blur3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="10"/></filter>
+<radialGradient id="vignette" cx="50%" cy="45%" r="75%"><stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.55"/></radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff1b8"/><stop offset="50%" stop-color="#e0a52a"/><stop offset="100%" stop-color="#8a5a0a"/></linearGradient><radialGradient id="coinFace" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#fff7cf"/><stop offset="55%" stop-color="#f5c451"/><stop offset="100%" stop-color="#b07a12"/></radialGradient>
 </defs>
-<rect width="400" height="300" fill="url(#bg)"/>
-<circle cx="200" cy="150" r="150" fill="url(#glow)"/>
-<ellipse cx="200" cy="232" rx="90" ry="10" fill="#000" opacity="0.35"/>
-<circle cx="200" cy="150" r="90" fill="url(#gold)" stroke="#fff7d6" stroke-width="5"/>
-<circle cx="200" cy="150" r="70" fill="none" stroke="#b45309" stroke-width="4" stroke-dasharray="6 8"/>
-<path d="M200 102 L212 136 L248 136 L219 156 L230 190 L200 170 L170 190 L181 156 L152 136 L188 136 Z" fill="#b45309"/>
+<radialGradient id="bg" cx="50%" cy="38%" r="80%"><stop offset="0%" stop-color="#1a2a6a"/><stop offset="100%" stop-color="#050818"/></radialGradient><rect width="400" height="300" fill="url(#bg)"/><circle cx="200" cy="140" r="150" fill="#fbbf24" opacity="0.16" filter="url(#glow)"/><ellipse cx="200" cy="258" rx="170" ry="30" fill="#000" opacity="0.5" filter="url(#blur8)"/><ellipse cx="200" cy="162" rx="92" ry="60" fill="#8a5a0a"/><ellipse cx="200" cy="150" rx="92" ry="60" fill="#b07a12"/><ellipse cx="200" cy="140" rx="92" ry="60" fill="url(#coinFace)" stroke="#8a5a0a" stroke-width="4"/><ellipse cx="200" cy="140" rx="74" ry="48" fill="none" stroke="#b07a12" stroke-width="3" stroke-dasharray="4 5"/><text x="200" y="158" font-family="Arial Black,Arial" font-size="54" font-weight="900" text-anchor="middle" fill="#8a5a0a" opacity="0.55">S/</text><text x="200" y="154" font-family="Arial Black,Arial" font-size="54" font-weight="900" text-anchor="middle" fill="#fff6c2">S/</text><ellipse cx="70" cy="233" rx="18" ry="6.12" fill="#8a5a0a"/><rect x="52" y="226" width="36" height="7" fill="#b07a12"/><ellipse cx="70" cy="233" rx="18" ry="6.12" fill="#b07a12"/><ellipse cx="70" cy="226" rx="18" ry="6.12" fill="url(#gold)"/><ellipse cx="70" cy="226" rx="14.040000000000001" ry="4.7736" fill="none" stroke="#fff3b0" stroke-opacity="0.7" stroke-width="1.5"/><path d="M330 90 L334 102 L346 106 L334 110 L330 122 L326 110 L314 106 L326 102 Z" fill="#fff" opacity="0.9"/><path d="M74 84 L76 90 L82 92 L76 94 L74 100 L72 94 L66 92 L72 90 Z" fill="#fff" opacity="0.8"/>
+<rect width="400" height="300" fill="url(#vignette)"/>
 </svg>

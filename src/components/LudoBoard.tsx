@@ -1496,32 +1496,77 @@ const BOARD_THEMES: Record<BoardThemeId, ThemePalette> = {
 // teléfono del rival se vea el recorrido (y la captura de regreso a la base)
 // en lugar de un salto.
 const STEP_MS = 170;
+// Curva de movimiento: arranque suave y llegada con un leve "asentamiento".
+const STEP_EASING = 'cubic-bezier(0.3, 0.7, 0.4, 1.15)';
+// Si una ficha quedó muchos pasos atrás (teléfono lento, pestaña en segundo plano),
+// avanza de dos en dos para alcanzar la posición real sin saltos bruscos.
+const CATCH_UP_DISTANCE = 6;
+
 function stepToward(p: number, t: number): number {
   if (p === BASE) return 0;
   if (t === BASE) return p - 1;
   return t > p ? p + 1 : p - 1;
 }
+
+// Avanza las fichas hacia su posición real, de una casilla por paso.
+// El temporizador solo corre mientras hay fichas pendientes: sin movimiento no gasta CPU.
 function useSteppedPieces(target: number[][]): number[][] {
   const [shown, setShown] = useState<number[][]>(target);
+  const shownRef = useRef(shown);
   const targetRef = useRef(target);
   targetRef.current = target;
+
   useEffect(() => {
-    const id = window.setInterval(() => {
-      setShown((prev) => {
-        let changed = false;
-        const next = prev.map((seat, s) =>
-          seat.map((p, i) => {
-            const t = targetRef.current[s]?.[i] ?? p;
-            if (p === t) return p;
-            changed = true;
-            return stepToward(p, t);
-          })
-        );
-        return changed ? next : prev;
-      });
-    }, STEP_MS);
-    return () => window.clearInterval(id);
-  }, []);
+    let timer: number | null = null;
+    let cancelled = false;
+
+    const distanceTo = (cur: number[][], t: number[][]) => {
+      let max = 0;
+      cur.forEach((seat, s) =>
+        seat.forEach((p, i) => {
+          const goal = t[s]?.[i] ?? p;
+          if (p !== goal) {
+            max = Math.max(max, Math.abs((goal === BASE ? -1 : goal) - (p === BASE ? -1 : p)));
+          }
+        })
+      );
+      return max;
+    };
+
+    const advance = (cur: number[][], t: number[][]): number[][] => {
+      return cur.map((seat, s) =>
+        seat.map((p, i) => {
+          const goal = t[s]?.[i] ?? p;
+          return p === goal ? p : stepToward(p, goal);
+        })
+      );
+    };
+
+    const tick = () => {
+      timer = null;
+      if (cancelled) return;
+      const goal = targetRef.current;
+      let next = advance(shownRef.current, goal);
+      // Recuperación: si una ficha quedó lejos, un paso extra para alcanzarla.
+      if (distanceTo(next, goal) > CATCH_UP_DISTANCE) next = advance(next, goal);
+      shownRef.current = next;
+      setShown(next);
+      if (distanceTo(next, goal) > 0) schedule();
+    };
+
+    const schedule = () => {
+      if (cancelled || timer !== null) return;
+      timer = window.setTimeout(tick, STEP_MS);
+    };
+
+    // Si el destino cambió (nuevo movimiento), reanuda el avance; si ya está al día, no hace nada.
+    if (distanceTo(shownRef.current, targetRef.current) > 0) schedule();
+    return () => {
+      cancelled = true;
+      if (timer !== null) window.clearTimeout(timer);
+    };
+  }, [target]);
+
   return shown;
 }
 
@@ -3067,7 +3112,7 @@ export const LudoBoard: React.FC<LudoBoardProps> = React.memo(({
                 <g
                   key={pieceKey}
                   className={`ludo-piece-group ${item.isLegal ? 'legal cursor-pointer' : ''}`}
-                  style={{ transform: `translate(${cx}px, ${cy}px)`, transition: `transform ${STEP_MS}ms linear` }}
+                  style={{ transform: `translate(${cx}px, ${cy}px)`, transition: `transform ${STEP_MS}ms ${STEP_EASING}` }}
                   onClick={() => {
                     if (item.isLegal && !previewMode) onSelectPiece(item.pieceId);
                   }}
