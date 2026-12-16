@@ -1,6 +1,16 @@
 import React, { useState } from 'react';
-import { Check, Copy, Send, Trash2, UserPlus, Users } from 'lucide-react';
+import { Check, Copy, Send, Trash2, UserPlus, Users, X } from 'lucide-react';
 import { FriendInviteTarget, UserAccount } from '../types';
+import type { FriendRequest } from '../services/friendsService';
+
+/** Vista de amistades reales (modo nube): solicitudes y amigos aceptados. */
+export interface CloudFriendsView {
+  friends: { person: { username: string }; requestId: string }[];
+  incoming: FriendRequest[];
+  outgoing: FriendRequest[];
+  onRespond: (req: FriendRequest, accept: boolean) => void;
+  onRemove: (requestId: string, username: string) => void;
+}
 
 interface FriendsScreenProps {
   username: string;
@@ -12,6 +22,8 @@ interface FriendsScreenProps {
   onCopyId: (id: string) => void;
   /** Usernames conectados ahora (solo en modo nube). Si es null, no se muestra el estado. */
   onlineUsernames?: string[] | null;
+  /** Solo en modo nube: amistades y solicitudes reales. */
+  cloud?: CloudFriendsView | null;
 }
 
 export const FriendsScreen: React.FC<FriendsScreenProps> = ({
@@ -23,6 +35,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
   onInviteFriend,
   onCopyId,
   onlineUsernames = null,
+  cloud = null,
 }) => {
   const [query, setQuery] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
@@ -43,16 +56,28 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
     if (res.ok) setQuery('');
   };
 
-  const friendsList = user.friends
-    .map((fname) => {
-      const acc = allUsers[fname];
-      if (!acc) return null;
-      return { username: fname, acc };
-    })
-    .filter((x): x is { username: string; acc: UserAccount } => x !== null);
+  const friendsList: { username: string; acc: UserAccount; requestId?: string }[] = cloud
+    ? cloud.friends
+        .map(({ person, requestId }) => {
+          const acc = allUsers[person.username];
+          return acc ? { username: person.username, acc, requestId } : null;
+        })
+        .filter((x): x is { username: string; acc: UserAccount; requestId: string } => x !== null)
+    : user.friends
+        .map((fname) => {
+          const acc = allUsers[fname];
+          if (!acc) return null;
+          return { username: fname, acc };
+        })
+        .filter((x): x is { username: string; acc: UserAccount } => x !== null);
 
+  const takenNames = new Set<string>([
+    ...friendsList.map((f) => f.username),
+    ...(cloud ? [...cloud.incoming, ...cloud.outgoing].map((r) => (r.from.username === username ? r.to.username : r.from.username)) : []),
+    ...user.friends,
+  ]);
   const suggestedPlayers = Object.entries(allUsers)
-    .filter(([fname]) => fname !== username && !user.friends.includes(fname))
+    .filter(([fname]) => fname !== username && !takenNames.has(fname))
     .slice(0, 6);
 
   return (
@@ -125,6 +150,66 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
         </form>
       )}
 
+      {cloud && cloud.incoming.length > 0 && (
+        <div className="rounded-[18px] border border-[#ffd166]/50 bg-[#ffd166]/10 p-3.5">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#ffd166]">
+            Solicitudes recibidas ({cloud.incoming.length})
+          </h3>
+          <div className="mt-2 divide-y divide-white/10">
+            {cloud.incoming.map((req) => (
+              <div key={req.id} className="flex items-center gap-2 py-2">
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-xs font-bold text-white">{req.from.username}</div>
+                  <div className="font-mono text-[10px] text-[#ffd166]">{req.from.playerId}</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => cloud.onRespond(req, true)}
+                  aria-label={`Aceptar a ${req.from.username}`}
+                  className="inline-flex h-8 items-center gap-1 rounded-xl bg-gradient-to-b from-[#7dffb0] to-[#2aa864] px-2.5 text-[11px] font-bold text-[#06310f] cursor-pointer"
+                >
+                  <Check className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => cloud.onRespond(req, false)}
+                  aria-label={`Rechazar a ${req.from.username}`}
+                  className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-[#ff8a8a] hover:bg-white/15 cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {cloud && cloud.outgoing.length > 0 && (
+        <div className="rounded-[18px] border border-white/15 bg-white/[0.06] p-3.5">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#bfe0cd]">
+            Solicitudes enviadas ({cloud.outgoing.length})
+          </h3>
+          <div className="mt-2 divide-y divide-white/10">
+            {cloud.outgoing.map((req) => (
+              <div key={req.id} className="flex items-center gap-2 py-2">
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-xs font-bold text-white">{req.to.username}</div>
+                  <div className="text-[10px] text-[#bfe0cd]">Esperando respuesta</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => cloud.onRemove(req.id, req.to.username)}
+                  aria-label={`Cancelar solicitud a ${req.to.username}`}
+                  className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-[#ff8a8a] hover:bg-white/15 cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {/* Friends List */}
         <div className="rounded-[18px] border border-white/15 bg-white/[0.08] p-3.5 backdrop-blur-sm">
@@ -139,7 +224,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
             </div>
           ) : (
             <div className="mt-2 divide-y divide-white/10">
-              {friendsList.map(({ username: fname, acc }) => (
+              {friendsList.map(({ username: fname, acc, requestId: friendRequestId }) => (
                 <div key={fname} className="flex items-center gap-2 py-2">
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ffd166] to-[#b8760b] text-xs font-extrabold text-[#2a1b00]">
                     {fname.slice(0, 1).toUpperCase()}
@@ -176,7 +261,9 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={() => onRemoveFriend(fname)}
+                    onClick={() =>
+                      cloud && friendRequestId ? cloud.onRemove(friendRequestId, fname) : onRemoveFriend(fname)
+                    }
                     aria-label={`Quitar a ${fname}`}
                     className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-[#ff8a8a] hover:bg-white/15 cursor-pointer"
                   >

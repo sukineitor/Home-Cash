@@ -727,6 +727,47 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    function validFriendPerson(p) {
+      return p is map
+        && p.keys().hasOnly(['uid', 'playerId', 'username'])
+        && p.uid is string && p.uid.size() <= 128
+        && p.playerId is string && p.playerId.size() <= 32
+        && p.username is string && p.username.size() <= 40;
+    }
+
+    match /friendRequests/{reqId} {
+      allow get, list: if isVerifiedUser()
+        && (resource.data.from.uid == request.auth.uid || resource.data.to.uid == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && incoming().from.uid == request.auth.uid
+        && incoming().from.uid != incoming().to.uid
+        && reqId == incoming().from.uid + '_' + incoming().to.uid
+        && incoming().keys().hasOnly(['from', 'to', 'status', 'createdAt', 'updatedAt'])
+        && validFriendPerson(incoming().from)
+        && validFriendPerson(incoming().to)
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      // El destinatario acepta/rechaza una pendiente; el remitente puede reenviar una rechazada.
+      allow update: if isVerifiedUser()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && (
+          (resource.data.to.uid == request.auth.uid
+            && resource.data.status == 'pending'
+            && (request.resource.data.status == 'accepted' || request.resource.data.status == 'rejected'))
+          || (resource.data.from.uid == request.auth.uid
+            && resource.data.status == 'rejected'
+            && request.resource.data.status == 'pending')
+        );
+
+      // Cancelar una solicitud o eliminar una amistad: lo puede hacer cualquiera de las dos partes.
+      allow delete: if isVerifiedUser()
+        && (resource.data.from.uid == request.auth.uid || resource.data.to.uid == request.auth.uid);
+    }
+
     match /publicProfiles/{playerId} {
       allow get: if isSignedIn() && isValidPlayerId(playerId);
       allow list: if isSignedIn() && request.query.limit != null && request.query.limit <= 50;

@@ -108,6 +108,14 @@ import {
 } from './utils/catalog';
 import { maskProfanity } from './utils/chatFilter';
 import { startPresence, subscribeOnlinePlayers, type OnlinePlayer } from './services/presenceService';
+import {
+  removeFriendship,
+  respondFriendRequest,
+  sendFriendRequest,
+  subscribeFriends,
+  type FriendRequest,
+  type FriendsSnapshot,
+} from './services/friendsService';
 import { countersOf, dailyStateFor, dayKey, pickDailyMissions, progressOf } from './utils/dailyMissions';
 import type { DailyMissionState } from './types';
 import { sound } from './utils/sound';
@@ -574,6 +582,37 @@ export default function App() {
     [showToast]
   );
 
+  // Amistades reales y solicitudes (solo en modo nube).
+  const [friendsSnap, setFriendsSnap] = useState<FriendsSnapshot | null>(null);
+  const cloudUid = isCloudMode ? fbUser?.uid ?? null : null;
+  useEffect(() => {
+    if (!cloudUid) {
+      setFriendsSnap(null);
+      return;
+    }
+    return subscribeFriends(cloudUid, setFriendsSnap);
+  }, [cloudUid]);
+
+  const handleRespondRequest = useCallback(
+    (req: FriendRequest, accept: boolean) => {
+      respondFriendRequest(req.id, accept)
+        .then(() =>
+          showToast(accept ? `🤝 Ahora eres amigo de ${req.from.username}` : `Solicitud de ${req.from.username} rechazada`)
+        )
+        .catch(() => showToast('No se pudo responder la solicitud'));
+    },
+    [showToast]
+  );
+
+  const handleRemoveCloudFriend = useCallback(
+    (requestId: string, username: string) => {
+      removeFriendship(requestId)
+        .then(() => showToast(`Eliminado: ${username}`))
+        .catch(() => showToast('No se pudo eliminar'));
+    },
+    [showToast]
+  );
+
   const handleAddFriend = useCallback(
     (queryStr: string): { ok: boolean; msg: string } => {
       if (!currentUser) return { ok: false, msg: 'Inicia sesión' };
@@ -587,6 +626,24 @@ export default function App() {
       const [targetName, targetAcc] = found;
       if (targetName === effectiveUsername || targetAcc.playerId === currentUser.playerId) {
         return { ok: false, msg: 'No puedes agregarte a ti mismo.' };
+      }
+      if (isCloudMode && fbUser) {
+        if (!targetAcc.uid) return { ok: false, msg: 'No se pudo identificar a ese jugador.' };
+        sendFriendRequest(
+          { uid: fbUser.uid, playerId: currentUser.playerId, username: effectiveUsername },
+          { uid: targetAcc.uid, playerId: targetAcc.playerId, username: targetName }
+        )
+          .then((r) =>
+            showToast(
+              r === 'accepted'
+                ? `🤝 ${targetName} ya te había enviado solicitud: ahora son amigos`
+                : r === 'already'
+                  ? `${targetName} ya es tu amigo o ya tienes una solicitud pendiente`
+                  : `📨 Solicitud enviada a ${targetName}`
+            )
+          )
+          .catch(() => showToast('No se pudo enviar la solicitud'));
+        return { ok: true, msg: `Solicitud enviada a ${targetName}` };
       }
       if (currentUser.friends.includes(targetName)) {
         return { ok: false, msg: `${targetName} ya está en tus amigos.` };
@@ -611,6 +668,11 @@ export default function App() {
   const handleRemoveFriend = useCallback(
     (friendUsername: string) => {
       if (!currentUser) return;
+      if (isCloudMode && fbUser) {
+        const link = friendsSnap?.friends.find((f) => f.person.username === friendUsername);
+        if (link) handleRemoveCloudFriend(link.requestId, friendUsername);
+        return;
+      }
       const nextFriends = currentUser.friends.filter((f) => f !== friendUsername);
       if (isCloudMode && fbUser) {
         void updateCloudUserFields(fbUser.uid, currentUser.playerId, { friends: nextFriends });
@@ -624,7 +686,7 @@ export default function App() {
       setPreselectedInvites((prev) => prev.filter((f) => f.username !== friendUsername));
       showToast(`Eliminado: ${friendUsername}`);
     },
-    [currentUser, isCloudMode, fbUser, sessionUser, updateDB, showToast]
+    [currentUser, isCloudMode, fbUser, friendsSnap, handleRemoveCloudFriend, sessionUser, updateDB, showToast]
   );
 
   const handleInviteFriend = useCallback(
@@ -2553,6 +2615,17 @@ export default function App() {
                 onInviteFriend={handleInviteFriend}
                 onCopyId={handleCopyId}
                 onlineUsernames={isCloudMode ? onlinePlayers.map((p) => p.username) : null}
+                cloud={
+                  isCloudMode && friendsSnap
+                    ? {
+                        friends: friendsSnap.friends.map((f) => ({ person: f.person, requestId: f.requestId })),
+                        incoming: friendsSnap.incoming,
+                        outgoing: friendsSnap.outgoing,
+                        onRespond: handleRespondRequest,
+                        onRemove: handleRemoveCloudFriend,
+                      }
+                    : null
+                }
               />
             )}
 
