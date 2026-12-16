@@ -363,7 +363,146 @@ SCENES = {
     'slots': slots,
 }
 
+# ---------- Íconos 3D de símbolos (premios, frutas, peces) para las partidas ----------
+ICON_DIR = os.path.join(os.path.dirname(__file__), '..', 'public', 'game-art', 'icons')
+
+
+def icon_svg(body, defs=''):
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+<defs>
+<filter id="ish" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+{defs}
+</defs>
+<ellipse cx="48" cy="88" rx="26" ry="5" fill="#000" opacity="0.4" filter="url(#ish)"/>
+{body}
+</svg>
+"""
+
+
+def icon_coin_defs():
+    return ('<radialGradient id="coinFace" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#fff7cf"/>'
+            '<stop offset="55%" stop-color="#f5c451"/><stop offset="100%" stop-color="#b07a12"/></radialGradient>'
+            + grad_lin('gold', '#fff1b8', '#e0a52a', '#8a5a0a'))
+
+
+ICONS = {
+    'cherry': (
+        grad_sphere('r', '#ffd0d8', '#e11d48', '#7f1034'),
+        sphere(34, 66, 15, 'r', False) + sphere(64, 62, 15, 'r', False)
+        + '<path d="M34 51 Q40 24 58 14 M64 47 Q62 30 58 14" stroke="#166534" stroke-width="4" fill="none" stroke-linecap="round"/>'
+        + '<path d="M58 14 Q74 8 80 20 Q66 26 58 14 Z" fill="#22c55e"/>'),
+    'orange': (
+        grad_sphere('o', '#ffe0b0', '#f97316', '#9a3412'),
+        sphere(48, 54, 32, 'o', False) + '<path d="M48 24 Q52 14 62 16 Q56 24 48 24 Z" fill="#22c55e"/>'),
+    'watermelon': (
+        '',
+        '<path d="M10 40 A38 38 0 0 0 86 40 Z" fill="#15803d"/>'
+        '<path d="M16 42 A32 32 0 0 0 80 42 Z" fill="#ef4444"/>'
+        + ''.join(f'<ellipse cx="{x}" cy="{y}" rx="2" ry="3.5" fill="#1f2937"/>' for x, y in [(30, 50), (44, 56), (58, 52), (50, 46), (36, 40), (64, 42)])),
+    'bell': (
+        grad_lin('bell', '#fff6c2', '#facc15', '#a16207'),
+        '<path d="M48 14 C32 14 26 28 26 44 L22 60 L74 60 L70 44 C70 28 64 14 48 14 Z" fill="url(#bell)" stroke="#7a4e08" stroke-width="2"/>'
+        '<rect x="18" y="58" width="60" height="9" rx="4" fill="#a16207"/>'
+        '<circle cx="48" cy="74" r="6" fill="url(#bell)" stroke="#7a4e08" stroke-width="1.5"/>'
+        '<path d="M36 30 Q38 22 46 20" stroke="#fff" stroke-opacity="0.7" stroke-width="3" fill="none" stroke-linecap="round"/>'),
+    'star': (
+        grad_lin('st', '#fff6c2', '#facc15', '#b45309'),
+        '<polygon points="48,10 58,36 86,38 64,56 72,84 48,68 24,84 32,56 10,38 38,36" fill="url(#st)" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>'
+        '<path d="M48 20 L52 34 L40 34 Z" fill="#fff" opacity="0.5"/>'),
+    'seven': (
+        grad_lin('sv', '#ff8aa0', '#e11d48', '#7f1034'),
+        '<polygon points="20,18 76,18 76,30 50,82 36,82 60,32 22,32" fill="url(#sv)" stroke="#fde68a" stroke-width="3" stroke-linejoin="round"/>'
+        '<path d="M26 22 L72 22 L72 26 L26 26 Z" fill="#fff" opacity="0.35"/>'),
+    'gem': (
+        grad_lin('gm', '#e0f2fe', '#38bdf8', '#075985'),
+        '<polygon points="48,14 80,38 48,84 16,38" fill="url(#gm)" stroke="#0c4a6e" stroke-width="2" stroke-linejoin="round"/>'
+        '<polygon points="16,38 80,38 48,84" fill="#0284c7" opacity="0.35"/>'
+        '<polygon points="48,14 32,38 48,84 64,38" fill="#fff" opacity="0.12"/>'
+        '<polygon points="48,14 80,38 16,38" fill="#fff" opacity="0.3"/>'),
+    'coin': (
+        icon_coin_defs(),
+        coin(48, 34, 34, 'coinFace', 10)),
+    'coinstack': (
+        icon_coin_defs(),
+        coin(48, 60, 34, 'gold', 6) + coin(48, 48, 34, 'gold', 6) + coin(48, 36, 34, 'coinFace', 6)),
+    'crown': (
+        grad_lin('cr', '#fff1b8', '#e0a52a', '#8a5a0a'),
+        '<path d="M14 70 L14 32 L34 50 L48 22 L62 50 L82 32 L82 70 Z" fill="url(#cr)" stroke="#7a4e08" stroke-width="2" stroke-linejoin="round"/>'
+        '<rect x="14" y="66" width="68" height="10" rx="3" fill="#b07a12"/>'
+        '<circle cx="48" cy="50" r="5" fill="#ef4444"/><circle cx="24" cy="46" r="3.5" fill="#38bdf8"/><circle cx="72" cy="46" r="3.5" fill="#22c55e"/>'),
+    'dragon': (
+        grad_lin('dg', '#d9f99d', '#16a34a', '#14532d') + grad_sphere('dbg', '#fff1b8', '#f59e0b', '#7c2d12'),
+        sphere(48, 48, 42, 'dbg', False)
+        + '<path d="M18 74 C6 52 34 44 44 56 S 80 66 72 44 S 46 22 60 16" stroke="#052e16" stroke-width="15" fill="none" stroke-linecap="round"/>'
+        + '<path d="M18 74 C6 52 34 44 44 56 S 80 66 72 44 S 46 22 60 16" stroke="url(#dg)" stroke-width="10" fill="none" stroke-linecap="round"/>'
+        + '<path d="M18 74 C6 52 34 44 44 56 S 80 66 72 44 S 46 22 60 16" stroke="#fde68a" stroke-opacity="0.35" stroke-width="2" fill="none" stroke-dasharray="3 6" stroke-linecap="round" transform="translate(-1 -2)"/>'
+        + '<ellipse cx="62" cy="16" rx="11" ry="8" fill="url(#dg)" stroke="#052e16" stroke-width="2"/>'
+        + '<path d="M56 10 L52 2 M64 9 L66 1" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/>'
+        + '<circle cx="66" cy="14" r="2.6" fill="#fef08a"/><circle cx="66.6" cy="14" r="1.2" fill="#1f0a02"/>'
+        + '<path d="M62 22 L58 27" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>'),
+    'clover': (
+        grad_sphere('cl', '#d9ffe0', '#22c55e', '#14532d'),
+        sphere(36, 36, 14, 'cl', False) + sphere(60, 36, 14, 'cl', False) + sphere(36, 60, 14, 'cl', False) + sphere(60, 60, 14, 'cl', False)
+        + '<path d="M48 64 Q46 80 40 88" stroke="#14532d" stroke-width="4" fill="none" stroke-linecap="round"/>'),
+    'teddy': (
+        grad_sphere('bear', '#f6c38a', '#b45309', '#5b2c06'),
+        '<circle cx="26" cy="28" r="11" fill="url(#bear)"/><circle cx="70" cy="28" r="11" fill="url(#bear)"/>'
+        + sphere(48, 50, 28, 'bear', False)
+        + '<ellipse cx="48" cy="62" rx="13" ry="10" fill="#fde7c2"/>'
+        + '<circle cx="38" cy="44" r="3.5" fill="#1f1305"/><circle cx="58" cy="44" r="3.5" fill="#1f1305"/>'
+        + '<ellipse cx="48" cy="56" rx="4.5" ry="3.5" fill="#1f1305"/>'),
+    'capsule': (
+        grad_lin('cap1', '#a5f3fc', '#06b6d4', '#155e75') + grad_lin('cap2', '#ffffff', '#e2e8f0', '#94a3b8'),
+        '<g transform="rotate(-32 48 48)">'
+        '<rect x="12" y="36" width="36" height="24" rx="12" fill="url(#cap1)"/>'
+        '<rect x="48" y="36" width="36" height="24" rx="12" fill="url(#cap2)"/>'
+        '<rect x="46" y="36" width="4" height="24" fill="#94a3b8"/>'
+        '<rect x="16" y="39" width="26" height="6" rx="3" fill="#fff" opacity="0.4"/>'
+        '</g>'),
+    'fish': (
+        grad_lin('fb', '#e0f2fe', '#60a5fa', '#1e3a8a'),
+        '<path d="M14 48 L2 34 L4 62 Z" fill="#3b82f6"/>'
+        '<ellipse cx="50" cy="48" rx="36" ry="22" fill="url(#fb)"/>'
+        '<path d="M40 28 Q50 16 60 28 Z" fill="#60a5fa"/>'
+        '<circle cx="68" cy="44" r="5" fill="#fff"/><circle cx="69" cy="44" r="2.5" fill="#0f172a"/>'),
+    'shark': (
+        grad_lin('sh', '#cbd5e1', '#64748b', '#334155'),
+        '<path d="M10 52 L-2 40 L4 58 Z" fill="#475569" transform="translate(12 0)"/>'
+        '<ellipse cx="48" cy="54" rx="38" ry="16" fill="url(#sh)"/>'
+        '<path d="M40 40 L52 22 L58 42 Z" fill="#475569"/>'
+        '<path d="M14 54 L26 64 L30 52 Z" fill="#64748b"/>'
+        '<circle cx="72" cy="50" r="4" fill="#fff"/><circle cx="73" cy="50" r="2" fill="#0f172a"/>'),
+    'goldfish': (
+        grad_lin('gf', '#fff6c2', '#facc15', '#b45309'),
+        '<path d="M14 48 L0 30 L2 66 Z" fill="#f59e0b"/>'
+        '<ellipse cx="50" cy="48" rx="34" ry="24" fill="url(#gf)"/>'
+        '<path d="M40 24 Q50 10 62 24 Z" fill="#fbbf24"/>'
+        '<path d="M34 50 Q40 60 34 70" stroke="#b45309" stroke-opacity="0.6" stroke-width="2" fill="none"/>'
+        '<circle cx="70" cy="44" r="5" fill="#fff"/><circle cx="71" cy="44" r="2.5" fill="#0f172a"/>'),
+    'treasure': (
+        grad_lin('tw', '#a0662b', '#7a4619', '#4a2a0c') + grad_lin('tg', '#fff1b8', '#e0a52a', '#8a5a0a'),
+        '<rect x="14" y="44" width="68" height="40" rx="6" fill="url(#tw)" stroke="url(#tg)" stroke-width="3"/>'
+        '<path d="M14 44 Q14 22 48 22 Q82 22 82 44 Z" fill="url(#tw)" stroke="url(#tg)" stroke-width="3"/>'
+        '<rect x="42" y="50" width="12" height="16" rx="3" fill="url(#tg)"/>'
+        '<rect x="22" y="46" width="5" height="34" fill="url(#tg)"/><rect x="69" y="46" width="5" height="34" fill="url(#tg)"/>'),
+    'wave': (
+        grad_lin('wv', '#67e8f9', '#0ea5e9', '#075985'),
+        '<path d="M6 56 Q20 38 34 56 T62 56 T90 56 L90 90 L6 90 Z" fill="url(#wv)"/>'
+        '<path d="M6 56 Q20 38 34 56 T62 56 T90 56" stroke="#e0f2fe" stroke-width="3" fill="none" stroke-opacity="0.8"/>'),
+}
+
+
+def write_icons():
+    os.makedirs(ICON_DIR, exist_ok=True)
+    for name, (defs, body) in ICONS.items():
+        path = os.path.join(ICON_DIR, f'{name}.svg')
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(icon_svg(body, defs))
+        print('icono', path, os.path.getsize(path))
+
+
 if __name__ == '__main__':
+    write_icons()
     os.makedirs(OUT, exist_ok=True)
     for name, fn in SCENES.items():
         path = os.path.join(OUT, f'{name}.svg')

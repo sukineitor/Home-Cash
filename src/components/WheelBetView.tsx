@@ -463,15 +463,44 @@ export const WheelBetView: React.FC<WheelBetViewProps> = ({
                 className="transition-transform duration-[4200ms] ease-[cubic-bezier(0.12,0.8,0.16,1)]"
                 style={{ transform: `rotate(${wheelAngle}deg)` }}
               >
-                <svg viewBox="0 0 300 300" className="h-60 w-60 sm:h-72 sm:w-72">
-                  <circle
-                    cx="150"
-                    cy="150"
-                    r="145"
-                    fill="#1a1204"
-                    stroke="#ffd166"
-                    strokeWidth="6"
-                  />
+                <svg viewBox="0 0 300 300" className="h-60 w-60 sm:h-72 sm:w-72 drop-shadow-[0_14px_22px_rgba(0,0,0,0.6)]">
+                  <defs>
+                    <linearGradient id="wheelRimGold" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#fff3c4" />
+                      <stop offset="35%" stopColor="#ffd166" />
+                      <stop offset="65%" stopColor="#b8760b" />
+                      <stop offset="100%" stopColor="#ffe89e" />
+                    </linearGradient>
+                    <radialGradient id="wheelSectorShade" cx="50%" cy="50%" r="50%">
+                      <stop offset="45%" stopColor="#000" stopOpacity="0" />
+                      <stop offset="100%" stopColor="#000" stopOpacity="0.5" />
+                    </radialGradient>
+                    <radialGradient id="wheelHub" cx="35%" cy="30%" r="75%">
+                      <stop offset="0%" stopColor="#fff7cf" />
+                      <stop offset="50%" stopColor="#ffd166" />
+                      <stop offset="100%" stopColor="#8a5a0a" />
+                    </radialGradient>
+                    <radialGradient id="wheelGloss" cx="35%" cy="25%" r="60%">
+                      <stop offset="0%" stopColor="#fff" stopOpacity="0.28" />
+                      <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <circle cx="150" cy="150" r="146" fill="url(#wheelRimGold)" />
+                  <circle cx="150" cy="150" r="136" fill="#0a0a1f" />
+                  {Array.from({ length: 16 }).map((_, i) => {
+                    const a = (Math.PI * 2 * i) / 16;
+                    return (
+                      <circle
+                        key={`peg-${i}`}
+                        cx={150 + 141 * Math.cos(a)}
+                        cy={150 + 141 * Math.sin(a)}
+                        r="3.2"
+                        fill="#fff7cf"
+                        stroke="#8a5a0a"
+                        strokeWidth="1"
+                      />
+                    );
+                  })}
                   {sectorPaths.map((s) => (
                     <g key={s.idx}>
                       <path
@@ -480,6 +509,7 @@ export const WheelBetView: React.FC<WheelBetViewProps> = ({
                         stroke="#05051b"
                         strokeWidth="2.5"
                       />
+                      <path d={s.d} fill="url(#wheelSectorShade)" />
                       <text
                         x={s.lx}
                         y={s.ly}
@@ -488,25 +518,25 @@ export const WheelBetView: React.FC<WheelBetViewProps> = ({
                         fontWeight="900"
                         textAnchor="middle"
                         dominantBaseline="middle"
+                        stroke="#000"
+                        strokeOpacity="0.45"
+                        strokeWidth="2.5"
+                        paintOrder="stroke"
                         transform={`rotate(${s.midDeg + 90}, ${s.lx}, ${s.ly})`}
                       >
                         {s.def.mult}×
                       </text>
                     </g>
                   ))}
+                  <circle cx="150" cy="150" r="136" fill="url(#wheelGloss)" />
                   {/* Hub */}
-                  <circle
-                    cx="150"
-                    cy="150"
-                    r="30"
-                    fill="#07071f"
-                    stroke="#ffd166"
-                    strokeWidth="4"
-                  />
+                  <circle cx="150" cy="152" r="30" fill="#000" opacity="0.45" />
+                  <circle cx="150" cy="150" r="30" fill="url(#wheelHub)" stroke="#8a5a0a" strokeWidth="2" />
+                  <circle cx="142" cy="140" r="8" fill="#fff" opacity="0.5" />
                   <text
                     x="150"
                     y="153"
-                    fill="#ffd166"
+                    fill="#4a2d04"
                     fontSize="15"
                     fontWeight="900"
                     textAnchor="middle"

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+<defs>
+<filter id="ish" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+<radialGradient id="bear" cx="32%" cy="28%" r="78%"><stop offset="0%" stop-color="#f6c38a"/><stop offset="45%" stop-color="#b45309"/><stop offset="100%" stop-color="#5b2c06"/></radialGradient>
+</defs>
+<ellipse cx="48" cy="88" rx="26" ry="5" fill="#000" opacity="0.4" filter="url(#ish)"/>
+<circle cx="26" cy="28" r="11" fill="url(#bear)"/><circle cx="70" cy="28" r="11" fill="url(#bear)"/><circle cx="48" cy="50" r="28" fill="url(#bear)"/><ellipse cx="39.04" cy="38.24" rx="7.28" ry="4.2" fill="#fff" opacity="0.85" transform="rotate(-25 39.04 38.24)"/><ellipse cx="48" cy="62" rx="13" ry="10" fill="#fde7c2"/><circle cx="38" cy="44" r="3.5" fill="#1f1305"/><circle cx="58" cy="44" r="3.5" fill="#1f1305"/><ellipse cx="48" cy="56" rx="4.5" ry="3.5" fill="#1f1305"/>
+</svg>

@@ -1,3 +1,4 @@
+import { GameSymbol } from './GameSymbol';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Coins, PlusCircle, Play, Sparkles } from 'lucide-react';
 import { UserAccount } from '../types';
@@ -502,7 +503,7 @@ export const TaiwanBingoView: React.FC<TaiwanBingoViewProps> = ({
                     >
                       <div className="flex items-center gap-1.5 min-w-0">
                         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/10 text-sm font-black text-white">
-                          {fruit.icon}
+                          <GameSymbol symbol={fruit.icon} size={40} />
                         </span>
                         <div className="min-w-0">
                           <div className="truncate text-[11px] font-black text-white">
@@ -527,7 +528,7 @@ export const TaiwanBingoView: React.FC<TaiwanBingoViewProps> = ({
                                   : 'border-white/20 bg-black/50 text-white/25'
                               }`}
                             >
-                              {isOn ? fruit.icon : '•'}
+                              {isOn ? <GameSymbol symbol={fruit.icon} size={34} /> : '•'}
                             </span>
                           );
                         })}

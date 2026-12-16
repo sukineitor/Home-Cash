@@ -1,3 +1,4 @@
+import { GameSymbol } from './GameSymbol';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { UserAccount } from '../types';
@@ -217,11 +218,11 @@ export const MiniGame: React.FC<MiniGameProps> = ({
           {[0, 1, 2].map((i) => (
             <div
               key={i}
-              className={`flex h-24 w-20 items-center justify-center rounded-2xl border-2 border-[#fde68a]/60 bg-[#1c0b1a] text-5xl shadow-inner ${
+              className={`flex h-24 w-20 items-center justify-center rounded-2xl border-2 border-[#fde68a]/60 bg-[linear-gradient(180deg,#2a0f2a_0%,#120612_50%,#2a0f2a_100%)] shadow-[inset_0_2px_10px_rgba(0,0,0,0.8),0_6px_14px_rgba(0,0,0,0.5)] ${
                 isPlaying ? 'animate-pulse' : ''
               }`}
             >
-              {shown[i] ?? '❔'}
+              <GameSymbol symbol={shown[i] ?? '❔'} size={58} />
             </div>
           ))}
         </div>
@@ -235,11 +236,11 @@ export const MiniGame: React.FC<MiniGameProps> = ({
               key={i}
               className={`flex h-24 w-20 items-center justify-center rounded-2xl border-2 text-4xl transition-all duration-300 ${
                 revealed > i
-                  ? 'border-[#a3e635] bg-white text-5xl'
+                  ? 'border-[#a3e635] bg-gradient-to-b from-white to-[#e2e8f0] text-5xl'
                   : 'border-[#94a3b8] bg-gradient-to-br from-[#cbd5e1] via-[#94a3b8] to-[#64748b] text-white/60'
               }`}
             >
-              {revealed > i ? shown[i] : '?'}
+              {revealed > i ? <GameSymbol symbol={shown[i]} size={58} /> : '?'}
             </div>
           ))}
         </div>
@@ -279,11 +280,11 @@ export const MiniGame: React.FC<MiniGameProps> = ({
         <div className="relative flex h-40 w-full items-end justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-[#0c4a6e] to-[#082f49]">
           <div className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-white/30" />
           <div
-            className={`mb-6 text-5xl transition-all duration-700 ${
+            className={`mb-6 transition-all duration-700 ${
               phase === 'result' ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-40'
             }`}
           >
-            {phase === 'result' ? fishName || '🎣' : '🎣'}
+            <GameSymbol symbol={phase === 'result' ? fishName || '🎣' : '🎣'} size={84} />
           </div>
         </div>
       );
@@ -364,7 +365,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
         ))}
       </div>
 
-      <img src={`/game-art/${game}.svg`} alt="" className="h-40 w-full rounded-[24px] border-2 border-white/10 object-cover shadow-xl" />
+      <img src={`/game-art/${game}.svg`} alt="" className="aspect-[4/3] max-h-72 w-full rounded-[24px] border-2 border-white/10 object-cover shadow-xl" />
       <div
         className="rounded-[24px] border-2 bg-gradient-to-b from-[#1e1b2e] to-[#0b0a14] p-5 shadow-[0_18px_40px_rgba(0,0,0,0.5)]"
         style={{ borderColor: `${def.accent}aa` }}

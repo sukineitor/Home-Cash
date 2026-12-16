@@ -1,3 +1,4 @@
+import { GameSymbol } from './GameSymbol';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import { UserAccount } from '../types';
@@ -338,9 +339,13 @@ export const ClawMachineView: React.FC<ClawMachineViewProps> = ({
 
       {/* Foso */}
       <div className="relative overflow-hidden rounded-[24px] border-2 border-[#60a5fa]/50 bg-gradient-to-b from-[#0b2545] to-[#020b18] p-3 shadow-[0_18px_40px_rgba(0,0,0,0.5)]">
-        <div className="relative h-[290px] rounded-2xl bg-black/35">
-          {/* Riel y garra */}
-          <div className="absolute left-0 right-0 top-3 h-2 rounded-full bg-[#334155]" />
+        <div className="relative h-[290px] overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_20%,#1e3a8a_0%,#0b1d44_48%,#030a1c_100%)] shadow-[inset_0_0_40px_rgba(0,0,0,0.7)]">
+          {/* Reflejo del cristal */}
+          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(105deg,rgba(255,255,255,0)_28%,rgba(255,255,255,0.12)_38%,rgba(255,255,255,0)_46%,rgba(255,255,255,0.07)_60%,rgba(255,255,255,0)_70%)]" />
+          {/* Piso de la vitrina */}
+          <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-[#1e293b]/90 to-transparent" />
+          {/* Riel metálico y garra */}
+          <div className="absolute left-0 right-0 top-3 h-2.5 rounded-full bg-gradient-to-r from-[#475569] via-[#e2e8f0] to-[#475569] shadow-[0_2px_6px_rgba(0,0,0,0.6)]" />
           <div
             className="absolute top-3 flex flex-col items-center transition-all duration-500 ease-out"
             style={{ left: `${clawX}%`, transform: 'translateX(-50%)' }}
@@ -370,11 +375,11 @@ export const ClawMachineView: React.FC<ClawMachineViewProps> = ({
                 style={{ left: `${p.xPct}%` }}
               >
                 <div
-                  className={`flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-white/40 bg-gradient-to-b text-2xl shadow-lg transition-transform ${p.color} ${
+                  className={`flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-white/40 bg-gradient-to-b shadow-[0_6px_0_rgba(0,0,0,0.35),0_10px_18px_rgba(0,0,0,0.5)] transition-transform ${p.color} ${
                     isTarget && (phase === 'idle' || phase === 'result') ? 'scale-110 ring-2 ring-[#ffd166]' : ''
                   } ${grabbed?.id === p.id ? '-translate-y-24 opacity-0' : ''}`}
                 >
-                  {p.emoji}
+                  <GameSymbol symbol={p.emoji} size={40} />
                 </div>
                 <span className="mt-1 text-[10px] font-black text-white/80">
                   {p.mult}×{p.major ? ' ★' : ''}
@@ -383,7 +388,7 @@ export const ClawMachineView: React.FC<ClawMachineViewProps> = ({
             );
           })}
 
-          <div className="absolute bottom-0 left-0 flex h-6 w-full items-center justify-center bg-black/50 text-[10px] font-bold tracking-widest text-white/50">
+          <div className="absolute bottom-0 left-0 flex h-6 w-full items-center justify-center bg-black/60 text-[10px] font-bold tracking-widest text-white/60">
             SALIDA
           </div>
         </div>
