@@ -2215,6 +2215,15 @@ export default function App() {
                       </div>
                     </div>
                   </div>
+                  <a
+                    href="https://chat.whatsapp.com/K2vKoHi5NYtHbUDI2yt68B"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1.5 rounded-xl border border-[#25d366]/50 bg-[#25d366]/15 px-3 py-2 text-xs font-bold text-white no-underline cursor-pointer"
+                  >
+                    <span className="font-black text-[#5ee69a]">W</span>
+                    <span>Comunidad</span>
+                  </a>
                   <button
                     type="button"
                     onClick={() => setShowNotebook(true)}
@@ -3133,6 +3142,19 @@ export default function App() {
 
                       {/* Right Column: KYC, Limits, Admin & Logout */}
                       <div className="space-y-3">
+                        <a
+                          href="https://chat.whatsapp.com/K2vKoHi5NYtHbUDI2yt68B"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-3 rounded-[20px] border border-[#25d366]/40 bg-[#25d366]/10 p-4 text-left no-underline transition hover:bg-[#25d366]/20"
+                        >
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#25d366] text-lg font-black text-white">W</span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-sm font-black text-white">Comunidad Home Cash</span>
+                            <span className="block text-[11px] text-[#bfe0cd]">Únete al grupo para ver las novedades del sistema</span>
+                          </span>
+                          <span className="text-xs font-bold text-[#5ee69a]">Unirme</span>
+                        </a>
                         <div className="rounded-[20px] border border-white/15 bg-white/[0.08] p-4 backdrop-blur-sm">
                           <div className="flex items-center justify-between gap-2">
                             <div className="text-xs">
