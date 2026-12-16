@@ -284,6 +284,9 @@ export default function App() {
           setPublicProfiles(profiles);
         } catch (err) {
           console.error('Firebase user init error:', err);
+          const code = (err as { code?: string })?.code || '';
+          const msg = err instanceof Error ? err.message.slice(0, 80) : '';
+          setAuthErr(`No se pudo cargar tu cuenta (${code || msg || 'sin detalle'}). Intenta de nuevo.`);
         }
       } else {
         setCloudUser(null);
@@ -481,12 +484,6 @@ export default function App() {
     setAuthErr('');
     setAuthBusy(true);
     try {
-      // Touch devices: popups are usually blocked, so go straight to the redirect flow.
-      const touchDevice = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
-      if (touchDevice) {
-        await signInWithRedirect(auth, googleProvider);
-        return;
-      }
       await signInWithPopup(auth, googleProvider);
       setScreen('home');
       showToast('👑 ¡Bienvenido a HOME CASH!');
