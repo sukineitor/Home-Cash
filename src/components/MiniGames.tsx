@@ -177,6 +177,14 @@ export const MiniGame: React.FC<MiniGameProps> = ({
   const [fishName, setFishName] = useState<string>('');
   const [celebration, setCelebration] = useState<WinCelebrationData | null>(null);
   const [showGuide, setShowGuide] = useState(false);
+  const [speed, setSpeed] = useState<1 | 1.5 | 2>(1);
+  const [autoRunning, setAutoRunning] = useState(false);
+  const [autoLeft, setAutoLeft] = useState(0);
+  const autoRef = useRef(false);
+  const speedRef = useRef<number>(1);
+  const resolveRoundRef = useRef<(() => void) | null>(null);
+  const playRef = useRef<() => Promise<boolean>>(async () => false);
+  speedRef.current = speed;
   const timersRef = useRef<number[]>([]);
   const spinRef = useRef<number | null>(null);
 
@@ -192,6 +200,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
 
   useEffect(
     () => () => {
+      autoRef.current = false;
       timersRef.current.forEach((t) => window.clearTimeout(t));
       if (spinRef.current) window.clearInterval(spinRef.current);
     },
@@ -199,7 +208,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
   );
 
   const later = (ms: number, fn: () => void) => {
-    const t = window.setTimeout(fn, ms);
+    const t = window.setTimeout(fn, ms / speedRef.current);
     timersRef.current.push(t);
   };
 
@@ -213,7 +222,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
     if (won) {
       sound.playWin();
       const amountLabel = currency === 'cash' ? formatCreditsLabel(gross) : `${formatCoins(gross)} 🪙`;
-      setCelebration({
+      if (!autoRef.current) setCelebration({
         id: Date.now(),
         amountLabel,
         currency,
@@ -232,18 +241,22 @@ export const MiniGame: React.FC<MiniGameProps> = ({
       payoutAmount: payoutCents,
       coinReward,
       summary,
-    }).finally(() => setBusy(false));
+    }).finally(() => {
+      setBusy(false);
+      resolveRoundRef.current?.();
+      resolveRoundRef.current = null;
+    });
   };
 
-  const play = async () => {
-    if (busy || isPlaying) return;
+  const play = async (): Promise<boolean> => {
+    if (busy || isPlaying) return false;
     if (cashPaused) {
       onToast('Tus apuestas en Créditos están pausadas.');
-      return;
+      return false;
     }
     if (!canAfford) {
       onToast(currency === 'coins' ? 'No tienes suficiente oro.' : 'No tienes suficientes créditos.');
-      return;
+      return false;
     }
     setBusy(true);
     setCelebration(null);
@@ -253,16 +266,19 @@ export const MiniGame: React.FC<MiniGameProps> = ({
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'No se pudo iniciar la jugada.');
       setBusy(false);
-      return;
+      return false;
     }
     if (!roundId) {
       setBusy(false);
-      return;
+      return false;
     }
 
     // El resultado se decide al empezar, y la animación solo lo muestra.
     setPhase('playing');
     setRevealed(0);
+    const roundDone = new Promise<void>((res) => {
+      resolveRoundRef.current = res;
+    });
     sound.playRouletteTick(40);
 
     if (game === 'slots') {
@@ -306,6 +322,32 @@ export const MiniGame: React.FC<MiniGameProps> = ({
       setChestData({ prizes: r.prizes, picked: r.picked });
       later(900, () => finish(r.outcome, `Cofres · ${r.outcome.label}`, roundId!));
     }
+    await roundDone;
+    return true;
+  };
+  playRef.current = play;
+
+  // Tanda automática: juega N rondas seguidas (puede detenerse en cualquier momento).
+  const startAuto = async (total: number) => {
+    if (autoRef.current) return;
+    autoRef.current = true;
+    setAutoRunning(true);
+    for (let k = total; k > 0; k--) {
+      if (!autoRef.current) break;
+      setAutoLeft(k);
+      const started = await playRef.current();
+      if (!started || !autoRef.current) break;
+      await new Promise<void>((res) => {
+        const t = window.setTimeout(res, 900 / speedRef.current);
+        timersRef.current.push(t);
+      });
+    }
+    autoRef.current = false;
+    setAutoRunning(false);
+    setAutoLeft(0);
+  };
+  const stopAuto = () => {
+    autoRef.current = false;
   };
 
   const slotsWon = phase === 'result' && !!outcome && outcome.mult > 0;
@@ -335,9 +377,9 @@ export const MiniGame: React.FC<MiniGameProps> = ({
       <button
         type="button"
         onClick={() => {
-          if (!isPlaying && !busy) void play();
+          if (!isPlaying && !busy && !autoRunning) void play();
         }}
-        disabled={isPlaying || busy}
+        disabled={isPlaying || busy || autoRunning}
         aria-label="Girar la máquina"
         className="group block w-full max-w-[340px] cursor-pointer select-none transition-transform duration-150 active:scale-[0.97] disabled:cursor-default"
         style={{ perspective: '900px' }}
@@ -590,7 +632,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
           <button
             key={opt.id}
             type="button"
-            disabled={isPlaying}
+            disabled={isPlaying || autoRunning}
             onClick={() => setCurrency(opt.id)}
             className={`min-h-[40px] rounded-xl text-sm font-black cursor-pointer disabled:opacity-50 ${
               currency === opt.id
@@ -624,11 +666,15 @@ export const MiniGame: React.FC<MiniGameProps> = ({
 
       <button
         type="button"
-        onClick={play}
-        disabled={isPlaying || busy || !canAfford}
+        onClick={() => void play()}
+        disabled={isPlaying || busy || !canAfford || autoRunning}
         className="h-12 w-full rounded-2xl bg-gradient-to-b from-[#ffe89e] via-[#ffd166] to-[#b8760b] text-base font-black text-[#2a1b00] shadow-[0_5px_0_#7a4f08] transition active:translate-y-0.5 disabled:opacity-40 cursor-pointer"
       >
-        {isPlaying ? '…' : `Jugar · ${currency === 'coins' ? `${stake} 🪙` : formatCreditsLabel(stake)}`}
+        {autoRunning
+          ? `Automático · faltan ${autoLeft}`
+          : isPlaying
+            ? '…'
+            : `Jugar · ${currency === 'coins' ? `${stake} 🪙` : formatCreditsLabel(stake)}`}
       </button>
 
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -636,7 +682,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
           <button
             key={s}
             type="button"
-            disabled={isPlaying}
+            disabled={isPlaying || autoRunning}
             onClick={() => setStake(s)}
             className={`min-h-[40px] rounded-xl text-xs font-black cursor-pointer disabled:opacity-50 ${
               stake === s ? 'bg-[#ffd166] text-[#2a1b00]' : 'bg-white/10 text-white/80'
@@ -645,6 +691,53 @@ export const MiniGame: React.FC<MiniGameProps> = ({
             {currency === 'coins' ? `🪙 ${s}` : formatCreditsLabel(s)}
           </button>
         ))}
+      </div>
+
+      <div className="space-y-2.5 rounded-2xl bg-black/30 p-3">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-xs font-black text-white">🤖 Jugar automáticamente</p>
+          {autoRunning && <span className="text-xs font-bold text-[#fde68a]">Faltan {autoLeft}</span>}
+        </div>
+        {autoRunning ? (
+          <button
+            type="button"
+            onClick={stopAuto}
+            className="h-10 w-full rounded-xl bg-[#ef4444] text-sm font-black text-white cursor-pointer"
+          >
+            ■ Detener
+          </button>
+        ) : (
+          <div className="grid grid-cols-3 gap-2">
+            {[10, 20, 30].map((n) => (
+              <button
+                key={n}
+                type="button"
+                disabled={!canAfford || isPlaying || busy}
+                onClick={() => void startAuto(n)}
+                className="min-h-[40px] rounded-xl bg-white/10 text-xs font-black text-white cursor-pointer disabled:opacity-40"
+              >
+                ▶ {n} veces
+              </button>
+            ))}
+          </div>
+        )}
+        <div>
+          <p className="mb-1 text-[11px] font-bold text-white/60">Velocidad</p>
+          <div className="grid grid-cols-3 gap-2">
+            {([1, 1.5, 2] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => setSpeed(v)}
+                className={`min-h-[36px] rounded-xl text-xs font-black cursor-pointer ${
+                  speed === v ? 'bg-[#ffd166] text-[#2a1b00]' : 'bg-white/10 text-white/80'
+                }`}
+              >
+                x{v}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {!canAfford && (
