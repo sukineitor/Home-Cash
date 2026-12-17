@@ -3779,9 +3779,9 @@ export const GARRA_CSS = `.coin-bg-oro,.scratch-bg-oro{background:radial-gradien
                 betKind: H.currency === "oro" ? "coins" : "cash",
                 stakeAmount: H.bet,
                 outcome: H.won ? "won" : "lost",
-                multiplierBps: H.won ? Math.round(H.multiplier * 10000) : 0,
-                payoutAmount: H.currency === "creditos" ? H.payout : 0,
-                coinReward: H.currency === "oro" ? H.payout : 0,
+                multiplierBps: H.won ? Math.round(H.multiplier * 100) : 0,
+                payoutAmount: H.payout,
+                coinReward: 0,
                 summary: `Garra Gold \u00b7 ${H.prizeName} \u00b7 ${H.won ? "Premio" : "Sin premio"}`,
               })
               .catch((err) => latestRef.current.onToast(err instanceof Error ? err.message : "No se pudo registrar la jugada."));

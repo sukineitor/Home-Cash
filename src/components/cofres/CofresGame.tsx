@@ -2766,8 +2766,8 @@ export function CofresGame(props: CofresGameProps) {
 					stakeAmount: record.bet,
 					outcome: record.won ? "won" : "lost",
 					multiplierBps: Math.round(record.multiplier * 100),
-					payoutAmount: isCoins ? 0 : record.payout,
-					coinReward: isCoins ? record.payout : 0,
+					payoutAmount: record.payout,
+					coinReward: 0,
 					summary: record.won ? `Cofres · ${record.label} · ${record.multiplier}×` : "Cofres · cofre vacío"
 				})
 				.catch(() => undefined);

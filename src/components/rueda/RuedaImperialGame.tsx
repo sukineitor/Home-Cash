@@ -2823,8 +2823,8 @@ export function RuedaImperialGame(props: RuedaImperialGameProps) {
 				stakeAmount: record.bet,
 				outcome: record.won ? "won" : "lost",
 				multiplierBps: record.won ? Math.round(record.multiplier * 100) : 0,
-				payoutAmount: isCoins ? 0 : record.payout,
-				coinReward: isCoins ? record.payout : 0,
+				payoutAmount: record.payout,
+				coinReward: 0,
 				summary: record.won ? `Rueda Imperial · ${SECTOR_MAP[record.landedSector].name} · ${record.multiplier}×` : "Rueda Imperial · sin premio"
 			})
 			.catch(() => undefined);

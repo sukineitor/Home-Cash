@@ -4191,8 +4191,8 @@ export function PescaDoradaGame(props: PescaDoradaProps) {
 				stakeAmount: cast.bet,
 				outcome: record.won ? "won" : "lost",
 				multiplierBps: Math.round(record.multiplier * 100),
-				payoutAmount: isCoins ? 0 : record.payout,
-				coinReward: isCoins ? record.payout : 0,
+				payoutAmount: record.payout,
+				coinReward: 0,
 				summary: record.won ? `Pesca Dorada · ${record.speciesName} · ${record.multiplier}×` : "Pesca Dorada · sin premio"
 			})
 			.catch(() => undefined);
