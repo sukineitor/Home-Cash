@@ -265,6 +265,60 @@ const ScratchCell: React.FC<{
   );
 };
 
+const SLOT_CSS = `
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Lobster&display=swap');
+.hcs-root{--cell-h:84px;font-family:'Inter',system-ui,sans-serif;width:100%;max-width:360px;margin:0 auto;color:#fff8e7;user-select:none;-webkit-user-select:none}
+.hcs-arch{position:relative;width:86%;margin:0 auto;padding-top:18px;background:linear-gradient(180deg,#ffdf6b 0%,#e09a14 45%,#8c5204 100%);border-radius:200px 200px 0 0;border:3px solid #754203;border-bottom:none;box-shadow:0 -4px 22px rgba(255,200,60,.35),inset 0 4px 8px rgba(255,255,230,.8),inset 0 -4px 10px rgba(80,35,0,.8);z-index:3}
+.hcs-arch-inner{width:86%;margin:0 auto;padding:14px 10px 8px;background:radial-gradient(ellipse at 50% 80%,#5c2a09 0%,#2a1004 75%,#170802 100%);border-radius:180px 180px 0 0;border:3px solid #ffd559;border-bottom:none;box-shadow:inset 0 8px 20px rgba(0,0,0,.85);text-align:center;position:relative}
+.hcs-arch-bulbs{position:absolute;top:-6px;left:0;right:0;display:flex;justify-content:space-around;padding:0 16px}
+.hcs-script{font-family:'Lobster',cursive;font-size:34px;line-height:.9;color:#ff2e38;background:linear-gradient(180deg,#ff6b6b 0%,#e31922 50%,#99080f 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #590408) drop-shadow(0 5px 8px rgba(0,0,0,.85));margin-bottom:-4px;position:relative;z-index:2}
+.hcs-main{font-family:'Cinzel',serif;font-weight:900;font-size:28px;line-height:1.05;letter-spacing:2px;background:linear-gradient(180deg,#fffbe0 0%,#ffe066 32%,#d99116 65%,#fff2a8 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #4d2900) drop-shadow(0 5px 6px rgba(0,0,0,.9))}
+.hcs-bulb{width:10px;height:10px;border-radius:50%;flex-shrink:0;background:radial-gradient(circle at 35% 35%,#fff 0%,#fff2a6 55%,#f59e0b 100%);box-shadow:0 0 7px 2px rgba(255,232,130,.95);animation:hcsBulb 1.1s ease-in-out infinite}
+@keyframes hcsBulb{0%,100%{opacity:1}50%{opacity:.3}}
+.hcs-jp{width:96%;margin:-2px auto 6px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px;background:linear-gradient(180deg,#3b1c07 0%,#1d0c03 100%);border:2px solid #d9981e;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.7),inset 0 1px 4px rgba(255,224,130,.4);position:relative;z-index:5}
+.hcs-pill{border-radius:8px;padding:4px;text-align:center;border:1px solid rgba(255,220,120,.45);min-width:0}
+.hcs-pill-mini{background:linear-gradient(180deg,#1b4d3e 0%,#0d2b22 100%)}
+.hcs-pill-major{background:linear-gradient(180deg,#1e3a6e 0%,#0d1d3d 100%)}
+.hcs-pill-grand{background:linear-gradient(180deg,#8c1118 0%,#450509 100%);border-color:#ffd559;box-shadow:0 0 10px rgba(255,196,0,.35)}
+.hcs-lbl{font-family:'Cinzel',serif;font-size:10px;font-weight:900;letter-spacing:1px;color:#ffe380;text-shadow:0 1px 2px #000}
+.hcs-amt{font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hcs-body{position:relative;width:100%;background:linear-gradient(135deg,#ffe070 0%,#d99114 28%,#8f5304 52%,#e6a825 78%,#6e3d02 100%);border-radius:22px;padding:16px 26px 14px;box-shadow:0 18px 40px rgba(0,0,0,.85),inset 0 2px 6px rgba(255,250,210,.85),inset 0 -4px 10px rgba(60,25,0,.9);border:3px solid #6b3c02;z-index:4}
+.hcs-bulb-row{display:flex;justify-content:space-between;padding:0 6px;margin-bottom:8px}
+.hcs-col{position:absolute;top:26px;bottom:22px;display:flex;flex-direction:column;justify-content:space-between;z-index:6;pointer-events:none}
+.hcs-col-l{left:6px}.hcs-col-r{right:6px}
+.hcs-bezel{position:relative;background:linear-gradient(180deg,#2b1404 0%,#140801 50%,#2b1404 100%);border-radius:14px;padding:8px;border:3px solid #f7c744;box-shadow:inset 0 8px 18px rgba(0,0,0,.95),0 4px 12px rgba(0,0,0,.6);cursor:pointer;transition:box-shadow .3s}
+.hcs-bezel-win{box-shadow:inset 0 8px 18px rgba(0,0,0,.95),0 0 26px rgba(255,220,80,.9)}
+.hcs-bezel:active{transform:scale(.99)}
+.hcs-ptr{position:absolute;top:50%;transform:translateY(-50%);width:0;height:0;z-index:10;filter:drop-shadow(0 2px 4px rgba(0,0,0,.85));pointer-events:none}
+.hcs-ptr-l{left:-4px;border-top:12px solid transparent;border-bottom:12px solid transparent;border-left:18px solid #ff242e}
+.hcs-ptr-r{right:-4px;border-top:12px solid transparent;border-bottom:12px solid transparent;border-right:18px solid #ff242e}
+.hcs-viewport{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;height:calc(var(--cell-h) * 3);background:#140902;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 12px #000}
+.hcs-drum{position:relative;height:100%;overflow:hidden;background:linear-gradient(180deg,#5c3d07 0%,#b8821c 11%,#f2cb57 26%,#fff7c7 46%,#ffec99 54%,#e0a92b 76%,#8f5f0c 90%,#472c03 100%);box-shadow:inset 4px 0 8px rgba(102,62,0,.45),inset -4px 0 8px rgba(102,62,0,.45)}
+.hcs-drum::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:4;background:linear-gradient(180deg,rgba(26,12,0,.72) 0%,rgba(26,12,0,.22) 18%,rgba(255,255,255,.14) 46%,rgba(255,255,255,0) 56%,rgba(26,12,0,.25) 82%,rgba(26,12,0,.76) 100%)}
+.hcs-drum-win{animation:hcsWinPulse .35s infinite alternate}
+@keyframes hcsWinPulse{from{filter:brightness(1)}to{filter:brightness(1.25)}}
+.hcs-strip{position:absolute;top:0;left:0;width:100%;display:flex;flex-direction:column;align-items:center;animation:hcsSpin .28s linear infinite;filter:blur(1.2px)}
+@keyframes hcsSpin{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.hcs-cell{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 3px 4px rgba(40,15,0,.55))}
+.hcs-cell-win{animation:hcsBounce .55s ease-in-out infinite alternate;filter:drop-shadow(0 0 12px rgba(255,230,90,1)) drop-shadow(0 3px 5px rgba(0,0,0,.7))}
+@keyframes hcsBounce{from{transform:scale(1)}to{transform:scale(1.16)}}
+.hcs-stop{animation:hcsStop .4s ease-out}
+@keyframes hcsStop{0%{transform:translateY(-16px);opacity:.3}60%{transform:translateY(4px);opacity:1}100%{transform:translateY(0)}}
+.hcs-led{margin-top:12px;background:linear-gradient(180deg,#1b1b1d 0%,#0d0d0f 55%,#18181b 100%);border:3px solid #6b460a;border-radius:12px;padding:8px 10px;box-shadow:inset 0 4px 12px rgba(0,0,0,.95),0 2px 0 rgba(255,226,130,.5);display:flex;align-items:center;justify-content:space-between;gap:6px;position:relative;transition:box-shadow .3s,border-color .3s}
+.hcs-led-win{border-color:#ffe066;box-shadow:inset 0 0 20px rgba(255,196,0,.45),0 0 18px rgba(255,200,40,.7)}
+.hcs-chev{display:flex;gap:2px;font-weight:900;font-size:16px;color:#ffe28a}
+.hcs-chev span{opacity:.25;animation:hcsChev 1.1s infinite}
+.hcs-chev span:nth-child(2){animation-delay:.2s}
+.hcs-chev span:nth-child(3){animation-delay:.4s}
+@keyframes hcsChev{0%,100%{opacity:.25}50%{opacity:1;color:#fff6c2;text-shadow:0 0 10px #ffcc00}}
+.hcs-led-c{text-align:center;flex:1;min-width:0}
+.hcs-led-title{font-family:'Cinzel',serif;font-weight:900;font-size:20px;letter-spacing:3px;background:linear-gradient(180deg,#fffbe0 0%,#ffd54f 50%,#cc7a00 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 8px rgba(255,190,40,.65));line-height:1.05}
+.hcs-led-msg{font-size:11px;font-weight:700;color:#ffd97d;letter-spacing:.5px;min-height:1.1em}
+.hcs-spin{margin-top:12px;width:100%;border:2px solid #ffd559;border-radius:16px;padding:12px 20px;background:linear-gradient(180deg,#ff4b54 0%,#d6151e 50%,#8f060c 100%);color:#fff9e6;font-family:'Cinzel',serif;font-size:19px;font-weight:900;letter-spacing:2px;box-shadow:0 6px 0 #5c0408,0 10px 20px rgba(0,0,0,.65),inset 0 2px 5px rgba(255,220,220,.5);text-shadow:0 2px 3px rgba(0,0,0,.8);cursor:pointer}
+.hcs-spin:active:not(:disabled){transform:translateY(2px)}
+.hcs-spin:disabled{opacity:.5;cursor:not-allowed}
+`;
+
 const pct = (w: number, total: number) => {
   const v = (w / total) * 100;
   return v >= 10 ? `${Math.round(v)}%` : `${Math.round(v * 10) / 10}%`;
@@ -596,22 +650,6 @@ export const MiniGame: React.FC<MiniGameProps> = ({
   };
 
   const slotsWon = phase === 'result' && !!outcome && outcome.mult > 0;
-  const bulbRow = (n: number, key: string, vertical = false) => (
-    <div className={`flex ${vertical ? 'h-full flex-col justify-between' : 'w-full justify-between px-8'}`}>
-      {Array.from({ length: n }).map((_, k) => (
-        <span
-          key={`${key}${k}`}
-          className="block h-2.5 w-2.5 shrink-0 rounded-full"
-          style={{
-            background: 'radial-gradient(circle at 35% 35%, #ffffff 0%, #fef08a 45%, #d97706 100%)',
-            boxShadow: '0 0 8px 2px rgba(253,224,71,0.85)',
-            animation: `hcBulb ${slotsWon ? 0.25 : 1.2}s ease-in-out infinite`,
-            animationDelay: `${(k % 3) * 0.3}s`,
-          }}
-        />
-      ))}
-    </div>
-  );
   const scratchVisual = (
     <div className="flex w-full flex-col items-center gap-3">
       <div className="grid w-full grid-cols-3 gap-3 rounded-2xl border-2 border-[#a3e635]/60 bg-gradient-to-b from-[#1e293b] to-[#0f172a] p-4 shadow-[inset_0_4px_14px_rgba(0,0,0,0.6)]">
@@ -641,108 +679,111 @@ export const MiniGame: React.FC<MiniGameProps> = ({
       </p>
     </div>
   );
+  const potLabel = (mult: number) => {
+    const gross = Math.round(stake * mult);
+    return currency === 'coins' ? `${formatCoins(gross)} 🪙` : formatCreditsLabel(gross);
+  };
+  const bulbs = (n: number, key: string) =>
+    Array.from({ length: n }).map((_, k) => (
+      <span key={`${key}${k}`} className="hcs-bulb" style={{ animationDelay: `${(k % 3) * 0.35}s` }} />
+    ));
+  const slotsStatus = phase === 'result' ? (slotsWon ? `¡Ganaste ${potLabel(outcome?.mult ?? 0)}!` : 'Sin premio · Gira otra vez') : isPlaying ? 'Girando…' : 'Toca el botón para girar';
   const slotsVisual = (
-    <div className="flex w-full flex-col items-center gap-3">
-      <style>{`
-        @keyframes hcReel { from { transform: translateY(0); } to { transform: translateY(-50%); } }
-        @keyframes hcBulb { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-        @keyframes hcStop { 0% { transform: translateY(-16px); opacity: 0.3; } 60% { transform: translateY(5px); opacity: 1; } 100% { transform: translateY(0); } }
-      `}</style>
-      <button
-        type="button"
-        onClick={() => {
-          if (!isPlaying && !busy && !autoRunning) void play();
-        }}
-        disabled={isPlaying || busy || autoRunning}
-        aria-label="Girar la máquina"
-        className="group block w-full max-w-[340px] cursor-pointer select-none transition-transform duration-150 active:scale-[0.97] disabled:cursor-default"
-        style={{ perspective: '900px' }}
-      >
-        <div style={{ transform: 'rotateX(8deg)', transformStyle: 'preserve-3d' }}>
-          {/* Arco superior con el rótulo */}
-          <div className="relative mx-auto flex h-[96px] w-[86%] items-end justify-center rounded-t-[130px] border-[4px] border-b-0 border-[#fcd34d] bg-gradient-to-b from-[#fef3c7] via-[#d97706] to-[#7c2d12] pb-2 shadow-[inset_0_8px_14px_rgba(255,255,255,0.45),0_-6px_16px_rgba(253,224,71,0.25)]">
-            <div className="absolute -top-2.5 left-4 right-4">{bulbRow(7, 'top')}</div>
-            <span
-              className="font-display text-[44px] font-black italic leading-none"
-              style={{
-                background: 'linear-gradient(180deg,#fffbeb 0%,#fde047 40%,#b45309 100%)',
-                WebkitBackgroundClip: 'text',
-                backgroundClip: 'text',
-                color: 'transparent',
-                filter: 'drop-shadow(0 3px 0 #451a03) drop-shadow(0 0 10px rgba(253,224,71,0.5))',
-              }}
-            >
-              SLOTS
-            </span>
-          </div>
+    <div className="hcs-root">
+      <style>{SLOT_CSS}</style>
 
-          {/* Cuerpo dorado con focos laterales */}
-          <div className="relative flex gap-2 rounded-[26px] border-[4px] border-[#fcd34d] bg-gradient-to-r from-[#92400e] via-[#fbbf24] to-[#92400e] p-2.5 shadow-[0_26px_44px_rgba(0,0,0,0.75),inset_0_2px_0_rgba(255,255,255,0.4)]">
-            <div className="w-3 py-2">{bulbRow(9, 'l', true)}</div>
-            <div className="flex-1 space-y-3 rounded-2xl bg-gradient-to-b from-[#7c2d12] via-[#450a0a] to-[#7c2d12] p-3">
-              {/* Ventana de carretes */}
-              <div
-                className={`rounded-xl border-[3px] border-[#fde68a] bg-[#0a0306] p-2 shadow-[inset_0_8px_20px_rgba(0,0,0,0.95)] transition-shadow duration-300 ${
-                  slotsWon ? 'shadow-[0_0_28px_rgba(253,224,71,0.95)]' : ''
-                }`}
-              >
-                <div className="flex gap-2">
-                  {[0, 1, 2].map((i) => {
-                    const spinning = isPlaying && revealed <= i;
-                    return (
-                      <div
-                        key={i}
-                        className="relative h-[104px] flex-1 overflow-hidden rounded-lg"
-                        style={{
-                          background:
-                            'linear-gradient(180deg,#fef3c7 0%,#fbbf24 22%,#d97706 50%,#fbbf24 78%,#fef3c7 100%)',
-                          boxShadow:
-                            'inset 0 12px 14px -6px rgba(0,0,0,0.8), inset 0 -12px 14px -6px rgba(0,0,0,0.8)',
-                        }}
-                      >
-                        {spinning ? (
-                          <div
-                            className="absolute inset-x-0 top-0 flex flex-col items-center"
-                            style={{ animation: 'hcReel 0.28s linear infinite', filter: 'blur(1.5px)' }}
-                          >
-                            {[...SLOT_SYMBOLS, ...SLOT_SYMBOLS].map((sym, k) => (
-                              <div key={k} className="flex h-[104px] w-full items-center justify-center">
-                                <GameSymbol symbol={sym.emoji} size={64} />
-                              </div>
-                            ))}
-                          </div>
-                        ) : (
-                          <div
-                            className="flex h-full w-full items-center justify-center"
-                            style={{ animation: revealed > i ? 'hcStop 0.4s ease-out' : undefined }}
-                          >
-                            <GameSymbol symbol={shown[i] ?? '7️⃣'} size={68} />
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Placa de JACKPOT */}
-              <div className="rounded-xl border-2 border-[#fde68a]/70 bg-[#0a0306] py-1.5 text-center shadow-[inset_0_2px_8px_rgba(0,0,0,0.9)]">
-                <span
-                  className="font-display text-[20px] font-black tracking-[0.25em]"
-                  style={{ color: '#fde047', textShadow: '0 0 10px rgba(253,224,71,0.8)' }}
-                >
-                  JACKPOT
-                </span>
-              </div>
-            </div>
-            <div className="w-3 py-2">{bulbRow(9, 'r', true)}</div>
-          </div>
-
-          {/* Base */}
-          <div className="mx-auto h-5 w-[92%] rounded-b-2xl bg-gradient-to-b from-[#78350f] to-[#1c0a02] shadow-[0_18px_26px_rgba(0,0,0,0.85)]" />
+      <header className="hcs-arch">
+        <div className="hcs-arch-inner">
+          <div className="hcs-arch-bulbs">{bulbs(7, 'arch')}</div>
+          <div className="hcs-script">Jackpot</div>
+          <div className="hcs-main">SLOTS</div>
         </div>
-      </button>
-      <p className="text-xs font-bold text-white/70">{isPlaying ? 'Girando…' : 'Toca la máquina para girar'}</p>
+      </header>
+
+      <section className="hcs-jp" aria-label="Pagos de la máquina">
+        <div className="hcs-pill hcs-pill-mini">
+          <div className="hcs-lbl">MINI 🍒</div>
+          <div className="hcs-amt">{potLabel(SLOT_TRIPLE_TABLE.cereza)}</div>
+        </div>
+        <div className="hcs-pill hcs-pill-major">
+          <div className="hcs-lbl">MAJOR 💎</div>
+          <div className="hcs-amt">{potLabel(SLOT_TRIPLE_TABLE.diamante)}</div>
+        </div>
+        <div className="hcs-pill hcs-pill-grand">
+          <div className="hcs-lbl">GRAND 7️⃣</div>
+          <div className="hcs-amt">{potLabel(SLOT_TRIPLE_TABLE.siete)}</div>
+        </div>
+      </section>
+
+      <section className="hcs-body">
+        <div className="hcs-bulb-row">{bulbs(9, 'top')}</div>
+        <div className="hcs-col hcs-col-l">{bulbs(7, 'l')}</div>
+        <div className="hcs-col hcs-col-r">{bulbs(7, 'r')}</div>
+
+        <div
+          className={`hcs-bezel ${slotsWon ? 'hcs-bezel-win' : ''}`}
+          onClick={() => {
+            if (!isPlaying && !busy && !autoRunning) void play();
+          }}
+          role="button"
+          aria-label="Girar la máquina"
+        >
+          <div className="hcs-ptr hcs-ptr-l" />
+          <div className="hcs-ptr hcs-ptr-r" />
+          <div className="hcs-viewport">
+            {[0, 1, 2].map((i) => {
+              const spinning = isPlaying && revealed <= i;
+              const winCell = slotsWon;
+              return (
+                <div key={i} className={`hcs-drum ${winCell ? 'hcs-drum-win' : ''}`}>
+                  {spinning ? (
+                    <div className="hcs-strip">
+                      {[...SLOT_SYMBOLS, ...SLOT_SYMBOLS].map((sym, k) => (
+                        <div key={k} className="flex w-full items-center justify-center" style={{ height: 'var(--cell-h)' }}>
+                          <GameSymbol symbol={sym.emoji} size={64} />
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div
+                      className={`hcs-cell ${winCell ? 'hcs-cell-win' : ''} ${revealed > i ? 'hcs-stop' : ''}`}
+                      key={`${i}-${revealed > i ? 'stop' : 'idle'}`}
+                    >
+                      <GameSymbol symbol={shown[i] ?? '7️⃣'} size={64} />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className={`hcs-led ${slotsWon ? 'hcs-led-win' : ''}`}>
+          <div className="hcs-chev" aria-hidden="true">
+            <span>›</span>
+            <span>›</span>
+            <span>›</span>
+          </div>
+          <div className="hcs-led-c">
+            <div className="hcs-led-title">JACKPOT</div>
+            <div className="hcs-led-msg">{slotsStatus}</div>
+          </div>
+          <div className="hcs-chev" aria-hidden="true">
+            <span>‹</span>
+            <span>‹</span>
+            <span>‹</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="hcs-spin"
+          onClick={() => void play()}
+          disabled={isPlaying || busy || autoRunning || !canAfford}
+        >
+          {isPlaying ? 'GIRANDO…' : 'GIRAR'}
+        </button>
+      </section>
     </div>
   );
 
