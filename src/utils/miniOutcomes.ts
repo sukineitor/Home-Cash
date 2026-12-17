@@ -28,6 +28,9 @@ export const SLOT_SYMBOLS = [
   { id: 'siete', emoji: '7️⃣', w: 8 },
 ];
 
+export const SLOT_TRIPLE_TABLE: Record<string, number> = { cereza: 6, campana: 10, estrella: 20, diamante: 60, siete: 150 };
+export const SLOT_TWO_CHERRIES_MULT = 0.8;
+
 export function spinSlots(rnd = Math.random): { symbols: string[]; outcome: MiniOutcome } {
   const reels = [pick(SLOT_SYMBOLS, rnd), pick(SLOT_SYMBOLS, rnd), pick(SLOT_SYMBOLS, rnd)];
   const ids = reels.map((r) => r.id);
@@ -36,12 +39,11 @@ export function spinSlots(rnd = Math.random): { symbols: string[]; outcome: Mini
   let mult = 0;
   let label = 'Sin premio';
   if (triple) {
-    const table: Record<string, number> = { cereza: 6, campana: 10, estrella: 20, diamante: 60, siete: 150 };
-    mult = table[ids[0]];
+    mult = SLOT_TRIPLE_TABLE[ids[0]];
     label = `Tres ${reels[0].emoji} · ${mult}×`;
   } else if (cherries === 2) {
-    mult = 0.8;
-    label = 'Dos cerezas · 0.8×';
+    mult = SLOT_TWO_CHERRIES_MULT;
+    label = `Dos cerezas · ${SLOT_TWO_CHERRIES_MULT}×`;
   }
   return { symbols: reels.map((r) => r.emoji), outcome: { mult, label } };
 }
@@ -55,14 +57,15 @@ export const SCRATCH_SYMBOLS = [
   { id: 'trebol', emoji: '🍀', w: 9 },
 ];
 
+export const SCRATCH_TRIPLE_TABLE: Record<string, number> = { moneda: 6, gema: 12, corona: 30, dragon: 90, trebol: 150 };
+
 export function scratchCard(rnd = Math.random): { cells: string[]; outcome: MiniOutcome } {
   const cells = [pick(SCRATCH_SYMBOLS, rnd), pick(SCRATCH_SYMBOLS, rnd), pick(SCRATCH_SYMBOLS, rnd)];
   const ids = cells.map((c) => c.id);
   let mult = 0;
   let label = 'Sin premio';
   if (ids[0] === ids[1] && ids[1] === ids[2]) {
-    const table: Record<string, number> = { moneda: 6, gema: 12, corona: 30, dragon: 90, trebol: 150 };
-    mult = table[ids[0]];
+    mult = SCRATCH_TRIPLE_TABLE[ids[0]];
     label = `Tres ${cells[0].emoji} · ${mult}×`;
   }
   return { cells: cells.map((c) => c.emoji), outcome: { mult, label } };

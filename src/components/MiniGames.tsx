@@ -9,7 +9,11 @@ import {
   FISH,
   MiniGameId,
   MiniOutcome,
+  SCRATCH_SYMBOLS,
+  SCRATCH_TRIPLE_TABLE,
   SLOT_SYMBOLS,
+  SLOT_TRIPLE_TABLE,
+  SLOT_TWO_CHERRIES_MULT,
   castFishing,
   flipCoin,
   openChest,
@@ -60,6 +64,97 @@ const CASH_STAKES_CENTS = [10, 20, 50, 100, 200, 500];
 
 type Phase = 'idle' | 'playing' | 'result';
 
+const pct = (w: number, total: number) => {
+  const v = (w / total) * 100;
+  return v >= 10 ? `${Math.round(v)}%` : `${Math.round(v * 10) / 10}%`;
+};
+
+const MiniGuide: React.FC<{ game: MiniGameId; stake: number; currency: Currency }> = ({ game, stake, currency }) => {
+  const money = (mult: number) => {
+    const gross = Math.round(stake * mult);
+    return currency === 'coins' ? `${formatCoins(gross)} 🪙` : formatCreditsLabel(gross);
+  };
+  const row = (left: string, right: string, odds?: string) => (
+    <li key={left + right} className="flex items-center justify-between gap-3 rounded-xl bg-white/5 px-3 py-1.5 text-sm">
+      <span className="font-bold text-white">{left}</span>
+      <span className="text-right">
+        <span className="font-black text-[#fde68a]">{right}</span>
+        {odds && <span className="ml-2 text-xs text-white/50">{odds}</span>}
+      </span>
+    </li>
+  );
+  const stakeLabel = currency === 'coins' ? `${formatCoins(stake)} 🪙` : formatCreditsLabel(stake);
+  const example = (mult: number, what: string) => (
+    <p className="mt-3 text-xs text-white/60">
+      Ejemplo: apuestas {stakeLabel} y {what} → ganas{' '}
+      <b className="text-white">{mult > 0 ? money(mult) : 'nada'}</b>.
+    </p>
+  );
+
+  let title = '';
+  let steps: string[] = [];
+  let rows: React.ReactNode[] = [];
+  let footer: React.ReactNode = null;
+
+  if (game === 'slots') {
+    const total = SLOT_SYMBOLS.reduce((a, s) => a + s.w, 0);
+    title = 'Tragamonedas';
+    steps = ['Elige cuánto apostar.', 'Tira la palanca: salen tres carretes.', 'Gana con tres símbolos iguales o con dos cerezas.'];
+    rows = [
+      ...SLOT_SYMBOLS.map((sym) =>
+        row(`${sym.emoji} ${sym.emoji} ${sym.emoji}`, `+${SLOT_TRIPLE_TABLE[sym.id]}×`, `prob. ${pct(Math.pow(sym.w / total, 3), 1)}`)
+      ),
+    ];
+    const cherry = SLOT_SYMBOLS.find((x) => x.id === 'cereza')!;
+    const pc = cherry.w / total;
+    rows.push(row('🍒 🍒 + otro', `+${SLOT_TWO_CHERRIES_MULT}×`, `prob. ${pct(3 * pc * pc * (1 - pc), 1)}`));
+    footer = example(SLOT_TRIPLE_TABLE.siete, 'salen 7️⃣ 7️⃣ 7️⃣');
+  } else if (game === 'scratch') {
+    const total = SCRATCH_SYMBOLS.reduce((a, s) => a + s.w, 0);
+    title = 'Rasca y Gana';
+    steps = ['Elige cuánto apostar.', 'Se rascan tres casillas.', 'Gana si las tres son iguales.'];
+    rows = SCRATCH_SYMBOLS.map((sym) =>
+      row(`${sym.emoji} ${sym.emoji} ${sym.emoji}`, `+${SCRATCH_TRIPLE_TABLE[sym.id]}×`, `prob. ${pct(Math.pow(sym.w / total, 3), 1)}`)
+    );
+    footer = example(SCRATCH_TRIPLE_TABLE.trebol, 'salen tres 🍀');
+  } else if (game === 'coinflip') {
+    title = 'Cara o Cruz';
+    steps = ['Elige cara o cruz.', 'Lanza la moneda.', 'Si aciertas el lado, ganas.'];
+    rows = [row('Aciertas el lado', '+1.9×', 'prob. 47%')];
+    footer = example(1.9, 'aciertas');
+  } else if (game === 'fishing') {
+    const total = FISH.reduce((a, f) => a + f.w, 0);
+    title = 'Pesca Dorada';
+    steps = ['Elige cuánto apostar.', 'Lanza el anzuelo: sale algo del mar.', 'Cada pez paga distinto; "Nada" no paga.'];
+    rows = FISH.map((f) =>
+      f.mult > 0 ? row(`${f.emoji} ${f.name}`, `+${f.mult}×`, `prob. ${pct(f.w, total)}`) : row(`${f.emoji} Nada`, '0×', `prob. ${pct(f.w, total)}`)
+    );
+    footer = example(FISH[4].mult, 'sale un Cofre del mar');
+  } else {
+    const total = CHEST_PRIZES.reduce((a, c) => a + c.w, 0);
+    title = 'Cofres';
+    steps = ['Elige cuánto apostar.', 'Abre uno de los 5 cofres.', 'Cada cofre esconde un premio distinto.'];
+    rows = [...CHEST_PRIZES]
+      .sort((a, b) => b.mult - a.mult)
+      .map((c) => row(c.mult > 0 ? `Premio ${c.mult}×` : 'Vacío', c.mult > 0 ? `+${c.mult}×` : '0×', `prob. ${pct(c.w, total)}`));
+    footer = example(CHEST_PRIZES[3].mult, 'el cofre tiene premio 5×');
+  }
+
+  return (
+    <div className="rounded-[20px] border border-white/15 bg-[#0f0c1c]/95 p-4 shadow-xl">
+      <p className="mb-2 font-display text-base font-black text-white">📖 Cómo se juega · {title}</p>
+      <ol className="mb-3 list-decimal space-y-1 pl-5 text-sm text-white/80">
+        {steps.map((st) => (
+          <li key={st}>{st}</li>
+        ))}
+      </ol>
+      <p className="mb-1.5 text-xs font-black uppercase tracking-wider text-white/50">Cuánto pagas</p>
+      <ul className="space-y-1.5">{rows}</ul>
+      {footer}
+    </div>
+  );
+};
+
 export const MiniGame: React.FC<MiniGameProps> = ({
   game,
   user,
@@ -81,6 +176,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
   const [chestData, setChestData] = useState<{ prizes: number[]; picked: number } | null>(null);
   const [fishName, setFishName] = useState<string>('');
   const [celebration, setCelebration] = useState<WinCelebrationData | null>(null);
+  const [showGuide, setShowGuide] = useState(false);
   const timersRef = useRef<number[]>([]);
   const spinRef = useRef<number | null>(null);
 
@@ -172,16 +268,20 @@ export const MiniGame: React.FC<MiniGameProps> = ({
     if (game === 'slots') {
       const r = spinSlots();
       setOutcome(r.outcome);
-      const emojis = SLOT_SYMBOLS.map((s) => s.emoji);
-      let ticks = 0;
-      spinRef.current = window.setInterval(() => {
-        ticks += 1;
-        setShown([0, 1, 2].map(() => emojis[Math.floor(Math.random() * emojis.length)]));
-        sound.playRouletteTick(30);
-      }, 90);
+      // Los carretes se detienen uno por uno; el resultado ya está decidido.
+      const stopReel = (i: number) => {
+        setShown((prev) => {
+          const next = [...prev];
+          next[i] = r.symbols[i];
+          return next;
+        });
+        setRevealed(i + 1);
+        sound.playRouletteTick(60);
+      };
+      later(700, () => stopReel(0));
+      later(950, () => stopReel(1));
       later(1200, () => {
-        if (spinRef.current) window.clearInterval(spinRef.current);
-        setShown(r.symbols);
+        stopReel(2);
         finish(r.outcome, `Tragamonedas · ${r.outcome.label}`, roundId!);
       });
     } else if (game === 'scratch') {
@@ -208,26 +308,86 @@ export const MiniGame: React.FC<MiniGameProps> = ({
     }
   };
 
+  const slotsVisual = (
+    <div className="flex w-full flex-col items-center gap-3">
+      <style>{`
+        @keyframes hcReel { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+        @keyframes hcBulb { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+      `}</style>
+      <div className="relative w-full max-w-[300px] rounded-[28px] border-[3px] border-[#fcd34d] bg-gradient-to-b from-[#fde68a] via-[#b45309] to-[#78350f] p-3 shadow-[0_12px_30px_rgba(0,0,0,0.6),inset_0_2px_6px_rgba(255,255,255,0.4)]">
+        <div className="flex justify-between px-2 pb-1">
+          {Array.from({ length: 8 }).map((_, k) => (
+            <span
+              key={k}
+              className="h-2 w-2 rounded-full bg-[#fef3c7] shadow-[0_0_6px_#fde68a]"
+              style={{ animation: 'hcBulb 0.9s steps(2) infinite', animationDelay: `${(k % 2) * 0.45}s` }}
+            />
+          ))}
+        </div>
+        <div className="flex justify-center gap-3 pb-2 text-[22px] leading-none">
+          <span style={{ color: '#f87171' }}>♦</span>
+          <span style={{ color: '#f8fafc' }}>♣</span>
+          <span style={{ color: '#f87171' }}>♥</span>
+          <span style={{ color: '#f8fafc' }}>♠</span>
+        </div>
+        <div className="rounded-2xl border-2 border-[#fde68a] bg-[#1c1917] p-2 shadow-[inset_0_4px_12px_rgba(0,0,0,0.8)]">
+          <div className="flex gap-1.5 rounded-xl bg-gradient-to-b from-[#9ca3af] via-[#f8fafc] to-[#9ca3af] p-1.5">
+            {[0, 1, 2].map((i) => {
+              const spinning = isPlaying && revealed <= i;
+              return (
+                <div
+                  key={i}
+                  className="relative h-[84px] flex-1 overflow-hidden rounded-md bg-gradient-to-b from-white via-[#f8fafc] to-[#e2e8f0] shadow-[inset_0_6px_10px_rgba(0,0,0,0.25),inset_0_-6px_10px_rgba(0,0,0,0.25)]"
+                >
+                  {spinning ? (
+                    <div
+                      className="absolute inset-x-0 top-0 flex flex-col items-center"
+                      style={{ animation: 'hcReel 0.3s linear infinite' }}
+                    >
+                      {[...SLOT_SYMBOLS, ...SLOT_SYMBOLS].map((sym, k) => (
+                        <div key={k} className="flex h-[84px] w-full items-center justify-center">
+                          <GameSymbol symbol={sym.emoji} size={52} />
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center">
+                      <GameSymbol symbol={shown[i] ?? '7️⃣'} size={56} />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <div className="mt-2 text-center font-display text-[26px] font-black italic leading-none tracking-wider text-transparent bg-clip-text bg-gradient-to-b from-[#fef9c3] via-[#facc15] to-[#b45309] drop-shadow-[0_2px_0_#451a03]">
+          SLOTS
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={() => {
+          if (!isPlaying && !busy) void play();
+        }}
+        disabled={isPlaying || busy}
+        className="flex flex-col items-center gap-1 text-xs font-black text-white/80 cursor-pointer disabled:cursor-default disabled:opacity-60"
+      >
+        <span className="relative block h-12 w-5">
+          <span className="absolute left-1/2 top-0 bottom-0 w-1.5 -translate-x-1/2 rounded-full bg-gradient-to-r from-[#d1d5db] via-white to-[#9ca3af]" />
+          <span
+            className="absolute left-1/2 h-5 w-5 -translate-x-1/2 rounded-full bg-gradient-to-b from-[#fca5a5] via-[#e11d48] to-[#7f1d1d] shadow-[0_4px_8px_rgba(0,0,0,0.5)] transition-[top] duration-500 ease-in"
+            style={{ top: isPlaying ? 28 : 0 }}
+          />
+        </span>
+        {isPlaying ? 'Girando…' : 'Tira la palanca'}
+      </button>
+    </div>
+  );
+
   const resultText = outcome ? (outcome.mult > 0 ? `+${outcome.label}` : outcome.label) : '';
   const won = !!outcome && outcome.mult > 0;
 
   const visual = useMemo(() => {
-    if (game === 'slots') {
-      return (
-        <div className="flex items-center justify-center gap-3">
-          {[0, 1, 2].map((i) => (
-            <div
-              key={i}
-              className={`flex h-24 w-20 items-center justify-center rounded-2xl border-2 border-[#fde68a]/60 bg-[linear-gradient(180deg,#2a0f2a_0%,#120612_50%,#2a0f2a_100%)] shadow-[inset_0_2px_10px_rgba(0,0,0,0.8),0_6px_14px_rgba(0,0,0,0.5)] ${
-                isPlaying ? 'animate-pulse' : ''
-              }`}
-            >
-              <GameSymbol symbol={shown[i] ?? '❔'} size={58} />
-            </div>
-          ))}
-        </div>
-      );
-    }
     if (game === 'scratch') {
       return (
         <div className="flex items-center justify-center gap-3">
@@ -353,14 +513,26 @@ export const MiniGame: React.FC<MiniGameProps> = ({
             {def.emoji} {def.title}
           </h2>
         </div>
-        <button
-          type="button"
-          onClick={onGoWallet}
-          className="rounded-xl border border-white/15 bg-black/30 px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
-        >
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowGuide((v) => !v)}
+            aria-expanded={showGuide}
+            className="rounded-xl border border-white/15 bg-black/30 px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
+          >
+            ❔ Cómo se juega
+          </button>
+          <button
+            type="button"
+            onClick={onGoWallet}
+            className="rounded-xl border border-white/15 bg-black/30 px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
+          >
           {currency === 'coins' ? `🪙 ${formatCoins(user.coins)}` : `💠 ${formatCreditsLabel(user.balance)}`}
-        </button>
+          </button>
+        </div>
       </div>
+
+      {showGuide && <MiniGuide game={game} stake={stake} currency={currency} />}
 
       <div className="grid grid-cols-2 gap-2 rounded-2xl bg-black/30 p-1.5">
         {(
@@ -390,7 +562,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
         className="rounded-[24px] border-2 bg-gradient-to-b from-[#1e1b2e] to-[#0b0a14] p-5 shadow-[0_18px_40px_rgba(0,0,0,0.5)]"
         style={{ borderColor: `${def.accent}aa` }}
       >
-        <div className="flex min-h-[170px] items-center justify-center">{visual}</div>
+        <div className="flex min-h-[170px] items-center justify-center">{game === 'slots' ? slotsVisual : visual}</div>
         <div className="mt-4 flex h-8 items-center justify-center">
           {phase === 'result' && outcome && (
             <span
