@@ -4312,7 +4312,7 @@ export const GARRA_CSS = `.coin-bg-oro,.scratch-bg-oro{background:radial-gradien
                                           currency: e.currency,
                                           size: 13,
                                         }),
-                                        (0, T.jsx)("span", { children: k }),
+                                        (0, T.jsx)("span", { children: fmtAmt(e.currency, k) }),
                                       ],
                                     },
                                     k,
