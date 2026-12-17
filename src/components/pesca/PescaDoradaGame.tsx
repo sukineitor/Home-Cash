@@ -5,6 +5,7 @@
 import * as import_react from 'react';
 import * as import_jsx_runtime from 'react/jsx-runtime';
 import { createLucideIcon } from 'lucide-react';
+import { formatCreditsLabel } from '../../utils/storage';
 
 export interface PescaDoradaProps {
   user: { coins: number; balance: number; excludedUntil: number };
@@ -338,6 +339,23 @@ var BET_OPTIONS = [
 	50,
 	100
 ];
+// Créditos se guardan en unidades: 10 unidades = 1 Cr. La apuesta debe ser múltiplo de 10.
+var CREDIT_BET_OPTIONS = [
+	10,
+	20,
+	50,
+	100
+];
+function betOptionsFor(currency) {
+	return currency === "oro" ? BET_OPTIONS : CREDIT_BET_OPTIONS;
+}
+function normalizeBet(state) {
+	const options = betOptionsFor(state.currency);
+	return options.includes(state.bet) ? state : { ...state, bet: options[1] };
+}
+function formatBet(currency, amount) {
+	return currency === "oro" ? formatAmount(amount) : formatCreditsLabel(amount);
+}
 var AUTO_COUNTS = [
 	10,
 	20,
@@ -4061,7 +4079,7 @@ export function PescaDoradaGame(props: PescaDoradaProps) {
 	const latestRef = import_react.useRef(props);
 	latestRef.current = props;
 	const pendingCastRef = import_react.useRef(false);
-	const [persisted, setPersisted] = import_react.useState(() => loadPersistedFishingState());
+	const [persisted, setPersisted] = import_react.useState(() => normalizeBet(loadPersistedFishingState()));
 	const [phase, setPhase] = import_react.useState("IDLE");
 	const [activeCast, setActiveCast] = import_react.useState(null);
 	const [lastCatch, setLastCatch] = import_react.useState(null);
@@ -4229,7 +4247,7 @@ export function PescaDoradaGame(props: PescaDoradaProps) {
 	const handleCurrencyChange = (next) => {
 		if (isBusy || autoActive || persisted.currency === next) return;
 		fishingSound.playSelect(next === "oro" ? 580 : 680);
-		setPersisted((prev) => ({
+		setPersisted((prev) => normalizeBet({
 			...prev,
 			currency: next
 		}));
@@ -4381,10 +4399,10 @@ export function PescaDoradaGame(props: PescaDoradaProps) {
 										children: "Saldo"
 									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "flex items-center gap-1.5 font-mono tabular-nums text-base sm:text-lg font-bold text-white",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx(CoinCurrencyIcon, {
+										children: [persisted.currency === "oro" && /* @__PURE__ */ import_jsx_runtime.jsx(CoinCurrencyIcon, {
 											currency: persisted.currency,
 											size: 18
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: formatAmount(currentBalance) })]
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: formatBet(persisted.currency, currentBalance) })]
 									})]
 								})]
 							}),
@@ -4433,17 +4451,17 @@ export function PescaDoradaGame(props: PescaDoradaProps) {
 												children: "Apuesta"
 											}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 												className: "grid grid-cols-4 gap-1.5 flex-1 sm:flex-initial sm:w-[290px]",
-												children: BET_OPTIONS.map((amount) => {
+												children: betOptionsFor(persisted.currency).map((amount) => {
 													const active = persisted.bet === amount;
 													return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 														type: "button",
 														disabled: isBusy || autoActive,
 														onClick: () => handleBetChange(amount),
 														className: `h-9 rounded-xl font-mono tabular-nums text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer disabled:opacity-50 ${active ? isOro ? "bg-amber-400/20 text-amber-200 border border-amber-300/55 shadow-[0_0_16px_rgba(245,158,11,0.2)]" : "bg-sky-400/20 text-sky-200 border border-sky-300/55 shadow-[0_0_16px_rgba(56,189,248,0.2)]" : "bg-slate-900/80 text-slate-300 border border-white/[0.07] hover:border-white/20 hover:text-white"}`,
-														children: [/* @__PURE__ */ import_jsx_runtime.jsx(CoinCurrencyIcon, {
+														children: [persisted.currency === "oro" && /* @__PURE__ */ import_jsx_runtime.jsx(CoinCurrencyIcon, {
 															currency: persisted.currency,
 															size: 13
-														}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: amount })]
+														}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: formatBet(persisted.currency, amount) })]
 													}, amount);
 												})
 											})]
@@ -4519,10 +4537,10 @@ export function PescaDoradaGame(props: PescaDoradaProps) {
 												"Iniciar automático (",
 												autoTarget,
 												"× · ",
-												persisted.bet,
+												formatBet(persisted.currency, persisted.bet),
 												")"
 											] }),
-											/* @__PURE__ */ import_jsx_runtime.jsx(CoinCurrencyIcon, {
+											persisted.currency === "oro" && /* @__PURE__ */ import_jsx_runtime.jsx(CoinCurrencyIcon, {
 												currency: persisted.currency,
 												size: 18
 											})
@@ -4532,7 +4550,7 @@ export function PescaDoradaGame(props: PescaDoradaProps) {
 										disabled: isBusy,
 										onClick: () => triggerCast(),
 										className: `relative overflow-hidden w-full h-13 rounded-2xl font-display font-extrabold text-base text-slate-950 transition active:scale-[0.99] disabled:opacity-65 flex items-center justify-center gap-2.5 cursor-pointer ${isOro ? "bg-gradient-to-b from-amber-300 via-amber-400 to-amber-500 hover:brightness-105 shadow-[0_8px_30px_rgba(245,158,11,0.38)]" : "bg-gradient-to-b from-sky-300 via-sky-400 to-blue-500 hover:brightness-105 shadow-[0_8px_30px_rgba(56,189,248,0.38)]"}`,
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: isBusy ? phase === "CASTING" ? "Lanzando anzuelo…" : phase === "BITING" ? "¡Pica el anzuelo!" : "Recogiendo captura…" : `Lanzar anzuelo · ${persisted.bet}` }), !isBusy && /* @__PURE__ */ import_jsx_runtime.jsx(CoinCurrencyIcon, {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: isBusy ? phase === "CASTING" ? "Lanzando anzuelo…" : phase === "BITING" ? "¡Pica el anzuelo!" : "Recogiendo captura…" : `Lanzar anzuelo · ${formatBet(persisted.currency, persisted.bet)}` }), !isBusy && persisted.currency === "oro" && /* @__PURE__ */ import_jsx_runtime.jsx(CoinCurrencyIcon, {
 											currency: persisted.currency,
 											size: 18
 										})]
