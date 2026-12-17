@@ -498,8 +498,8 @@ const MiniGuide: React.FC<{ game: MiniGameId; stake: number; currency: Currency 
       row('1 tesoro · Bolsa', '3×', 'prob. 11.6%'),
       row('1 tesoro · Gemas', '6×', 'prob. 6%'),
       row('1 tesoro · Real', '9×', 'prob. 2.4%'),
-      row('2 tesoros · Bolsa', '2×', 'prob. 24.8%'),
-      row('2 tesoros · Gemas', '3×', 'prob. 11.2%'),
+      row('2 tesoros · Bolsa', '2×', 'prob. 32%'),
+      row('2 tesoros · Gemas', '3×', 'prob. 4%'),
       row('2 tesoros · Real', '4×', 'prob. 4%'),
     ];
     footer = example(9, 'con 1 tesoro sale el Tesoro Real');

@@ -582,7 +582,7 @@ function rollTreasurePayload(treasureCount, currency) {
 			label: "Tesoro Real"
 		};
 	}
-	if (r < .62) return {
+	if (r < .8) return {
 		tier: "monedas",
 		multiplier: 2,
 		label: unitName
