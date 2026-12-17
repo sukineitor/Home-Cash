@@ -48,27 +48,103 @@ export function spinSlots(rnd = Math.random): { symbols: string[]; outcome: Mini
   return { symbols: reels.map((r) => r.emoji), outcome: { mult, label } };
 }
 
-// --- Rasca y gana: 3 casillas, premio si coinciden ---
-export const SCRATCH_SYMBOLS = [
-  { id: 'moneda', emoji: '🪙', w: 40 },
-  { id: 'gema', emoji: '💠', w: 26 },
-  { id: 'corona', emoji: '👑', w: 16 },
-  { id: 'dragon', emoji: '🐉', w: 9 },
-  { id: 'trebol', emoji: '🍀', w: 9 },
-];
+// --- Rasca y gana: boleto de 3 casillas (tabla y reglas del diseño Rasca y Gana) ---
+export const TICKET_SYMBOLS = {
+  DIAMOND: { name: 'Diamante Supremo', short: 'Diamante', mult3: 50, pair: 1 },
+  STAR: { name: 'Estrella Comodín', short: 'Comodín', mult3: 30, pair: 0 },
+  CROWN: { name: 'Corona Real', short: 'Corona', mult3: 25, pair: 0.8 },
+  SEVEN: { name: 'Triple Siete', short: '777', mult3: 15, pair: 0.6 },
+  CHEST: { name: 'Cofre del Tesoro', short: 'Tesoro', mult3: 8, pair: 0.5 },
+  CLOVER: { name: 'Trébol Esmeralda', short: 'Trébol', mult3: 4, pair: 0 },
+  BELL: { name: 'Campana Dorada', short: 'Campana', mult3: 2.5, pair: 0 },
+  COIN: { name: 'Moneda de Oro', short: 'Moneda', mult3: 1.5, pair: 0 },
+} as const;
+export type TicketSym = keyof typeof TICKET_SYMBOLS;
 
-export const SCRATCH_TRIPLE_TABLE: Record<string, number> = { moneda: 6, gema: 12, corona: 30, dragon: 90, trebol: 150 };
+const TICKET_ALL: TicketSym[] = ['DIAMOND', 'CROWN', 'SEVEN', 'CHEST', 'CLOVER', 'BELL', 'COIN'];
+const TICKET_BIG: TicketSym[] = ['DIAMOND', 'CROWN', 'SEVEN', 'CHEST'];
 
-export function scratchCard(rnd = Math.random): { cells: string[]; outcome: MiniOutcome } {
-  const cells = [pick(SCRATCH_SYMBOLS, rnd), pick(SCRATCH_SYMBOLS, rnd), pick(SCRATCH_SYMBOLS, rnd)];
-  const ids = cells.map((c) => c.id);
-  let mult = 0;
-  let label = 'Sin premio';
-  if (ids[0] === ids[1] && ids[1] === ids[2]) {
-    mult = SCRATCH_TRIPLE_TABLE[ids[0]];
-    label = `Tres ${cells[0].emoji} · ${mult}×`;
+// Racha: cuantas victorias seguidas multiplican el premio.
+export function streakBoost(streak: number): number {
+  return streak >= 4 ? 2 : streak === 3 ? 1.5 : streak === 2 ? 1.25 : 1;
+}
+
+function pickOne<T>(arr: T[], rnd: () => number): T {
+  return arr[Math.floor(rnd() * arr.length)];
+}
+
+function shuffleTake3<T>(arr: T[], rnd: () => number): [T, T, T] {
+  const a = [...arr];
+  for (let t = a.length - 1; t > 0; t--) {
+    const l = Math.floor(rnd() * (t + 1));
+    [a[t], a[l]] = [a[l], a[t]];
   }
-  return { cells: cells.map((c) => c.emoji), outcome: { mult, label } };
+  return [a[0], a[1], a[2]];
+}
+
+export function scratchTicket(
+  streak: number,
+  rnd = Math.random
+): { cells: TicketSym[]; outcome: MiniOutcome; winIdx: number[] } {
+  const roll = rnd();
+  let u: [TicketSym, TicketSym, TicketSym];
+  if (roll < 0.008) u = ['DIAMOND', 'DIAMOND', 'DIAMOND'];
+  else if (roll < 0.015) u = ['STAR', 'STAR', 'STAR'];
+  else if (roll < 0.028) u = ['CROWN', 'CROWN', 'CROWN'];
+  else if (roll < 0.046) u = ['SEVEN', 'SEVEN', 'SEVEN'];
+  else if (roll < 0.072) {
+    const o = pickOne(['CHEST', 'CLOVER', 'BELL', 'COIN', 'SEVEN'], rnd) as TicketSym;
+    u = shuffleTake3([o, o, 'STAR'] as TicketSym[], rnd);
+  } else if (roll < 0.115) u = ['CHEST', 'CHEST', 'CHEST'];
+  else if (roll < 0.178) u = ['CLOVER', 'CLOVER', 'CLOVER'];
+  else if (roll < 0.255) u = ['BELL', 'BELL', 'BELL'];
+  else if (roll < 0.345) u = ['COIN', 'COIN', 'COIN'];
+  else if (roll < 0.44) {
+    const o = pickOne(TICKET_BIG, rnd);
+    const rest = TICKET_ALL.filter((d) => d !== o);
+    u = shuffleTake3([o, o, pickOne(rest, rnd)], rnd);
+  } else if (rnd() < 0.58) {
+    const o = pickOne(['CLOVER', 'BELL', 'COIN'], rnd) as TicketSym;
+    const rest = TICKET_ALL.filter((d) => d !== o);
+    u = shuffleTake3([o, o, pickOne(rest, rnd)], rnd);
+  } else {
+    u = shuffleTake3(TICKET_ALL, rnd);
+  }
+
+  const f = streakBoost(streak);
+  const [a, b, c] = u;
+  let mult = 0;
+  let label = 'Sin premio · ¡inténtalo de nuevo!';
+  let winIdx: number[] = [];
+  if (a === b && b === c) {
+    mult = TICKET_SYMBOLS[a].mult3 * f;
+    label = `Tres ${TICKET_SYMBOLS[a].short}`;
+    winIdx = [0, 1, 2];
+  } else {
+    const stars = u.filter((x) => x === 'STAR').length;
+    const rest = u.filter((x) => x !== 'STAR');
+    if (stars === 1 && rest.length === 2 && rest[0] === rest[1]) {
+      mult = TICKET_SYMBOLS[rest[0]].mult3 * 2 * f;
+      label = `Comodín ×2 con ${TICKET_SYMBOLS[rest[0]].short}`;
+      winIdx = [0, 1, 2];
+    } else if (stars === 2 && rest.length === 1) {
+      mult = TICKET_SYMBOLS[rest[0]].mult3 * f;
+      label = `Doble Comodín ${TICKET_SYMBOLS[rest[0]].short}`;
+      winIdx = [0, 1, 2];
+    } else {
+      const pairs: [number, number][] = [[0, 1], [0, 2], [1, 2]];
+      for (const [h, k] of pairs) {
+        if (u[h] === u[k] && TICKET_SYMBOLS[u[h]].pair > 0) {
+          mult = TICKET_SYMBOLS[u[h]].pair * f;
+          label = `Doble suerte · ${TICKET_SYMBOLS[u[h]].short}`;
+          winIdx = [h, k];
+          break;
+        }
+      }
+    }
+  }
+  mult = Math.round(mult * 100) / 100;
+  return { cells: [...u], outcome: { mult, label: mult > 0 ? `${label} · ${mult}×` : label }, winIdx };
 }
 
 // --- Cara o cruz: acierta el lado y gana casi el doble ---

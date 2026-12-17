@@ -10,17 +10,18 @@ import {
   FISH,
   MiniGameId,
   MiniOutcome,
-  SCRATCH_SYMBOLS,
-  SCRATCH_TRIPLE_TABLE,
   SLOT_SYMBOLS,
   SLOT_TRIPLE_TABLE,
   SLOT_TWO_CHERRIES_MULT,
   castFishing,
   flipCoin,
   openChest,
-  scratchCard,
+  TICKET_SYMBOLS,
+  TicketSym,
+  scratchTicket,
   spinSlots,
 } from '../utils/miniOutcomes';
+import { RASCA_ART } from './rascaArt';
 import { WinCelebration, WinCelebrationData } from './WinCelebration';
 
 type Currency = 'coins' | 'cash';
@@ -61,6 +62,7 @@ interface MiniGameProps {
 }
 
 const COIN_STAKES = [10, 25, 50, 100];
+const SCRATCH_COIN_STAKES = [10, 25, 50, 100, 250];
 const CASH_STAKES_CENTS = [10, 20, 50, 100, 200, 500];
 
 type Phase = 'idle' | 'playing' | 'result';
@@ -75,10 +77,11 @@ const FOIL_W = 240;
 // Una casilla con capa plateada que se raspa con el dedo o el mouse.
 const ScratchCell: React.FC<{
   symbol: string;
+  win: boolean;
   active: boolean;
   onCleared: () => void;
   register: (api: ScratchCellApi | null) => void;
-}> = ({ symbol, active, onCleared, register }) => {
+}> = ({ symbol, win, active, onCleared, register }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [cleared, setCleared] = useState(false);
   const [near, setNear] = useState(false);
@@ -217,14 +220,10 @@ const ScratchCell: React.FC<{
 
   return (
     <div
-      className={`relative aspect-square overflow-hidden rounded-xl bg-white transition-shadow duration-300 ${
-        near && !cleared
-          ? 'animate-pulse shadow-[0_0_18px_rgba(253,224,71,0.9)]'
-          : 'shadow-[inset_0_2px_6px_rgba(0,0,0,0.25)]'
-      }`}
+      className={`hcr-cell ${win && cleared ? 'hcr-cell-win' : ''} ${near && !cleared ? 'animate-pulse' : ''}`}
     >
       <div className="flex h-full w-full items-center justify-center">
-        <GameSymbol symbol={symbol} size={64} />
+        <span className="hcr-art" dangerouslySetInnerHTML={{ __html: RASCA_ART[symbol] ?? '' }} />
       </div>
       <canvas
         ref={canvasRef}
@@ -265,6 +264,37 @@ const ScratchCell: React.FC<{
     </div>
   );
 };
+
+const RASCA_CSS = `
+.hcr-root{width:100%;max-width:560px;margin:0 auto;color:#f5f0e6;font-family:'Plus Jakarta Sans',system-ui,sans-serif;display:flex;flex-direction:column;gap:12px}
+.hcr-ticket{border-radius:20px;border:1px solid #6b4f1d;background:linear-gradient(180deg,#1b1408,#0c0904);padding:14px;box-shadow:0 14px 34px rgba(0,0,0,.6)}
+.hcr-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:#c9b48a}
+.hcr-edition{font-weight:800;color:#fde68a}
+.hcr-serial{font-family:'JetBrains Mono',monospace;font-size:12px;color:#a8946a}
+.hcr-board{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px;border-radius:16px;border:1px solid #4a3714;background:#0a0703}
+.hcr-cell{position:relative;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:#fff;border:3px solid #cbd5e1;box-shadow:inset 0 2px 6px rgba(255,255,255,.7),0 8px 16px rgba(0,0,0,.45);transition:box-shadow .3s,border-color .3s}
+.hcr-cell-win{border-color:#fde047;box-shadow:0 0 22px rgba(253,224,71,.85)}
+.hcr-art{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12%}
+.hcr-art svg{width:100%;height:100%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.hcr-hint{margin:12px 0 0;text-align:center;font-size:13px;color:#b9a47a;min-height:2.4em}
+.hcr-bar{border-radius:20px;border:1px solid #6b4f1d;background:linear-gradient(180deg,#1b1408,#0c0904);padding:14px;display:flex;flex-direction:column;gap:10px}
+.hcr-main{width:100%;min-height:54px;border-radius:14px;border:0;font-weight:800;font-size:16px;color:#120c04;background:linear-gradient(180deg,#f0c76e,#c78f32 55%,#8f5e16);box-shadow:0 12px 30px rgba(202,138,4,.3),inset 0 1px 1px rgba(255,250,220,.65);cursor:pointer}
+.hcr-main:active:not(:disabled){transform:translateY(2px)}
+.hcr-main:disabled{opacity:.5;cursor:not-allowed}
+.hcr-label{display:flex;justify-content:space-between;font-size:13px;color:#c9b48a;margin-top:4px}
+.hcr-chips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:6px;border-radius:14px;background:#050301;border:1px solid #3a2a10}
+.hcr-chip{min-height:40px;border-radius:10px;font-weight:700;font-size:13px;color:#d6c39a;background:transparent;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}
+.hcr-chip-on{background:linear-gradient(180deg,#f0c76e,#b97d26);color:#2a1a02}
+.hcr-chip:disabled{opacity:.4;cursor:not-allowed}
+.hcr-coin{width:18px;height:18px;display:inline-block}
+.hcr-coin svg{width:100%;height:100%}
+.hcr-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hcr-opt{min-height:44px;border-radius:12px;background:#140c05;border:1px solid #3a2a10;color:#e7d6ae;font-weight:700;font-size:14px;cursor:pointer}
+.hcr-opt-on{background:linear-gradient(180deg,#ffd45c,#e0a436);color:#2a1a02;border-color:#ffd45c}
+.hcr-opt:disabled{opacity:.4;cursor:not-allowed}
+.hcr-status{margin:0;text-align:center;font-size:13px;font-weight:700;color:#fde68a;min-height:1.3em}
+@media(max-width:380px){.hcr-chip{font-size:11px}}
+`;
 
 // Cada símbolo del tragamonedas usa su ilustración del diseño Imperium.
 const SLOT_ART_BY_ID: Record<string, string> = {
@@ -390,13 +420,12 @@ const MiniGuide: React.FC<{ game: MiniGameId; stake: number; currency: Currency 
     rows.push(row('🍒 🍒 + otro', `+${SLOT_TWO_CHERRIES_MULT}×`, `prob. ${pct(3 * pc * pc * (1 - pc), 1)}`));
     footer = example(SLOT_TRIPLE_TABLE.siete, 'salen 7️⃣ 7️⃣ 7️⃣');
   } else if (game === 'scratch') {
-    const total = SCRATCH_SYMBOLS.reduce((a, s) => a + s.w, 0);
     title = 'Rasca y Gana';
-    steps = ['Elige cuánto apostar.', 'Se rascan tres casillas.', 'Gana si las tres son iguales.'];
-    rows = SCRATCH_SYMBOLS.map((sym) =>
-      row(`${sym.emoji} ${sym.emoji} ${sym.emoji}`, `+${SCRATCH_TRIPLE_TABLE[sym.id]}×`, `prob. ${pct(Math.pow(sym.w / total, 3), 1)}`)
+    steps = ['Elige el valor del boleto.', 'Raspa las 3 casillas o usa Revelar todo.', 'Tres iguales o dos iguales pagan. El Comodín completa parejas.'];
+    rows = Object.entries(TICKET_SYMBOLS).map(([, t]) =>
+      row(t.name, `×${t.mult3}`, t.pair > 0 ? `pareja ×${t.pair}` : undefined)
     );
-    footer = example(SCRATCH_TRIPLE_TABLE.trebol, 'salen tres 🍀');
+    footer = example(TICKET_SYMBOLS.SEVEN.mult3, 'salen tres Triple Siete');
   } else if (game === 'coinflip') {
     title = 'Cara o Cruz';
     steps = ['Elige cara o cruz.', 'Lanza la moneda.', 'Si aciertas el lado, ganas.'];
@@ -458,6 +487,10 @@ export const MiniGame: React.FC<MiniGameProps> = ({
   const [celebration, setCelebration] = useState<WinCelebrationData | null>(null);
   const [showGuide, setShowGuide] = useState(false);
   const [autoPick, setAutoPick] = useState(false);
+  const [scratchWin, setScratchWin] = useState<number[]>([]);
+  const [ticketSerial, setTicketSerial] = useState('');
+  const scratchStreakRef = useRef(0);
+  const lastWonRef = useRef(false);
   const [speed, setSpeed] = useState<1 | 1.5 | 2>(1);
   const [autoRunning, setAutoRunning] = useState(false);
   const [autoLeft, setAutoLeft] = useState(0);
@@ -474,7 +507,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
   const timersRef = useRef<number[]>([]);
   const spinRef = useRef<number | null>(null);
 
-  const stakes = currency === 'coins' ? COIN_STAKES : CASH_STAKES_CENTS;
+  const stakes = currency === 'coins' ? (game === 'scratch' ? SCRATCH_COIN_STAKES : COIN_STAKES) : CASH_STAKES_CENTS;
   const balance = currency === 'coins' ? user.coins : user.balance;
   const cashPaused = currency === 'cash' && user.excludedUntil > Date.now();
   const canAfford = balance >= stake && !cashPaused;
@@ -501,6 +534,8 @@ export const MiniGame: React.FC<MiniGameProps> = ({
   const finish = (result: MiniOutcome, summary: string, roundId: string) => {
     const mult = result.mult;
     const won = mult > 0;
+    lastWonRef.current = won;
+    if (game === 'scratch') scratchStreakRef.current = won ? scratchStreakRef.current + 1 : 0;
     const gross = won ? Math.round(stake * mult) : 0;
     const payoutCents = currency === 'cash' ? gross : 0;
     const coinReward = currency === 'coins' ? gross : 0;
@@ -527,11 +562,11 @@ export const MiniGame: React.FC<MiniGameProps> = ({
       payoutAmount: payoutCents,
       coinReward,
       summary,
-    }).finally(() => {
-      setBusy(false);
-      resolveRoundRef.current?.();
-      resolveRoundRef.current = null;
-    });
+    }).catch(() => undefined);
+    // El resultado ya se muestra: se puede volver a apostar sin esperar a que se guarde.
+    setBusy(false);
+    resolveRoundRef.current?.();
+    resolveRoundRef.current = null;
   };
 
   // --- Rasca y gana: la jugada se liquida cuando las tres casillas están descubiertas ---
@@ -618,9 +653,11 @@ export const MiniGame: React.FC<MiniGameProps> = ({
         finish(r.outcome, `Tragamonedas · ${r.outcome.label}`, roundId!);
       });
     } else if (game === 'scratch') {
-      const r = scratchCard();
+      const r = scratchTicket(scratchStreakRef.current);
       setOutcome(r.outcome);
       setShown(r.cells);
+      setScratchWin(r.winIdx);
+      setTicketSerial(`Nº ${100000 + Math.floor(Math.random() * 899999)}`);
       scratchDoneRef.current = new Set();
       scratchFinishRef.current = () => finish(r.outcome, `Rasca · ${r.outcome.label}`, roundId!);
       setScratchRound((n) => n + 1);
@@ -663,7 +700,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
       const started = await playRef.current();
       if (!started || !autoRef.current) break;
       await new Promise<void>((res) => {
-        const t = window.setTimeout(res, 900 / speedRef.current);
+        const t = window.setTimeout(res, (game === 'scratch' && !lastWonRef.current ? 250 : 900) / speedRef.current);
         timersRef.current.push(t);
       });
     }
@@ -676,35 +713,129 @@ export const MiniGame: React.FC<MiniGameProps> = ({
   };
 
   const slotsWon = phase === 'result' && !!outcome && outcome.mult > 0;
+  const scratchPrize = currency === 'coins' ? `${formatCoins(Math.round(stake * 50))} 🪙` : formatCreditsLabel(Math.round(stake * 50));
+  const scratchEdition = currency === 'coins' ? ({ 10: 'Clásica', 25: 'Real', 50: 'Imperial', 100: 'Platino', 250: 'Diamante' } as Record<number, string>)[stake] ?? 'Real' : 'Créditos';
+  const scratchMain = autoRunning ? `Automático · faltan ${autoLeft}` : phase === 'playing' && revealed < 3 ? '' : isPlaying ? '…' : 'Comprar boleto';
+  const scratchStatus =
+    phase === 'result' && outcome
+      ? outcome.label
+      : phase === 'playing'
+        ? 'Raspando…'
+        : 'Compra un boleto para empezar';
   const scratchVisual = (
-    <div className="flex w-full flex-col items-center gap-3">
-      <div className="grid w-full grid-cols-3 gap-3 rounded-2xl border-2 border-[#a3e635]/60 bg-gradient-to-b from-[#1e293b] to-[#0f172a] p-4 shadow-[inset_0_4px_14px_rgba(0,0,0,0.6)]">
-        {[0, 1, 2].map((i) => (
-          <ScratchCell
-            key={`${scratchRound}-${i}`}
-            symbol={shown[i] ?? '❔'}
-            active={phase === 'playing'}
-            onCleared={() => onScratchCleared(i)}
-            register={(api) => {
-              scratchApis.current[i] = api;
-            }}
-          />
-        ))}
+    <div className="hcr-root">
+      <style>{RASCA_CSS}</style>
+
+      <div className="hcr-ticket">
+        <div className="hcr-head">
+          <span className="hcr-edition">Edición {scratchEdition}</span>
+          <span>{stake} {currency === 'coins' ? 'Oro' : 'Créditos'}</span>
+          <span className="hcr-serial">{ticketSerial || 'Nº ------'}</span>
+        </div>
+        <div className="hcr-board">
+          {[0, 1, 2].map((i) => (
+            <ScratchCell
+              key={`${scratchRound}-${i}`}
+              symbol={shown[i] ?? 'COIN'}
+              win={phase === 'result' && scratchWin.includes(i)}
+              active={phase === 'playing'}
+              onCleared={() => onScratchCleared(i)}
+              register={(api) => {
+                scratchApis.current[i] = api;
+              }}
+            />
+          ))}
+        </div>
+        <p className="hcr-hint">
+          {phase === 'playing' ? 'Raspa las 3 casillas con el mouse o el dedo, o usa Revelar todo.' : 'Cada boleto tiene 3 casillas.'}
+        </p>
       </div>
-      {phase === 'playing' && revealed < 3 && (
-        <button
-          type="button"
-          onClick={revealAllScratch}
-          className="rounded-xl border border-[#a3e635]/50 bg-white/10 px-4 py-2 text-xs font-black text-white cursor-pointer"
-        >
-          Revelar todo
-        </button>
-      )}
-      <p className="text-xs text-white/60">
-        {phase === 'playing' ? 'Raspa la hojita con el dedo o el mouse' : phase === 'idle' ? 'Toca Jugar y raspa las tres casillas' : ''}
-      </p>
+
+      <div className="hcr-bar">
+        {scratchMain === '' ? (
+          <button type="button" className="hcr-main" onClick={revealAllScratch}>
+            ✨ Revelar todo
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="hcr-main"
+            onClick={() => void play()}
+            disabled={isPlaying || busy || autoRunning || !canAfford}
+          >
+            {scratchMain}
+          </button>
+        )}
+
+        <div className="hcr-label">
+          <span>Valor del boleto</span>
+          <span>Premio máx. {scratchPrize}</span>
+        </div>
+        <div className="hcr-chips">
+          {stakes.map((s) => (
+            <button
+              key={s}
+              type="button"
+              disabled={isPlaying || autoRunning}
+              onClick={() => setStake(s)}
+              className={`hcr-chip ${stake === s ? 'hcr-chip-on' : ''}`}
+            >
+              {currency === 'coins' ? (
+                <>
+                  <span className="hcr-coin" dangerouslySetInnerHTML={{ __html: RASCA_ART.COIN }} />
+                  {s}
+                </>
+              ) : (
+                formatCreditsLabel(s)
+              )}
+            </button>
+          ))}
+        </div>
+
+        <div className="hcr-label">
+          <span>Jugar automáticamente</span>
+        </div>
+        <div className="hcr-grid3">
+          {autoRunning ? (
+            <button type="button" className="hcr-opt hcr-opt-on" onClick={stopAuto}>
+              ■ Detener
+            </button>
+          ) : (
+            [10, 20, 30].map((n) => (
+              <button
+                key={n}
+                type="button"
+                className="hcr-opt"
+                disabled={!canAfford || isPlaying || busy}
+                onClick={() => void startAuto(n)}
+              >
+                ▶ {n}×
+              </button>
+            ))
+          )}
+        </div>
+
+        <div className="hcr-label">
+          <span>Velocidad</span>
+        </div>
+        <div className="hcr-grid3">
+          {([1, 1.5, 2] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              className={`hcr-opt ${speed === v ? 'hcr-opt-on' : ''}`}
+              onClick={() => setSpeed(v)}
+            >
+              x{v}
+            </button>
+          ))}
+        </div>
+
+        <p className="hcr-status">{scratchStatus}</p>
+      </div>
     </div>
   );
+
   const potLabel = (mult: number) => {
     const gross = Math.round(stake * mult);
     return currency === 'coins' ? `${formatCoins(gross)} 🪙` : formatCreditsLabel(gross);
@@ -1049,11 +1180,12 @@ export const MiniGame: React.FC<MiniGameProps> = ({
         ))}
       </div>
 
+      {game === 'scratch' ? scratchVisual : (
       <div
         className="rounded-[24px] border-2 bg-gradient-to-b from-[#1e1b2e] to-[#0b0a14] p-5 shadow-[0_18px_40px_rgba(0,0,0,0.5)]"
         style={{ borderColor: `${def.accent}aa` }}
       >
-        <div className="flex min-h-[170px] items-center justify-center">{game === 'slots' ? slotsVisual : game === 'scratch' ? scratchVisual : visual}</div>
+        <div className="flex min-h-[170px] items-center justify-center">{game === 'slots' ? slotsVisual : visual}</div>
         <div className="mt-4 flex h-8 items-center justify-center">
           {phase === 'result' && outcome && (
             <span
@@ -1067,7 +1199,9 @@ export const MiniGame: React.FC<MiniGameProps> = ({
           {phase === 'idle' && <span className="text-xs text-white/60">{def.tagline}</span>}
         </div>
       </div>
+      )}
 
+      {game !== 'scratch' && (<>
       <button
         type="button"
         onClick={() => void play()}
@@ -1097,7 +1231,9 @@ export const MiniGame: React.FC<MiniGameProps> = ({
         ))}
       </div>
 
-      {game !== 'slots' && (
+      </>)}
+
+      {game !== 'slots' && game !== 'scratch' && (
       <div className="space-y-2.5 rounded-2xl bg-black/30 p-3">
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs font-black text-white">🤖 Jugar automáticamente</p>
