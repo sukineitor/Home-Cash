@@ -109,7 +109,7 @@ const PLAYER_OPTIONS: { count: PlayerCount; dots: number[] }[] = [
 const PAWN_COLORS = ['#DC0B2B', '#00009e', '#F59E0B', '#0B5FFF'];
 const COIN_STAKES = [50, 100, 250, 500];
 // Cents: 50 = 5 Cr (S/ 0.50), 100 = 10 Cr (S/ 1), 500 = 50 Cr (S/ 5), 1000 = 100 Cr (S/ 10)
-const CASH_STAKES = [50, 100, 500, 1000];
+const CASH_STAKES = [50, 100, 200, 500, 1000];
 
 export const PlayLobby: React.FC<PlayLobbyProps> = ({
   user,

@@ -43,7 +43,7 @@ import type { MiniGameId } from './utils/miniOutcomes';
 
 // Vistas pesadas: se descargan solo cuando el jugador las abre (mejora la carga inicial en celulares).
 const AdminConsole = lazy(() => import('./components/AdminConsole').then((m) => ({ default: m.AdminConsole })));
-const ClawMachineView = lazy(() => import('./components/ClawMachineView').then((m) => ({ default: m.ClawMachineView })));
+const GarraGoldGame = lazy(() => import('./components/garra/GarraGoldGame').then((m) => ({ default: m.GarraGoldGame })));
 const DiceBetGameView = lazy(() => import('./components/DiceBetGameView').then((m) => ({ default: m.DiceBetGameView })));
 const GameView = lazy(() => import('./components/GameView').then((m) => ({ default: m.GameView })));
 const ShopScreen = lazy(() => import('./components/ShopScreen').then((m) => ({ default: m.ShopScreen })));
@@ -2528,11 +2528,8 @@ export default function App() {
 
             {/* GARRA GOLD */}
             {screen === 'garra' && (
-              <ClawMachineView
+              <GarraGoldGame
                 user={currentUser}
-                username={effectiveUsername}
-                communityNames={communityNames}
-                isCloudMode={isCloudMode}
                 onGoBack={() => setScreen('home')}
                 onGoWallet={() => setScreen('wallet')}
                 onStartRound={(p) => handleStartArcadeRound('claw', p)}

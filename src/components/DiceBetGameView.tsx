@@ -59,7 +59,7 @@ const DICE_OPTIONS: DiceOption[] = [
 ];
 
 const COIN_STAKES = [20, 50, 100, 200, 500];
-const CASH_STAKES = [50, 100, 200]; // 5, 10, 20 Cr
+const CASH_STAKES = [50, 100, 200, 500, 1000]; // 5, 10, 20, 50, 100 Cr
 
 const PIP_POSITIONS: Record<number, Array<[number, number]>> = {
   1: [[50, 50]],

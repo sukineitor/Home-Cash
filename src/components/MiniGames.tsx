@@ -64,7 +64,7 @@ interface MiniGameProps {
 
 const COIN_STAKES = [10, 25, 50, 100];
 const SCRATCH_COIN_STAKES = [10, 25, 50, 100, 250];
-const CASH_STAKES_CENTS = [50, 100, 200, 500];
+const CASH_STAKES_CENTS = [50, 100, 200, 500, 1000];
 
 type Phase = 'idle' | 'playing' | 'result';
 

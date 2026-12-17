@@ -501,7 +501,10 @@ var BET_OPTIONS = [
 // Créditos se guardan en unidades: 10 unidades = 1 Cr. La apuesta debe ser múltiplo de 10.
 var CREDIT_BET_OPTIONS = [
 	50,
-	100
+	100,
+	200,
+	500,
+	1000
 ];
 function betOptionsFor(currency) {
 	return currency === "oro" ? BET_OPTIONS : CREDIT_BET_OPTIONS;
