@@ -7,13 +7,11 @@ import { sound } from '../utils/sound';
 import { formatCoins, formatCreditsLabel } from '../utils/storage';
 import {
   CHEST_PRIZES,
-  FISH,
   MiniGameId,
   MiniOutcome,
   SLOT_SYMBOLS,
   SLOT_TRIPLE_TABLE,
   SLOT_TWO_CHERRIES_MULT,
-  castFishing,
   CRUZ_TIERS,
   cruzTier,
   flipCoin,
@@ -25,6 +23,7 @@ import {
 } from '../utils/miniOutcomes';
 import { RASCA_ART } from './rascaArt';
 import { CRUZ_ART } from './cruzArt';
+import { PescaDoradaGame, FISH_SPECIES } from './pesca/PescaDoradaGame';
 import { WinCelebration, WinCelebrationData } from './WinCelebration';
 
 type Currency = 'coins' | 'cash';
@@ -486,13 +485,13 @@ const MiniGuide: React.FC<{ game: MiniGameId; stake: number; currency: Currency 
     rows = CRUZ_TIERS.map((t) => row(t.label, `${t.mult}×`, t.minStreak > 1 ? `${t.minStreak}+ aciertos seguidos` : 'racha 0-2'));
     footer = example(CRUZ_TIERS[0].mult, 'aciertas sin racha');
   } else if (game === 'fishing') {
-    const total = FISH.reduce((a, f) => a + f.w, 0);
     title = 'Pesca Dorada';
-    steps = ['Elige cuánto apostar.', 'Lanza el anzuelo: sale algo del mar.', 'Cada pez paga distinto; "Nada" no paga.'];
-    rows = FISH.map((f) =>
-      f.mult > 0 ? row(`${f.emoji} ${f.name}`, `+${f.mult}×`, `prob. ${pct(f.w, total)}`) : row(`${f.emoji} Nada`, '0×', `prob. ${pct(f.w, total)}`)
-    );
-    footer = example(FISH[4].mult, 'sale un Cofre del mar');
+    steps = ['Elige cuánto apostar.', 'Lanza el anzuelo: sale una especie o una bota.', 'Cada especie paga distinto; la bota no paga.'];
+    rows = [
+      ...FISH_SPECIES.map((sp) => row(sp.name, `${sp.multiplier}×`, `prob. ${pct(sp.weight, 100)}`)),
+      row('Bota vieja', '0×', 'prob. 50%'),
+    ];
+    footer = example(FISH_SPECIES[7].multiplier, 'sale el Koi Imperial Mítico');
   } else {
     const total = CHEST_PRIZES.reduce((a, c) => a + c.w, 0);
     title = 'Cofres';
@@ -537,7 +536,6 @@ export const MiniGame: React.FC<MiniGameProps> = ({
   const [shown, setShown] = useState<string[]>([]);
   const [revealed, setRevealed] = useState(0);
   const [chestData, setChestData] = useState<{ prizes: number[]; picked: number } | null>(null);
-  const [fishName, setFishName] = useState<string>('');
   const [celebration, setCelebration] = useState<WinCelebrationData | null>(null);
   const [showGuide, setShowGuide] = useState(false);
   const [autoPick, setAutoPick] = useState(false);
@@ -758,11 +756,6 @@ export const MiniGame: React.FC<MiniGameProps> = ({
       setShown([r.side]);
       spinCoin(r.side);
       later(950, () => finish(r.outcome, `Cara o cruz · ${side} vs ${r.side} · ${r.outcome.label}`, roundId!));
-    } else if (game === 'fishing') {
-      const r = castFishing();
-      setOutcome(r.outcome);
-      setFishName(r.fish.emoji);
-      later(1100, () => finish(r.outcome, `Pesca · ${r.outcome.label}`, roundId!));
     } else {
       const r = openChest();
       setOutcome(r.outcome);
@@ -1345,20 +1338,6 @@ export const MiniGame: React.FC<MiniGameProps> = ({
   const won = !!outcome && outcome.mult > 0;
 
   const visual = useMemo(() => {
-    if (game === 'fishing') {
-      return (
-        <div className="relative flex h-40 w-full items-end justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-[#0c4a6e] to-[#082f49]">
-          <div className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-white/30" />
-          <div
-            className={`mb-6 transition-all duration-700 ${
-              phase === 'result' ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-40'
-            }`}
-          >
-            <GameSymbol symbol={phase === 'result' ? fishName || '🎣' : '🎣'} size={84} />
-          </div>
-        </div>
-      );
-    }
     // chest
     return (
       <div className="grid grid-cols-5 gap-2">
@@ -1394,7 +1373,20 @@ export const MiniGame: React.FC<MiniGameProps> = ({
         })}
       </div>
     );
-  }, [game, shown, revealed, phase, side, fishName, chestData, isPlaying]);
+  }, [game, shown, revealed, phase, side, chestData, isPlaying]);
+
+  if (game === 'fishing') {
+    return (
+      <PescaDoradaGame
+        user={user}
+        onStartRound={onStartRound}
+        onSettleRound={onSettleRound}
+        onGoBack={onGoBack}
+        onGoWallet={onGoWallet}
+        onToast={onToast}
+      />
+    );
+  }
 
   return (
     <div className="mx-auto max-w-[520px] space-y-3">
@@ -1573,4 +1565,3 @@ export const MiniGame: React.FC<MiniGameProps> = ({
   );
 };
 
-export { FISH };

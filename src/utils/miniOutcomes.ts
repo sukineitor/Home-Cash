@@ -175,21 +175,6 @@ export function flipCoin(
   return { side, won, outcome: { mult, label: won ? `Acertaste · ${tier.mult}×` : 'Fallaste' } };
 }
 
-// --- Pesca: lanza el anzuelo, lo que sale tiene premios distintos ---
-export const FISH = [
-  { id: 'nada', name: 'Nada', emoji: '🌊', mult: 0, w: 63.6 },
-  { id: 'pez', name: 'Pez', emoji: '🐟', mult: 1.2, w: 25 },
-  { id: 'tiburon', name: 'Tiburón', emoji: '🦈', mult: 3, w: 8 },
-  { id: 'pez_dorado', name: 'Pez dorado', emoji: '🐠', mult: 8, w: 3 },
-  { id: 'cofre_mar', name: 'Cofre del mar', emoji: '🏴‍☠️', mult: 40, w: 0.4 },
-];
-
-export function castFishing(rnd = Math.random): { fish: (typeof FISH)[number]; outcome: MiniOutcome } {
-  const fish = pick(FISH, rnd);
-  const label = fish.mult > 0 ? `${fish.name} · ${fish.mult}×` : 'Nada hoy';
-  return { fish, outcome: { mult: fish.mult, label } };
-}
-
 // --- Cofres: elige uno de 5, cada uno esconde un premio ---
 export const CHEST_PRIZES = [
   { mult: 0, w: 52 },
