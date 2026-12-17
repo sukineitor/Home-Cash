@@ -763,7 +763,10 @@ service cloud.firestore {
     }
 
     match /friendRequests/{reqId} {
-      allow get, list: if isVerifiedUser()
+      allow get: if isVerifiedUser()
+        && (resource == null || resource.data.from.uid == request.auth.uid || resource.data.to.uid == request.auth.uid);
+
+      allow list: if isVerifiedUser()
         && (resource.data.from.uid == request.auth.uid || resource.data.to.uid == request.auth.uid);
 
       allow create: if isVerifiedUser()

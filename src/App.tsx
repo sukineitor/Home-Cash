@@ -563,6 +563,29 @@ export default function App() {
     return subscribeFriends(cloudUid, setFriendsSnap);
   }, [cloudUid]);
 
+  // Aviso de solicitudes de amistad nuevas (no avisa de las que ya estaban pendientes al entrar).
+  const seenIncomingRef = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (!friendsSnap) {
+      seenIncomingRef.current = null;
+      return;
+    }
+    if (seenIncomingRef.current === null) {
+      seenIncomingRef.current = new Set(friendsSnap.incoming.map((r) => r.id));
+      return;
+    }
+    const seen = seenIncomingRef.current;
+    const fresh = friendsSnap.incoming.filter((r) => !seen.has(r.id));
+    for (const r of friendsSnap.incoming) seen.add(r.id);
+    if (fresh.length === 0) return;
+    sound.playGoal();
+    if (fresh.length === 1) {
+      showToast(`📨 ${fresh[0].from.username} te envió una solicitud de amistad`);
+    } else {
+      showToast(`📨 Tienes ${fresh.length} solicitudes de amistad nuevas`);
+    }
+  }, [friendsSnap, showToast]);
+
   // Combined directory for Friends / PlayLobby / Ranking. In cloud mode it also includes online players,
   // friends and pending requests, so they resolve even when they are not in the top public profiles.
   const directoryUsers: Record<string, UserAccount> = useMemo(() => {
@@ -2469,6 +2492,11 @@ export default function App() {
                   >
                     <Users className="h-4 w-4 text-[#bfe0cd]" />
                     <span>Amigos</span>
+                    {friendsSnap && friendsSnap.incoming.length > 0 && (
+                      <span className="rounded-full bg-[#e0263f] px-1.5 text-[10px] font-black text-white">
+                        {friendsSnap.incoming.length}
+                      </span>
+                    )}
                   </button>
                   <button
                     type="button"
