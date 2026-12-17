@@ -50,14 +50,14 @@ export function spinSlots(rnd = Math.random): { symbols: string[]; outcome: Mini
 
 // --- Rasca y gana: boleto de 3 casillas (tabla y reglas del diseño Rasca y Gana) ---
 export const TICKET_SYMBOLS = {
-  DIAMOND: { name: 'Diamante Supremo', short: 'Diamante', mult3: 50, pair: 1 },
-  STAR: { name: 'Estrella Comodín', short: 'Comodín', mult3: 30, pair: 0 },
-  CROWN: { name: 'Corona Real', short: 'Corona', mult3: 25, pair: 0.8 },
-  SEVEN: { name: 'Triple Siete', short: '777', mult3: 15, pair: 0.6 },
-  CHEST: { name: 'Cofre del Tesoro', short: 'Tesoro', mult3: 8, pair: 0.5 },
-  CLOVER: { name: 'Trébol Esmeralda', short: 'Trébol', mult3: 4, pair: 0 },
-  BELL: { name: 'Campana Dorada', short: 'Campana', mult3: 2.5, pair: 0 },
-  COIN: { name: 'Moneda de Oro', short: 'Moneda', mult3: 1.5, pair: 0 },
+  DIAMOND: { name: 'Diamante Supremo', short: 'Diamante', mult3: 16.8, pair: 0.34 },
+  STAR: { name: 'Estrella Comodín', short: 'Comodín', mult3: 10.08, pair: 0 },
+  CROWN: { name: 'Corona Real', short: 'Corona', mult3: 8.4, pair: 0.27 },
+  SEVEN: { name: 'Triple Siete', short: '777', mult3: 5.04, pair: 0.2 },
+  CHEST: { name: 'Cofre del Tesoro', short: 'Tesoro', mult3: 2.69, pair: 0.17 },
+  CLOVER: { name: 'Trébol Esmeralda', short: 'Trébol', mult3: 1.34, pair: 0 },
+  BELL: { name: 'Campana Dorada', short: 'Campana', mult3: 0.84, pair: 0 },
+  COIN: { name: 'Moneda de Oro', short: 'Moneda', mult3: 0.5, pair: 0 },
 } as const;
 export type TicketSym = keyof typeof TICKET_SYMBOLS;
 

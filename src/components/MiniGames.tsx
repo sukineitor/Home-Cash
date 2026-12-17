@@ -713,7 +713,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
   };
 
   const slotsWon = phase === 'result' && !!outcome && outcome.mult > 0;
-  const scratchPrize = currency === 'coins' ? `${formatCoins(Math.round(stake * 50))} 🪙` : formatCreditsLabel(Math.round(stake * 50));
+  const scratchPrize = currency === 'coins' ? `${formatCoins(Math.round(stake * TICKET_SYMBOLS.DIAMOND.mult3))} 🪙` : formatCreditsLabel(Math.round(stake * TICKET_SYMBOLS.DIAMOND.mult3));
   const scratchEdition = currency === 'coins' ? ({ 10: 'Clásica', 25: 'Real', 50: 'Imperial', 100: 'Platino', 250: 'Diamante' } as Record<number, string>)[stake] ?? 'Real' : 'Créditos';
   const scratchMain = autoRunning ? `Automático · faltan ${autoLeft}` : phase === 'playing' && revealed < 3 ? '' : isPlaying ? '…' : 'Comprar boleto';
   const scratchStatus =
