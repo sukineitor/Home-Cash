@@ -148,12 +148,31 @@ export function scratchTicket(
 }
 
 // --- Cara o cruz: acierta el lado y gana casi el doble ---
-export function flipCoin(rnd = Math.random): { side: 'cara' | 'cruz'; outcome: MiniOutcome } {
+// Cara o Cruz: 50/50 en cada lanzamiento. La racha sube el pago (3+ aciertos seguidos).
+export const CRUZ_TIERS = [
+  { minStreak: 1, label: 'Base', mult: 1.9 },
+  { minStreak: 3, label: 'Racha Caliente', mult: 2 },
+  { minStreak: 4, label: 'Racha Épica', mult: 2.15 },
+  { minStreak: 5, label: 'Racha Legendaria', mult: 2.35 },
+] as const;
+
+export function cruzTier(streak: number): (typeof CRUZ_TIERS)[number] {
+  let tier: (typeof CRUZ_TIERS)[number] = CRUZ_TIERS[0];
+  for (const t of CRUZ_TIERS) if (streak >= t.minStreak) tier = t;
+  return tier;
+}
+
+// El pago depende de la racha ANTES de lanzar. Un fallo deja la racha en 0.
+export function flipCoin(
+  pick: 'cara' | 'cruz',
+  streak: number,
+  rnd = Math.random
+): { side: 'cara' | 'cruz'; won: boolean; outcome: MiniOutcome } {
   const side = rnd() < 0.5 ? 'cara' : 'cruz';
-  // La casa se queda con una parte: solo el 47% de las veces acierta.
-  const hit = rnd() < 0.47;
-  const mult = hit ? 1.9 : 0;
-  return { side, outcome: { mult, label: hit ? 'Acertaste · 1.9×' : 'Fallaste' } };
+  const won = side === pick;
+  const tier = cruzTier(streak);
+  const mult = won ? tier.mult : 0;
+  return { side, won, outcome: { mult, label: won ? `Acertaste · ${tier.mult}×` : 'Fallaste' } };
 }
 
 // --- Pesca: lanza el anzuelo, lo que sale tiene premios distintos ---

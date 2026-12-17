@@ -14,6 +14,8 @@ import {
   SLOT_TRIPLE_TABLE,
   SLOT_TWO_CHERRIES_MULT,
   castFishing,
+  CRUZ_TIERS,
+  cruzTier,
   flipCoin,
   openChest,
   TICKET_SYMBOLS,
@@ -22,6 +24,7 @@ import {
   spinSlots,
 } from '../utils/miniOutcomes';
 import { RASCA_ART } from './rascaArt';
+import { CRUZ_ART } from './cruzArt';
 import { WinCelebration, WinCelebrationData } from './WinCelebration';
 
 type Currency = 'coins' | 'cash';
@@ -265,6 +268,57 @@ const ScratchCell: React.FC<{
   );
 };
 
+const CRUZ_CSS = `
+.hcc-root { color: #fff; }
+.hcc-card { position: relative; border-radius: 24px; border: 1.5px solid rgba(245,195,66,.35); padding: 14px 16px 16px;
+  background: radial-gradient(circle at 50% 38%, rgba(245,195,66,.14), transparent 62%), linear-gradient(#17130b, #0b0a10);
+  box-shadow: 0 18px 40px rgba(0,0,0,.5); }
+.hcc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px;
+  color: rgba(255,255,255,.65); padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.hcc-mult { color: #fcd34d; font-weight: 900; font-variant-numeric: tabular-nums; }
+.hcc-tier { font-style: normal; font-size: 11px; font-weight: 800; color: #fde68a; margin-left: 4px; }
+.hcc-top b { color: #fff; font-weight: 900; }
+.hcc-stage { height: 220px; display: flex; align-items: center; justify-content: center; perspective: 900px; cursor: pointer; user-select: none; }
+.hcc-coin { position: relative; width: 196px; height: 196px; transform-style: preserve-3d; filter: drop-shadow(0 16px 22px rgba(0,0,0,.55)); }
+.hcc-face { position: absolute; inset: 0; border-radius: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.hcc-face svg { width: 100%; height: 100%; display: block; }
+.hcc-back { transform: rotateY(180deg); }
+.hcc-choice { text-align: center; font-size: 15px; font-weight: 800; margin: 2px 0 0; }
+.hcc-choice b { color: #fcd34d; font-weight: 900; }
+.hcc-hint { text-align: center; font-size: 12px; color: rgba(255,255,255,.55); margin: 4px 0 10px; }
+.hcc-history { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08);
+  font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.5); }
+.hcc-dots { display: flex; gap: 5px; align-items: center; letter-spacing: 0; text-transform: none; }
+.hcc-dot { width: 22px; height: 22px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; }
+.hcc-dot-win { background: #22c55e; color: #052e16; }
+.hcc-dot-lose { background: rgba(255,255,255,.12); color: rgba(255,255,255,.6); }
+.hcc-panel { margin-top: 12px; border-radius: 22px; border: 1px solid rgba(255,255,255,.08); background: rgba(0,0,0,.35); overflow: hidden; }
+.hcc-tabs { display: grid; grid-template-columns: 1fr 1fr; background: rgba(0,0,0,.4); padding: 6px; gap: 6px; }
+.hcc-tab { min-height: 40px; border-radius: 14px; font-size: 14px; font-weight: 800; color: rgba(255,255,255,.45); cursor: pointer; }
+.hcc-tab-on { background: rgba(255,255,255,.1); color: #fff; }
+.hcc-body { padding: 14px; display: grid; gap: 12px; }
+.hcc-label { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.5); }
+.hcc-label b { font-family: ui-monospace, monospace; letter-spacing: 0; color: #fde68a; text-transform: none; font-size: 12px; }
+.hcc-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px; border-radius: 18px; background: rgba(255,255,255,.04); }
+.hcc-pick { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1.5px solid transparent; color: rgba(255,255,255,.6); text-align: left; cursor: pointer; }
+.hcc-pick-on { border-color: rgba(245,195,66,.7); background: rgba(245,195,66,.08); color: #fff; }
+.hcc-pick-name { display: block; font-size: 15px; font-weight: 900; }
+.hcc-pick-sub { display: block; font-size: 11px; opacity: .65; }
+.hcc-pick svg { width: 26px; height: 26px; flex: none; }
+.hcc-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.hcc-chip { min-height: 42px; border-radius: 12px; background: rgba(255,255,255,.06); color: rgba(255,255,255,.85); font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 6px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.hcc-chip svg { width: 15px; height: 15px; flex: none; }
+.hcc-chip-on { background: linear-gradient(#ffe89e, #f5c342 60%, #d99a1e); color: #2a1b00; box-shadow: 0 0 16px rgba(251,191,36,.35); }
+.hcc-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.hcc-opt { min-height: 38px; border-radius: 12px; background: rgba(255,255,255,.05); color: rgba(255,255,255,.7); font-family: ui-monospace, monospace; font-weight: 800; cursor: pointer; }
+.hcc-opt-on { background: rgba(245,195,66,.16); color: #fde68a; box-shadow: inset 0 0 0 1.5px rgba(245,195,66,.55); }
+.hcc-main { height: 52px; width: 100%; border-radius: 16px; background: linear-gradient(#ffe89e, #f5c342 55%, #b8760b); color: #2a1b00;
+  font-weight: 900; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 5px 0 #7a4f08; cursor: pointer; }
+.hcc-main svg { width: 16px; height: 16px; flex: none; }
+.hcc-main:disabled { opacity: .4; cursor: not-allowed; }
+.hcc-status { text-align: center; font-size: 12px; color: rgba(255,255,255,.6); margin: 0; min-height: 16px; }
+`;
+
 const RASCA_CSS = `
 .hcr-root{width:100%;max-width:560px;margin:0 auto;color:#f5f0e6;font-family:'Plus Jakarta Sans',system-ui,sans-serif;display:flex;flex-direction:column;gap:12px}
 .hcr-ticket{border-radius:20px;border:1px solid #6b4f1d;background:linear-gradient(180deg,#1b1408,#0c0904);padding:14px;box-shadow:0 14px 34px rgba(0,0,0,.6)}
@@ -428,9 +482,9 @@ const MiniGuide: React.FC<{ game: MiniGameId; stake: number; currency: Currency 
     footer = example(TICKET_SYMBOLS.SEVEN.mult3, 'salen tres Triple Siete');
   } else if (game === 'coinflip') {
     title = 'Cara o Cruz';
-    steps = ['Elige cara o cruz.', 'Lanza la moneda.', 'Si aciertas el lado, ganas.'];
-    rows = [row('Aciertas el lado', '+1.9×', 'prob. 47%')];
-    footer = example(1.9, 'aciertas');
+    steps = ['Elige cara o cruz.', 'Lanza la moneda: 50% de probabilidad.', 'Si aciertas, cobras el pago de tu racha.'];
+    rows = CRUZ_TIERS.map((t) => row(t.label, `${t.mult}×`, t.minStreak > 1 ? `${t.minStreak}+ aciertos seguidos` : 'racha 0-2'));
+    footer = example(CRUZ_TIERS[0].mult, 'aciertas sin racha');
   } else if (game === 'fishing') {
     const total = FISH.reduce((a, f) => a + f.w, 0);
     title = 'Pesca Dorada';
@@ -491,6 +545,15 @@ export const MiniGame: React.FC<MiniGameProps> = ({
   const [ticketSerial, setTicketSerial] = useState('');
   const scratchStreakRef = useRef(0);
   const lastWonRef = useRef(false);
+  // Cara o cruz: racha (sube el pago), historial y rotación acumulada de la moneda.
+  const cruzStreakRef = useRef(0);
+  const [cruzStreak, setCruzStreak] = useState(0);
+  const [cruzHistory, setCruzHistory] = useState<{ side: 'cara' | 'cruz'; won: boolean }[]>([]);
+  const [cruzTab, setCruzTab] = useState<'manual' | 'auto'>('manual');
+  const [cruzAutoCount, setCruzAutoCount] = useState<10 | 20 | 30>(10);
+  const cruzSideRef = useRef<'cara' | 'cruz'>('cara');
+  const coinRef = useRef<HTMLDivElement | null>(null);
+  const coinRotRef = useRef(0);
   const [speed, setSpeed] = useState<1 | 1.5 | 2>(1);
   const [autoRunning, setAutoRunning] = useState(false);
   const [autoLeft, setAutoLeft] = useState(0);
@@ -531,11 +594,31 @@ export const MiniGame: React.FC<MiniGameProps> = ({
     timersRef.current.push(t);
   };
 
+  // La moneda da vueltas y cae en la cara del resultado (cara = 0°, cruz = 180° mod 360).
+  const spinCoin = (result: 'cara' | 'cruz') => {
+    const el = coinRef.current;
+    const from = coinRotRef.current;
+    const base = from - (((from % 360) + 360) % 360);
+    const to = base + 1080 + (result === 'cruz' ? 180 : 0);
+    coinRotRef.current = to;
+    if (!el) return;
+    el.style.transform = `rotateY(${to}deg)`;
+    el.animate([{ transform: `rotateY(${from}deg)` }, { transform: `rotateY(${to}deg)` }], {
+      duration: 950 / speedRef.current,
+      easing: 'cubic-bezier(.2,.7,.2,1)',
+    });
+  };
+
   const finish = (result: MiniOutcome, summary: string, roundId: string) => {
     const mult = result.mult;
     const won = mult > 0;
     lastWonRef.current = won;
     if (game === 'scratch') scratchStreakRef.current = won ? scratchStreakRef.current + 1 : 0;
+    if (game === 'coinflip') {
+      cruzStreakRef.current = won ? cruzStreakRef.current + 1 : 0;
+      setCruzStreak(cruzStreakRef.current);
+      setCruzHistory((h) => [{ side: cruzSideRef.current, won }, ...h].slice(0, 12));
+    }
     const gross = won ? Math.round(stake * mult) : 0;
     const payoutCents = currency === 'cash' ? gross : 0;
     const coinReward = currency === 'coins' ? gross : 0;
@@ -669,10 +752,12 @@ export const MiniGame: React.FC<MiniGameProps> = ({
         scratchIdleRef.current = window.setTimeout(() => revealAllScratch(), 12000);
       }
     } else if (game === 'coinflip') {
-      const r = flipCoin();
+      const r = flipCoin(side, cruzStreakRef.current);
+      cruzSideRef.current = r.side;
       setOutcome(r.outcome);
       setShown([r.side]);
-      later(900, () => finish(r.outcome, `Cara o cruz · ${side} vs ${r.side} · ${r.outcome.label}`, roundId!));
+      spinCoin(r.side);
+      later(950, () => finish(r.outcome, `Cara o cruz · ${side} vs ${r.side} · ${r.outcome.label}`, roundId!));
     } else if (game === 'fishing') {
       const r = castFishing();
       setOutcome(r.outcome);
@@ -689,6 +774,21 @@ export const MiniGame: React.FC<MiniGameProps> = ({
   };
   playRef.current = play;
 
+  // Cara o cruz: Espacio lanza la moneda (solo si no hay una jugada ni tanda en curso).
+  useEffect(() => {
+    if (game !== 'coinflip') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || e.repeat) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'BUTTON' || t.isContentEditable)) return;
+      if (autoRef.current || isPlaying || busy) return;
+      e.preventDefault();
+      void playRef.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [game, isPlaying, busy]);
+
   // Tanda automática: juega N rondas seguidas (puede detenerse en cualquier momento).
   const startAuto = async (total: number) => {
     if (autoRef.current) return;
@@ -700,7 +800,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
       const started = await playRef.current();
       if (!started || !autoRef.current) break;
       await new Promise<void>((res) => {
-        const t = window.setTimeout(res, (game === 'scratch' && !lastWonRef.current ? 250 : 900) / speedRef.current);
+        const t = window.setTimeout(res, ((game === 'scratch' || game === 'coinflip') && !lastWonRef.current ? 250 : 900) / speedRef.current);
         timersRef.current.push(t);
       });
     }
@@ -1034,39 +1134,217 @@ export const MiniGame: React.FC<MiniGameProps> = ({
     </div>
   );
 
+  const cruzTierNow = cruzTier(cruzStreak);
+  const cruzBusy = isPlaying || busy || autoRunning;
+  const cruzCanPlay = !cruzBusy && canAfford;
+  const cruzTabNow = autoRunning ? 'auto' : cruzTab;
+  const cruzGross = (m: number) => (currency === 'coins' ? formatCoins(Math.round(stake * m)) : formatCreditsLabel(Math.round(stake * m)));
+  const cruzPlay = () => {
+    if (autoRef.current || isPlaying || busy) return;
+    void play();
+  };
+  const cruzStatus =
+    phase === 'result' && outcome
+      ? outcome.mult > 0
+        ? `¡Ganaste ${cruzGross(outcome.mult)}!`
+        : 'Sin premio · vuelve a apostar'
+      : phase === 'playing'
+        ? 'Lanzando…'
+        : canAfford
+          ? 'Elige cara o cruz y lanza'
+          : currency === 'coins'
+            ? 'No tienes suficiente oro'
+            : 'No tienes suficientes créditos';
+  const cruzPicks = (
+    <div className="hcc-picks">
+      {(['cara', 'cruz'] as const).map((s) => (
+        <button
+          key={s}
+          type="button"
+          disabled={cruzBusy}
+          onClick={() => setSide(s)}
+          className={`hcc-pick ${side === s ? 'hcc-pick-on' : ''}`}
+        >
+          <span dangerouslySetInnerHTML={{ __html: s === 'cara' ? CRUZ_ART.PICK_CARA : CRUZ_ART.PICK_CRUZ }} />
+          <span>
+            <span className="hcc-pick-name">{s === 'cara' ? 'Cara' : 'Cruz'}</span>
+            <span className="hcc-pick-sub">{s === 'cara' ? 'Corona Real' : 'Cruz Imperial'}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+  const cruzChips = (
+    <div className="hcc-chips">
+      {stakes.map((s) => (
+        <button
+          key={s}
+          type="button"
+          disabled={cruzBusy}
+          onClick={() => setStake(s)}
+          className={`hcc-chip ${stake === s ? 'hcc-chip-on' : ''}`}
+        >
+          {currency === 'coins' ? (
+            <>
+              <span dangerouslySetInnerHTML={{ __html: CRUZ_ART.CHIP_ORO }} />
+              {s}
+            </>
+          ) : (
+            formatCreditsLabel(s)
+          )}
+        </button>
+      ))}
+    </div>
+  );
+  const cruzIcon = currency === 'coins' ? CRUZ_ART.CHIP_ORO : CRUZ_ART.CREDITOS;
+  const cruzVisual = (
+    <div className="hcc-root">
+      <style>{CRUZ_CSS}</style>
+
+      <div className="hcc-card">
+        <div className="hcc-top">
+          <span>
+            Multiplicador · <b className="hcc-mult">{cruzTierNow.mult}×</b>
+            <i className="hcc-tier">{cruzTierNow.label}</i>
+          </span>
+          <span>
+            Racha <b>{cruzStreak}</b> · 3+ aciertos suben el pago
+          </span>
+        </div>
+
+        <div className="hcc-stage" onClick={cruzPlay} role="button" aria-label="Lanzar moneda">
+          <div className="hcc-coin" ref={coinRef}>
+            <span className="hcc-face hcc-front" dangerouslySetInnerHTML={{ __html: currency === 'coins' ? CRUZ_ART.CARA : CRUZ_ART.CARA_CRED }} />
+            <span className="hcc-face hcc-back" dangerouslySetInnerHTML={{ __html: currency === 'coins' ? CRUZ_ART.CRUZ : CRUZ_ART.CRUZ_CRED }} />
+          </div>
+        </div>
+
+        <p className="hcc-choice">
+          Tu elección: <b>{side === 'cara' ? 'Cara (Corona Real)' : 'Cruz (Cruz Imperial)'}</b>
+        </p>
+        <p className="hcc-hint">
+          {phase === 'playing' ? 'La moneda está en el aire…' : 'Toca la moneda o pulsa Espacio para lanzar'}
+        </p>
+
+        <div className="hcc-history">
+          <span>Últimos giros</span>
+          {cruzHistory.length === 0 ? (
+            <span style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 600 }}>Sin lanzamientos todavía</span>
+          ) : (
+            <span className="hcc-dots">
+              {cruzHistory.map((h, i) => (
+                <span
+                  key={i}
+                  title={h.side === 'cara' ? 'Cara' : 'Cruz'}
+                  className={`hcc-dot ${h.won ? 'hcc-dot-win' : 'hcc-dot-lose'}`}
+                >
+                  {h.won ? '✓' : '✕'}
+                </span>
+              ))}
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="hcc-panel">
+        <div className="hcc-tabs">
+          {(['manual', 'auto'] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              disabled={autoRunning}
+              onClick={() => setCruzTab(t)}
+              className={`hcc-tab ${cruzTabNow === t ? 'hcc-tab-on' : ''}`}
+            >
+              {t === 'manual' ? 'Manual' : 'Automático'}
+            </button>
+          ))}
+        </div>
+
+        <div className="hcc-body">
+          {cruzPicks}
+          <div className="hcc-label">
+            <span>Apuesta</span>
+            <b>
+              Premio: {cruzGross(cruzTierNow.mult)} ({cruzTierNow.mult}×)
+            </b>
+          </div>
+          {cruzChips}
+
+          {cruzTabNow === 'manual' ? (
+            <>
+              <button type="button" className="hcc-main" onClick={cruzPlay} disabled={!cruzCanPlay}>
+                {isPlaying ? '…' : 'Jugar'}
+                {!isPlaying && (
+                  <>
+                    · <span dangerouslySetInnerHTML={{ __html: cruzIcon }} />
+                    {currency === 'coins' ? stake : formatCreditsLabel(stake)}
+                  </>
+                )}
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="hcc-label">
+                <span>Tiradas</span>
+              </div>
+              <div className="hcc-grid3">
+                {([10, 20, 30] as const).map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    disabled={autoRunning}
+                    onClick={() => setCruzAutoCount(n)}
+                    className={`hcc-opt ${cruzAutoCount === n ? 'hcc-opt-on' : ''}`}
+                  >
+                    {n}×
+                  </button>
+                ))}
+              </div>
+              <div className="hcc-label">
+                <span>Velocidad</span>
+              </div>
+              <div className="hcc-grid3">
+                {([1, 1.5, 2] as const).map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => setSpeed(v)}
+                    className={`hcc-opt ${speed === v ? 'hcc-opt-on' : ''}`}
+                  >
+                    x{v}
+                  </button>
+                ))}
+              </div>
+              {autoRunning ? (
+                <button type="button" className="hcc-main" onClick={stopAuto}>
+                  ■ Detener · faltan {autoLeft}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="hcc-main"
+                  onClick={() => void startAuto(cruzAutoCount)}
+                  disabled={!cruzCanPlay}
+                >
+                  ▶ Iniciar automático ({cruzAutoCount}×) ·{' '}
+                  <span dangerouslySetInnerHTML={{ __html: cruzIcon }} />
+                  {currency === 'coins' ? stake : formatCreditsLabel(stake)}
+                </button>
+              )}
+            </>
+          )}
+
+          <p className="hcc-status">{cruzStatus}</p>
+        </div>
+      </div>
+    </div>
+  );
+
   const resultText = outcome ? (outcome.mult > 0 ? `+${outcome.label}` : outcome.label) : '';
   const won = !!outcome && outcome.mult > 0;
 
   const visual = useMemo(() => {
-    if (game === 'coinflip') {
-      const showing = shown[0];
-      return (
-        <div className="flex flex-col items-center gap-4">
-          <div
-            className={`flex h-32 w-32 items-center justify-center rounded-full bg-[radial-gradient(circle,rgba(251,191,36,0.35),transparent_70%)] transition-transform duration-700 ${
-              isPlaying ? 'animate-spin' : ''
-            }`}
-          >
-            <GameSymbol symbol={phase === 'result' && showing ? (showing === 'cara' ? '👑' : '⭐') : '🪙'} size={112} />
-          </div>
-          <div className="flex gap-2">
-            {(['cara', 'cruz'] as const).map((s) => (
-              <button
-                key={s}
-                type="button"
-                disabled={isPlaying}
-                onClick={() => setSide(s)}
-                className={`min-h-[40px] rounded-xl px-5 text-sm font-black cursor-pointer disabled:opacity-50 ${
-                  side === s ? 'bg-[#fbbf24] text-[#2a1b00]' : 'bg-white/10 text-white/80'
-                }`}
-              >
-                {s === 'cara' ? '👑 Cara' : '⭐ Cruz'}
-              </button>
-            ))}
-          </div>
-        </div>
-      );
-    }
     if (game === 'fishing') {
       return (
         <div className="relative flex h-40 w-full items-end justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-[#0c4a6e] to-[#082f49]">
@@ -1180,7 +1458,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
         ))}
       </div>
 
-      {game === 'scratch' ? scratchVisual : (
+      {game === 'scratch' ? scratchVisual : game === 'coinflip' ? cruzVisual : (
       <div
         className="rounded-[24px] border-2 bg-gradient-to-b from-[#1e1b2e] to-[#0b0a14] p-5 shadow-[0_18px_40px_rgba(0,0,0,0.5)]"
         style={{ borderColor: `${def.accent}aa` }}
@@ -1201,7 +1479,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
       </div>
       )}
 
-      {game !== 'scratch' && (<>
+      {game !== 'scratch' && game !== 'coinflip' && (<>
       <button
         type="button"
         onClick={() => void play()}
@@ -1233,7 +1511,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
 
       </>)}
 
-      {game !== 'slots' && game !== 'scratch' && (
+      {game !== 'slots' && game !== 'scratch' && game !== 'coinflip' && (
       <div className="space-y-2.5 rounded-2xl bg-black/30 p-3">
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs font-black text-white">🤖 Jugar automáticamente</p>
