@@ -603,7 +603,6 @@ export const MiniGame: React.FC<MiniGameProps> = ({
         ))}
       </div>
 
-      <img src={`/game-art/${game}.svg`} alt="" className="aspect-[4/3] max-h-72 w-full rounded-[24px] border-2 border-white/10 object-cover shadow-xl" />
       <div
         className="rounded-[24px] border-2 bg-gradient-to-b from-[#1e1b2e] to-[#0b0a14] p-5 shadow-[0_18px_40px_rgba(0,0,0,0.5)]"
         style={{ borderColor: `${def.accent}aa` }}
