@@ -278,8 +278,8 @@ const CRUZ_CSS = `
 .hcc-mult { color: #fcd34d; font-weight: 900; font-variant-numeric: tabular-nums; }
 .hcc-tier { font-style: normal; font-size: 11px; font-weight: 800; color: #fde68a; margin-left: 4px; }
 .hcc-top b { color: #fff; font-weight: 900; }
-.hcc-stage { height: 220px; display: flex; align-items: center; justify-content: center; perspective: 900px; cursor: pointer; user-select: none; }
-.hcc-coin { position: relative; width: 196px; height: 196px; transform-style: preserve-3d; filter: drop-shadow(0 16px 22px rgba(0,0,0,.55)); }
+.hcc-stage { height: 220px; display: flex; align-items: center; justify-content: center; perspective: 900px; cursor: pointer; user-select: none; filter: drop-shadow(0 16px 22px rgba(0,0,0,.55)); }
+.hcc-coin { position: relative; width: 196px; height: 196px; transform-style: preserve-3d; }
 .hcc-face { position: absolute; inset: 0; border-radius: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .hcc-face svg { width: 100%; height: 100%; display: block; }
 .hcc-back { transform: rotateY(180deg); }
