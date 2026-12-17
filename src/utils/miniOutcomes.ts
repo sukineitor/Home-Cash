@@ -174,23 +174,3 @@ export function flipCoin(
   const mult = won ? tier.mult : 0;
   return { side, won, outcome: { mult, label: won ? `Acertaste · ${tier.mult}×` : 'Fallaste' } };
 }
-
-// --- Cofres: elige uno de 5, cada uno esconde un premio ---
-export const CHEST_PRIZES = [
-  { mult: 0, w: 52 },
-  { mult: 0.5, w: 25 },
-  { mult: 2, w: 14 },
-  { mult: 5, w: 8 },
-  { mult: 25, w: 0.5 },
-];
-
-export function openChest(rnd = Math.random): { prizes: number[]; picked: number; outcome: MiniOutcome } {
-  const prizes = Array.from({ length: 5 }, () => pick(CHEST_PRIZES, rnd).mult);
-  const picked = Math.floor(rnd() * 5);
-  const mult = prizes[picked];
-  return {
-    prizes,
-    picked,
-    outcome: { mult, label: mult > 0 ? `${mult}× ganado` : 'Cofre vacío' },
-  };
-}

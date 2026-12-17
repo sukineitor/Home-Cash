@@ -6,7 +6,6 @@ import { UserAccount } from '../types';
 import { sound } from '../utils/sound';
 import { formatCoins, formatCreditsLabel } from '../utils/storage';
 import {
-  CHEST_PRIZES,
   MiniGameId,
   MiniOutcome,
   SLOT_SYMBOLS,
@@ -15,7 +14,6 @@ import {
   CRUZ_TIERS,
   cruzTier,
   flipCoin,
-  openChest,
   TICKET_SYMBOLS,
   TicketSym,
   scratchTicket,
@@ -24,6 +22,7 @@ import {
 import { RASCA_ART } from './rascaArt';
 import { CRUZ_ART } from './cruzArt';
 import { PescaDoradaGame, FISH_SPECIES } from './pesca/PescaDoradaGame';
+import { CofresGame } from './cofres/CofresGame';
 import { WinCelebration, WinCelebrationData } from './WinCelebration';
 
 type Currency = 'coins' | 'cash';
@@ -493,13 +492,17 @@ const MiniGuide: React.FC<{ game: MiniGameId; stake: number; currency: Currency 
     ];
     footer = example(FISH_SPECIES[7].multiplier, 'sale el Koi Imperial Mítico');
   } else {
-    const total = CHEST_PRIZES.reduce((a, c) => a + c.w, 0);
     title = 'Cofres';
-    steps = ['Elige cuánto apostar.', 'Abre uno de los 5 cofres.', 'Cada cofre esconde un premio distinto.'];
-    rows = [...CHEST_PRIZES]
-      .sort((a, b) => b.mult - a.mult)
-      .map((c) => row(c.mult > 0 ? `Premio ${c.mult}×` : 'Vacío', c.mult > 0 ? `+${c.mult}×` : '0×', `prob. ${pct(c.w, total)}`));
-    footer = example(CHEST_PRIZES[3].mult, 'el cofre tiene premio 5×');
+    steps = ['Elige cuánto apostar y si hay 1 o 2 tesoros.', 'Elige uno de los 5 cofres.', 'Si el cofre tiene tesoro, cobras su premio.'];
+    rows = [
+      row('1 tesoro · Bolsa', '3.3×', 'prob. 11.6%'),
+      row('1 tesoro · Gemas', '5×', 'prob. 6%'),
+      row('1 tesoro · Real', '10×', 'prob. 2.4%'),
+      row('2 tesoros · Bolsa', '1.8×', 'prob. 24.8%'),
+      row('2 tesoros · Gemas', '2.7×', 'prob. 11.2%'),
+      row('2 tesoros · Real', '4.5×', 'prob. 4%'),
+    ];
+    footer = example(10, 'con 1 tesoro sale el Tesoro Real');
   }
 
   return (
@@ -535,7 +538,6 @@ export const MiniGame: React.FC<MiniGameProps> = ({
   const [outcome, setOutcome] = useState<MiniOutcome | null>(null);
   const [shown, setShown] = useState<string[]>([]);
   const [revealed, setRevealed] = useState(0);
-  const [chestData, setChestData] = useState<{ prizes: number[]; picked: number } | null>(null);
   const [celebration, setCelebration] = useState<WinCelebrationData | null>(null);
   const [showGuide, setShowGuide] = useState(false);
   const [autoPick, setAutoPick] = useState(false);
@@ -756,11 +758,6 @@ export const MiniGame: React.FC<MiniGameProps> = ({
       setShown([r.side]);
       spinCoin(r.side);
       later(950, () => finish(r.outcome, `Cara o cruz · ${side} vs ${r.side} · ${r.outcome.label}`, roundId!));
-    } else {
-      const r = openChest();
-      setOutcome(r.outcome);
-      setChestData({ prizes: r.prizes, picked: r.picked });
-      later(900, () => finish(r.outcome, `Cofres · ${r.outcome.label}`, roundId!));
     }
     await roundDone;
     return true;
@@ -1337,43 +1334,18 @@ export const MiniGame: React.FC<MiniGameProps> = ({
   const resultText = outcome ? (outcome.mult > 0 ? `+${outcome.label}` : outcome.label) : '';
   const won = !!outcome && outcome.mult > 0;
 
-  const visual = useMemo(() => {
-    // chest
+  if (game === 'chest') {
     return (
-      <div className="grid grid-cols-5 gap-2">
-        {CHEST_PRIZES.map((_, i) => {
-          const open = phase === 'result' && chestData;
-          const prize = open ? chestData!.prizes[i] : null;
-          const isPicked = open && chestData!.picked === i;
-          return (
-            <div
-              key={i}
-              className={`flex aspect-square flex-col items-center justify-center rounded-xl border-2 text-lg font-black transition-all ${
-                isPicked
-                  ? 'border-[#fde68a] bg-gradient-to-b from-[#fde68a]/30 to-[#fb923c]/40 text-[#fff7cf] scale-110 shadow-[0_0_18px_rgba(251,191,36,0.6)]'
-                  : open
-                    ? 'border-white/10 bg-black/40 text-white/40'
-                    : 'border-[#fb923c]/60 bg-gradient-to-b from-[#9a3412] to-[#431407] shadow-[0_6px_12px_rgba(0,0,0,0.5)]'
-              }`}
-            >
-              {open ? (
-                prize! > 0 ? (
-                  <>
-                    <GameSymbol symbol="🪙" size={34} />
-                    <span className="text-xs">{prize}×</span>
-                  </>
-                ) : (
-                  <span>✖</span>
-                )
-              ) : (
-                <GameSymbol symbol="🧰" size={50} />
-              )}
-            </div>
-          );
-        })}
-      </div>
+      <CofresGame
+        user={user}
+        onStartRound={onStartRound}
+        onSettleRound={onSettleRound}
+        onGoBack={onGoBack}
+        onGoWallet={onGoWallet}
+        onToast={onToast}
+      />
     );
-  }, [game, shown, revealed, phase, side, chestData, isPlaying]);
+  }
 
   if (game === 'fishing') {
     return (
@@ -1455,7 +1427,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
         className="rounded-[24px] border-2 bg-gradient-to-b from-[#1e1b2e] to-[#0b0a14] p-5 shadow-[0_18px_40px_rgba(0,0,0,0.5)]"
         style={{ borderColor: `${def.accent}aa` }}
       >
-        <div className="flex min-h-[170px] items-center justify-center">{game === 'slots' ? slotsVisual : visual}</div>
+        <div className="flex min-h-[170px] items-center justify-center">{slotsVisual}</div>
         <div className="mt-4 flex h-8 items-center justify-center">
           {phase === 'result' && outcome && (
             <span
