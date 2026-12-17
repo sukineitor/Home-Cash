@@ -99,6 +99,7 @@ export function generatePlayerId(seed: string): string {
 
 export function hydrateUserAccount(u: Partial<UserAccount>, username = ''): UserAccount {
   return {
+    ...(u.uid ? { uid: u.uid } : {}),
     playerId: u.playerId || generatePlayerId(username || u.hash || String(u.created || Math.random())),
     hash: u.hash || '',
     balance: Math.max(0, Math.floor(Number(u.balance || 0))),
