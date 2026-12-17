@@ -48,7 +48,7 @@ const DiceBetGameView = lazy(() => import('./components/DiceBetGameView').then((
 const GameView = lazy(() => import('./components/GameView').then((m) => ({ default: m.GameView })));
 const ShopScreen = lazy(() => import('./components/ShopScreen').then((m) => ({ default: m.ShopScreen })));
 const TaiwanBingoView = lazy(() => import('./components/TaiwanBingoView').then((m) => ({ default: m.TaiwanBingoView })));
-const WheelBetView = lazy(() => import('./components/WheelBetView').then((m) => ({ default: m.WheelBetView })));
+const RuedaImperialGame = lazy(() => import('./components/rueda/RuedaImperialGame').then((m) => ({ default: m.RuedaImperialGame })));
 import { CreditIcon } from './components/CreditIcon';
 import { FriendsScreen } from './components/FriendsScreen';
 import { LoadingSplash } from './components/LoadingSplash';
@@ -2627,11 +2627,8 @@ export default function App() {
             )}
 
             {screen === 'rueda' && (
-              <WheelBetView
+              <RuedaImperialGame
                 user={currentUser}
-                username={effectiveUsername}
-                communityNames={communityNames}
-                isCloudMode={isCloudMode}
                 onGoBack={() => setScreen('home')}
                 onGoWallet={() => setScreen('wallet')}
                 onStartRound={(p) => handleStartArcadeRound('wheel', p)}
