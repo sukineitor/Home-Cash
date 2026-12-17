@@ -520,7 +520,7 @@ var CHEST_PRIZE_TIERS = [
 		name: "Cofre de Gemas",
 		rarityLabel: "Raro",
 		oneChestRange: "6×",
-		twoChestRange: "2×",
+		twoChestRange: "3×",
 		description: "Gemas talladas de alto valor custodiadas bajo llave.",
 		colorClass: "text-sky-300"
 	},
@@ -529,7 +529,7 @@ var CHEST_PRIZE_TIERS = [
 		name: "Tesoro Real",
 		rarityLabel: "Legendario",
 		oneChestRange: "9×",
-		twoChestRange: "5×",
+		twoChestRange: "4×",
 		description: "La reliquia suprema de la bóveda con premio máximo.",
 		colorClass: "text-amber-300"
 	}
@@ -589,12 +589,12 @@ function rollTreasurePayload(treasureCount, currency) {
 	};
 	if (r < .9) return {
 		tier: "gemas",
-		multiplier: 2,
+		multiplier: 3,
 		label: "Cofre de Gemas"
 	};
 	return {
 		tier: "corona",
-		multiplier: 5,
+		multiplier: 4,
 		label: "Tesoro Real"
 	};
 }
@@ -2021,7 +2021,7 @@ var ChestVaultStage = ({ currency, treasureCount, phase, roundKey, chests, openi
 						disabled: !canSwitchTreasureCount,
 						onClick: () => onSelectTreasureCount(2),
 						className: `px-3 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer disabled:opacity-55 whitespace-nowrap ${treasureCount === 2 ? isOro ? "bg-amber-400/25 text-amber-200 border border-amber-300/45" : "bg-sky-400/25 text-sky-200 border border-sky-300/45" : "text-slate-400 hover:text-slate-200 border border-transparent"}`,
-						children: "2 Tesoros · 5×"
+						children: "2 Tesoros · 4×"
 					})]
 				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "text-xs font-medium text-slate-300/90",
@@ -2408,7 +2408,7 @@ var ChestRulesModal = ({ open, currency, onClose }) => {
 							" hay más probabilidades de acertar (hasta ",
 							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: "font-mono text-amber-200",
-								children: "5×"
+								children: "4×"
 							}),
 							"); con",
 							" ",
