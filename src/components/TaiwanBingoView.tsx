@@ -91,7 +91,7 @@ const PINBALL_HOLES: HoleDef[] = [
 ];
 
 const COIN_STAKES = [20, 50, 100, 200, 500];
-const CASH_STAKES = [10, 20, 50, 100, 200]; // 1, 2, 5, 10, 20 Cr (integer)
+const CASH_STAKES = [50, 100, 200]; // 5, 10, 20 Cr (integer)
 
 function generateInitialSlots(): Record<FruitDef['id'], number> {
   const base: Record<FruitDef['id'], number> = {

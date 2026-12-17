@@ -55,7 +55,7 @@ const CLAW_PRIZES: ClawPrize[] = [
 ];
 
 const COIN_STAKES = [10, 25, 50, 100];
-const CASH_STAKES_CENTS = [10, 20, 50, 100, 200, 500];
+const CASH_STAKES_CENTS = [50, 100, 200, 500];
 
 // Probabilidad de agarre cuando la garra está alineada con el premio.
 const WIN_CHANCE = { normal: 0.28, major: 0.07 };

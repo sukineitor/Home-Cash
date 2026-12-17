@@ -500,8 +500,6 @@ var BET_OPTIONS = [
 ];
 // Créditos se guardan en unidades: 10 unidades = 1 Cr. La apuesta debe ser múltiplo de 10.
 var CREDIT_BET_OPTIONS = [
-	10,
-	20,
 	50,
 	100
 ];

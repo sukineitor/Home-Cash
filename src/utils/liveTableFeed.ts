@@ -40,7 +40,7 @@ const BOT_NAMES = [
 ];
 
 // Strictly integer Credits (10 cents = 1 Cr -> 1, 2, 5, 10, 20, 50 Cr) and integer Coins
-const BOT_CASH_CENTS = [10, 20, 50, 100, 200, 500];
+const BOT_CASH_CENTS = [50, 100, 200, 500];
 const BOT_COIN_STAKES = [20, 50, 100, 150, 250, 500];
 
 function randInt(min: number, max: number): number {

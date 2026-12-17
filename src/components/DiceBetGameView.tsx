@@ -59,7 +59,7 @@ const DICE_OPTIONS: DiceOption[] = [
 ];
 
 const COIN_STAKES = [20, 50, 100, 200, 500];
-const CASH_STAKES = [10, 20, 50, 100, 200]; // 1, 2, 5, 10, 20 Cr
+const CASH_STAKES = [50, 100, 200]; // 5, 10, 20 Cr
 
 const PIP_POSITIONS: Record<number, Array<[number, number]>> = {
   1: [[50, 50]],
@@ -182,7 +182,7 @@ export const DiceBetGameView: React.FC<DiceBetGameViewProps> = ({
 }) => {
   const [betKind, setBetKind] = useState<'coins' | 'cash'>('coins');
   const [coinStake, setCoinStake] = useState<number>(50);
-  const [cashStake, setCashStake] = useState<number>(20); // 2 Cr
+  const [cashStake, setCashStake] = useState<number>(50); // 5 Cr
   const [selectedBet, setSelectedBet] = useState<DiceBetId>('high');
 
   const [die1, setDie1] = useState<number>(5);
