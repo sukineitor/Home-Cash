@@ -1,6 +1,7 @@
 import { GameSymbol } from './GameSymbol';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Flame, RotateCw, Zap } from 'lucide-react';
+import { IMPERIUM_ART } from './imperiumArt';
 import { UserAccount } from '../types';
 import { sound } from '../utils/sound';
 import { formatCoins, formatCreditsLabel } from '../utils/storage';
@@ -265,6 +266,23 @@ const ScratchCell: React.FC<{
   );
 };
 
+// Cada símbolo del tragamonedas usa su ilustración del diseño Imperium.
+const SLOT_ART_BY_ID: Record<string, string> = {
+  siete: 'Siete Imperial VII',
+  diamante: 'Águila Imperial Wild',
+  cereza: 'Corona de Laurel Bonus',
+  campana: 'Casco de Centurión',
+  estrella: 'Aureus de Oro',
+};
+
+const ImpSymbol: React.FC<{ emoji: string }> = ({ emoji }) => {
+  const id = SLOT_SYMBOLS.find((x) => x.emoji === emoji)?.id;
+  const name = id ? SLOT_ART_BY_ID[id] : undefined;
+  const svg = name ? IMPERIUM_ART[name] : undefined;
+  if (!svg) return <GameSymbol symbol={emoji} size={64} />;
+  return <span className="hcs-art" dangerouslySetInnerHTML={{ __html: svg }} />;
+};
+
 const SLOT_CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Lobster&display=swap');
 .hcs-root{--cell-h:84px;width:100%;max-width:560px;margin:0 auto;color:#f7eedd;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif}
@@ -315,6 +333,14 @@ const SLOT_CSS = `
 .hcs-spin:hover:not(:disabled){filter:brightness(1.1)}
 .hcs-spin:active:not(:disabled){transform:scale(.98)}
 .hcs-spin:disabled{opacity:.5;cursor:not-allowed}
+.hcs-art{display:flex;width:90%;height:90%;align-items:center;justify-content:center}
+.hcs-art svg{width:100%;height:100%;filter:drop-shadow(0 3px 4px rgba(40,15,0,.55))}
+.hcs-actions{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hcs-act{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 10px;border-radius:10px;border:1px solid #804810;background:#241106;color:#f3dfb8;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
+.hcs-act:hover:not(:disabled){background:#361b0a;color:#fff}
+.hcs-act:disabled{opacity:.5;cursor:not-allowed}
+.hcs-act-on{background:linear-gradient(#166534,#0d3d20);border-color:#4ade80;color:#bbf7d0}
+.hcs-picker{margin-top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .hcs-status{margin:10px 0 0;text-align:center;font-size:12px;font-weight:600;color:#d8be98;min-height:1.2em}
 `;
 
@@ -431,6 +457,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
   const [fishName, setFishName] = useState<string>('');
   const [celebration, setCelebration] = useState<WinCelebrationData | null>(null);
   const [showGuide, setShowGuide] = useState(false);
+  const [autoPick, setAutoPick] = useState(false);
   const [speed, setSpeed] = useState<1 | 1.5 | 2>(1);
   const [autoRunning, setAutoRunning] = useState(false);
   const [autoLeft, setAutoLeft] = useState(0);
@@ -731,15 +758,15 @@ export const MiniGame: React.FC<MiniGameProps> = ({
 
       <div className="hcs-tiles">
         <div className="hcs-tile">
-          <div className="hcs-tile-l">Gran 7️⃣</div>
+          <div className="hcs-tile-l">Gran · VII</div>
           <div className="hcs-tile-v" style={{ color: '#fde07a' }}>{potLabel(SLOT_TRIPLE_TABLE.siete)}</div>
         </div>
         <div className="hcs-tile">
-          <div className="hcs-tile-l">Mayor 💎</div>
+          <div className="hcs-tile-l">Mayor · Águila</div>
           <div className="hcs-tile-v" style={{ color: '#f5c26b' }}>{potLabel(SLOT_TRIPLE_TABLE.diamante)}</div>
         </div>
         <div className="hcs-tile">
-          <div className="hcs-tile-l">Menor 🍒</div>
+          <div className="hcs-tile-l">Menor · Corona</div>
           <div className="hcs-tile-v" style={{ color: '#e8c68b' }}>{potLabel(SLOT_TRIPLE_TABLE.cereza)}</div>
         </div>
       </div>
@@ -765,7 +792,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
                     <div className="hcs-strip">
                       {[...SLOT_SYMBOLS, ...SLOT_SYMBOLS].map((sym, k) => (
                         <div key={k} className="flex w-full items-center justify-center" style={{ height: 'var(--cell-h)' }}>
-                          <GameSymbol symbol={sym.emoji} size={70} />
+                          <ImpSymbol emoji={sym.emoji} />
                         </div>
                       ))}
                     </div>
@@ -774,7 +801,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
                       key={`${i}-${revealed > i ? 'stop' : 'idle'}`}
                       className={`hcs-cell ${slotsWon ? 'hcs-cell-win' : ''} ${revealed > i ? 'hcs-cell-stop' : ''}`}
                     >
-                      <GameSymbol symbol={shown[i] ?? '7️⃣'} size={70} />
+                      <ImpSymbol emoji={shown[i] ?? SLOT_SYMBOLS[4].emoji} />
                     </div>
                   )}
                 </div>
@@ -823,6 +850,54 @@ export const MiniGame: React.FC<MiniGameProps> = ({
         >
           {isPlaying ? 'GIRANDO…' : 'GIRAR'}
         </button>
+        <div className="hcs-actions">
+          <button
+            type="button"
+            className="hcs-act"
+            disabled={isPlaying || autoRunning}
+            onClick={() => setStake(stakes[stakes.length - 1])}
+          >
+            <Flame className="h-4 w-4" />
+            Apuesta Máx.
+          </button>
+          <button
+            type="button"
+            className={`hcs-act ${autoRunning || autoPick ? 'hcs-act-on' : ''}`}
+            onClick={() => {
+              if (autoRunning) stopAuto();
+              else setAutoPick((v) => !v);
+            }}
+          >
+            <RotateCw className="h-4 w-4" />
+            {autoRunning ? `Detener · ${autoLeft}` : 'Auto'}
+          </button>
+          <button
+            type="button"
+            className={`hcs-act ${speed !== 1 ? 'hcs-act-on' : ''}`}
+            onClick={() => setSpeed(speed === 1 ? 1.5 : speed === 1.5 ? 2 : 1)}
+          >
+            <Zap className="h-4 w-4" />
+            Turbo x{speed}
+          </button>
+        </div>
+        {autoPick && !autoRunning && (
+          <div className="hcs-picker">
+            {[10, 20, 30].map((n) => (
+              <button
+                key={n}
+                type="button"
+                className="hcs-act"
+                disabled={!canAfford || isPlaying || busy}
+                onClick={() => {
+                  setAutoPick(false);
+                  void startAuto(n);
+                }}
+              >
+                {n} giros
+              </button>
+            ))}
+          </div>
+        )}
         <p className="hcs-status">{slotsStatus}</p>
       </div>
     </div>
@@ -1022,6 +1097,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
         ))}
       </div>
 
+      {game !== 'slots' && (
       <div className="space-y-2.5 rounded-2xl bg-black/30 p-3">
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs font-black text-white">🤖 Jugar automáticamente</p>
@@ -1068,6 +1144,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
           </div>
         </div>
       </div>
+      )}
 
       {!canAfford && (
         <button
