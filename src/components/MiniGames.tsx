@@ -308,79 +308,125 @@ export const MiniGame: React.FC<MiniGameProps> = ({
     }
   };
 
+  const slotsWon = phase === 'result' && !!outcome && outcome.mult > 0;
+  const bulbRow = (n: number, key: string, vertical = false) => (
+    <div className={`flex ${vertical ? 'h-full flex-col justify-between' : 'w-full justify-between px-8'}`}>
+      {Array.from({ length: n }).map((_, k) => (
+        <span
+          key={`${key}${k}`}
+          className="block h-2.5 w-2.5 shrink-0 rounded-full"
+          style={{
+            background: 'radial-gradient(circle at 35% 35%, #ffffff 0%, #fef08a 45%, #d97706 100%)',
+            boxShadow: '0 0 8px 2px rgba(253,224,71,0.85)',
+            animation: `hcBulb ${slotsWon ? 0.25 : 1.2}s ease-in-out infinite`,
+            animationDelay: `${(k % 3) * 0.3}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
   const slotsVisual = (
     <div className="flex w-full flex-col items-center gap-3">
       <style>{`
         @keyframes hcReel { from { transform: translateY(0); } to { transform: translateY(-50%); } }
-        @keyframes hcBulb { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+        @keyframes hcBulb { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        @keyframes hcStop { 0% { transform: translateY(-16px); opacity: 0.3; } 60% { transform: translateY(5px); opacity: 1; } 100% { transform: translateY(0); } }
       `}</style>
-      <div className="relative w-full max-w-[300px] rounded-[28px] border-[3px] border-[#fcd34d] bg-gradient-to-b from-[#fde68a] via-[#b45309] to-[#78350f] p-3 shadow-[0_12px_30px_rgba(0,0,0,0.6),inset_0_2px_6px_rgba(255,255,255,0.4)]">
-        <div className="flex justify-between px-2 pb-1">
-          {Array.from({ length: 8 }).map((_, k) => (
-            <span
-              key={k}
-              className="h-2 w-2 rounded-full bg-[#fef3c7] shadow-[0_0_6px_#fde68a]"
-              style={{ animation: 'hcBulb 0.9s steps(2) infinite', animationDelay: `${(k % 2) * 0.45}s` }}
-            />
-          ))}
-        </div>
-        <div className="flex justify-center gap-3 pb-2 text-[22px] leading-none">
-          <span style={{ color: '#f87171' }}>♦</span>
-          <span style={{ color: '#f8fafc' }}>♣</span>
-          <span style={{ color: '#f87171' }}>♥</span>
-          <span style={{ color: '#f8fafc' }}>♠</span>
-        </div>
-        <div className="rounded-2xl border-2 border-[#fde68a] bg-[#1c1917] p-2 shadow-[inset_0_4px_12px_rgba(0,0,0,0.8)]">
-          <div className="flex gap-1.5 rounded-xl bg-gradient-to-b from-[#9ca3af] via-[#f8fafc] to-[#9ca3af] p-1.5">
-            {[0, 1, 2].map((i) => {
-              const spinning = isPlaying && revealed <= i;
-              return (
-                <div
-                  key={i}
-                  className="relative h-[84px] flex-1 overflow-hidden rounded-md bg-gradient-to-b from-white via-[#f8fafc] to-[#e2e8f0] shadow-[inset_0_6px_10px_rgba(0,0,0,0.25),inset_0_-6px_10px_rgba(0,0,0,0.25)]"
-                >
-                  {spinning ? (
-                    <div
-                      className="absolute inset-x-0 top-0 flex flex-col items-center"
-                      style={{ animation: 'hcReel 0.3s linear infinite' }}
-                    >
-                      {[...SLOT_SYMBOLS, ...SLOT_SYMBOLS].map((sym, k) => (
-                        <div key={k} className="flex h-[84px] w-full items-center justify-center">
-                          <GameSymbol symbol={sym.emoji} size={52} />
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center">
-                      <GameSymbol symbol={shown[i] ?? '7️⃣'} size={56} />
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-        <div className="mt-2 text-center font-display text-[26px] font-black italic leading-none tracking-wider text-transparent bg-clip-text bg-gradient-to-b from-[#fef9c3] via-[#facc15] to-[#b45309] drop-shadow-[0_2px_0_#451a03]">
-          SLOTS
-        </div>
-      </div>
       <button
         type="button"
         onClick={() => {
           if (!isPlaying && !busy) void play();
         }}
         disabled={isPlaying || busy}
-        className="flex flex-col items-center gap-1 text-xs font-black text-white/80 cursor-pointer disabled:cursor-default disabled:opacity-60"
+        aria-label="Girar la máquina"
+        className="group block w-full max-w-[340px] cursor-pointer select-none transition-transform duration-150 active:scale-[0.97] disabled:cursor-default"
+        style={{ perspective: '900px' }}
       >
-        <span className="relative block h-12 w-5">
-          <span className="absolute left-1/2 top-0 bottom-0 w-1.5 -translate-x-1/2 rounded-full bg-gradient-to-r from-[#d1d5db] via-white to-[#9ca3af]" />
-          <span
-            className="absolute left-1/2 h-5 w-5 -translate-x-1/2 rounded-full bg-gradient-to-b from-[#fca5a5] via-[#e11d48] to-[#7f1d1d] shadow-[0_4px_8px_rgba(0,0,0,0.5)] transition-[top] duration-500 ease-in"
-            style={{ top: isPlaying ? 28 : 0 }}
-          />
-        </span>
-        {isPlaying ? 'Girando…' : 'Tira la palanca'}
+        <div style={{ transform: 'rotateX(8deg)', transformStyle: 'preserve-3d' }}>
+          {/* Arco superior con el rótulo */}
+          <div className="relative mx-auto flex h-[96px] w-[86%] items-end justify-center rounded-t-[130px] border-[4px] border-b-0 border-[#fcd34d] bg-gradient-to-b from-[#fef3c7] via-[#d97706] to-[#7c2d12] pb-2 shadow-[inset_0_8px_14px_rgba(255,255,255,0.45),0_-6px_16px_rgba(253,224,71,0.25)]">
+            <div className="absolute -top-2.5 left-4 right-4">{bulbRow(7, 'top')}</div>
+            <span
+              className="font-display text-[44px] font-black italic leading-none"
+              style={{
+                background: 'linear-gradient(180deg,#fffbeb 0%,#fde047 40%,#b45309 100%)',
+                WebkitBackgroundClip: 'text',
+                backgroundClip: 'text',
+                color: 'transparent',
+                filter: 'drop-shadow(0 3px 0 #451a03) drop-shadow(0 0 10px rgba(253,224,71,0.5))',
+              }}
+            >
+              SLOTS
+            </span>
+          </div>
+
+          {/* Cuerpo dorado con focos laterales */}
+          <div className="relative flex gap-2 rounded-[26px] border-[4px] border-[#fcd34d] bg-gradient-to-r from-[#92400e] via-[#fbbf24] to-[#92400e] p-2.5 shadow-[0_26px_44px_rgba(0,0,0,0.75),inset_0_2px_0_rgba(255,255,255,0.4)]">
+            <div className="w-3 py-2">{bulbRow(9, 'l', true)}</div>
+            <div className="flex-1 space-y-3 rounded-2xl bg-gradient-to-b from-[#7c2d12] via-[#450a0a] to-[#7c2d12] p-3">
+              {/* Ventana de carretes */}
+              <div
+                className={`rounded-xl border-[3px] border-[#fde68a] bg-[#0a0306] p-2 shadow-[inset_0_8px_20px_rgba(0,0,0,0.95)] transition-shadow duration-300 ${
+                  slotsWon ? 'shadow-[0_0_28px_rgba(253,224,71,0.95)]' : ''
+                }`}
+              >
+                <div className="flex gap-2">
+                  {[0, 1, 2].map((i) => {
+                    const spinning = isPlaying && revealed <= i;
+                    return (
+                      <div
+                        key={i}
+                        className="relative h-[104px] flex-1 overflow-hidden rounded-lg"
+                        style={{
+                          background:
+                            'linear-gradient(180deg,#fef3c7 0%,#fbbf24 22%,#d97706 50%,#fbbf24 78%,#fef3c7 100%)',
+                          boxShadow:
+                            'inset 0 12px 14px -6px rgba(0,0,0,0.8), inset 0 -12px 14px -6px rgba(0,0,0,0.8)',
+                        }}
+                      >
+                        {spinning ? (
+                          <div
+                            className="absolute inset-x-0 top-0 flex flex-col items-center"
+                            style={{ animation: 'hcReel 0.28s linear infinite', filter: 'blur(1.5px)' }}
+                          >
+                            {[...SLOT_SYMBOLS, ...SLOT_SYMBOLS].map((sym, k) => (
+                              <div key={k} className="flex h-[104px] w-full items-center justify-center">
+                                <GameSymbol symbol={sym.emoji} size={64} />
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div
+                            className="flex h-full w-full items-center justify-center"
+                            style={{ animation: revealed > i ? 'hcStop 0.4s ease-out' : undefined }}
+                          >
+                            <GameSymbol symbol={shown[i] ?? '7️⃣'} size={68} />
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Placa de JACKPOT */}
+              <div className="rounded-xl border-2 border-[#fde68a]/70 bg-[#0a0306] py-1.5 text-center shadow-[inset_0_2px_8px_rgba(0,0,0,0.9)]">
+                <span
+                  className="font-display text-[20px] font-black tracking-[0.25em]"
+                  style={{ color: '#fde047', textShadow: '0 0 10px rgba(253,224,71,0.8)' }}
+                >
+                  JACKPOT
+                </span>
+              </div>
+            </div>
+            <div className="w-3 py-2">{bulbRow(9, 'r', true)}</div>
+          </div>
+
+          {/* Base */}
+          <div className="mx-auto h-5 w-[92%] rounded-b-2xl bg-gradient-to-b from-[#78350f] to-[#1c0a02] shadow-[0_18px_26px_rgba(0,0,0,0.85)]" />
+        </div>
       </button>
+      <p className="text-xs font-bold text-white/70">{isPlaying ? 'Girando…' : 'Toca la máquina para girar'}</p>
     </div>
   );
 
