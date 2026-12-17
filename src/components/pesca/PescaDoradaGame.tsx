@@ -2,6 +2,7 @@
 // Pesca Dorada: diseño de referencia integrado en Home Cash.
 // La lógica visual (escena en canvas, consola y colección) viene del diseño; la
 // economía (saldos, apuestas y pagos) la maneja Home Cash con las mismas rutas que el resto de minijuegos.
+import { winRateFor } from '../../utils/odds';
 import * as import_react from 'react';
 import * as import_jsx_runtime from 'react/jsx-runtime';
 import { createLucideIcon } from 'lucide-react';
@@ -527,17 +528,19 @@ var DEFAULT_FISHING_STATE = {
 	history: [],
 	stats: { ...DEFAULT_FISHING_STATS }
 };
-function rollFishingOutcome() {
-	let randomVal = Math.random();
-	if (typeof window !== "undefined" && window.crypto?.getRandomValues) {
-		const arr = /* @__PURE__ */ new Uint32Array(1);
-		window.crypto.getRandomValues(arr);
-		randomVal = arr[0] / 4294967296;
-	}
-	const totalWeight = 50 + FISH_SPECIES.reduce((sum, sp) => sum + sp.weight, 0);
-	let cursor = randomVal * totalWeight;
-	if (cursor < 50) return "bota";
-	cursor -= 50;
+function rollFishingOutcome(currency) {
+	// Primero se decide si hay premio (oro: alta probabilidad; créditos: 40%); si no, sale la bota.
+	const unit = () => {
+		if (typeof window !== "undefined" && window.crypto?.getRandomValues) {
+			const arr = /* @__PURE__ */ new Uint32Array(1);
+			window.crypto.getRandomValues(arr);
+			return arr[0] / 4294967296;
+		}
+		return Math.random();
+	};
+	if (unit() >= winRateFor(currency)) return "bota";
+	const totalWeight = FISH_SPECIES.reduce((sum, sp) => sum + sp.weight, 0);
+	let cursor = unit() * totalWeight;
 	for (const sp of FISH_SPECIES) {
 		if (cursor < sp.weight) return sp.id;
 		cursor -= sp.weight;
@@ -4143,7 +4146,7 @@ export function PescaDoradaGame(props: PescaDoradaProps) {
 			stopAutoPlay();
 			return false;
 		}
-		const outcomeId = rollFishingOutcome();
+		const outcomeId = rollFishingOutcome(cur.currency);
 		const isNewDiscovery = outcomeId !== "bota" && (cur.discovered[outcomeId] ?? 0) === 0;
 		const summary = outcomeId === "bota" ? "Pesca Dorada · sin premio" : `Pesca Dorada · ${SPECIES_MAP[outcomeId].name}`;
 		pendingCastRef.current = true;

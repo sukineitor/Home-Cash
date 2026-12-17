@@ -1,6 +1,7 @@
 // @ts-nocheck
 // Cofres: diseño de referencia integrado en Home Cash.
 // La escena y las animaciones vienen del diseño; saldos, apuestas y pagos los maneja Home Cash.
+import { winRateFor } from '../../utils/odds';
 import * as import_react from 'react';
 import * as import_jsx_runtime from 'react/jsx-runtime';
 import { createLucideIcon } from 'lucide-react';
@@ -562,6 +563,17 @@ function secureRandom() {
 		return arr[0] / 4294967296;
 	}
 	return Math.random();
+}
+// Al elegir un cofre se decide si gana (oro: alta probabilidad; créditos: 40%).
+// Si gana, el cofre elegido tiene premio; si no, está vacío. Se intercambian contenidos.
+function gateChestRound(slots, currency, idx) {
+	const wantWin = secureRandom() < winRateFor(currency);
+	if ((slots[idx].tier !== "vacio") === wantWin) return slots;
+	const candidates = slots.map((_, i) => i).filter((i) => i !== idx && (slots[i].tier !== "vacio") === wantWin);
+	if (candidates.length === 0) return slots;
+	const j = candidates[Math.floor(secureRandom() * candidates.length)];
+	const content = (c) => ({ tier: c.tier, multiplier: c.multiplier, label: c.label });
+	return slots.map((c, i) => i === idx ? { ...c, ...content(slots[j]) } : i === j ? { ...c, ...content(slots[idx]) } : c);
 }
 function rollTreasurePayload(treasureCount, currency) {
 	const r = secureRandom();
@@ -2716,9 +2728,10 @@ export function CofresGame(props: CofresGameProps) {
 	* payout resolution, and secondary reveal of the other 4 chests.
 	*/
 	const openChestAtIndex = import_react.useCallback((idx, roundSlots, roundMeta) => {
-		const slots = roundSlots ?? chestsRef.current;
+		const slotsRaw = roundSlots ?? chestsRef.current;
 		const meta = roundMeta ?? activeRoundBetRef.current;
-		if (!meta || idx < 0 || idx >= slots.length) return;
+		if (!meta || idx < 0 || idx >= slotsRaw.length) return;
+		const slots = gateChestRound(slotsRaw, meta.currency, idx);
 		const spd = stateRef.current.speed;
 		setOpeningIndex(idx);
 		setPhase("OPENING");

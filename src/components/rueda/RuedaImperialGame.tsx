@@ -1,6 +1,7 @@
 // @ts-nocheck
 // Rueda Imperial: diseño de referencia integrado en Home Cash.
 // La rueda y sus animaciones vienen del diseño; saldos, apuestas y pagos los maneja Home Cash.
+import { winRateFor } from '../../utils/odds';
 import * as import_react from 'react';
 import * as import_jsx_runtime from 'react/jsx-runtime';
 import { createLucideIcon } from 'lucide-react';
@@ -654,13 +655,11 @@ var DEFAULT_WHEEL_STATE = {
 * Uniformly selects one of the 16 wheel wedges (exact physical 1/16 per wedge)
 * using Web Crypto RNG.
 */
-function rollWheelWedgeIndex() {
-	if (typeof window !== "undefined" && window.crypto?.getRandomValues) {
-		const arr = /* @__PURE__ */ new Uint32Array(1);
-		window.crypto.getRandomValues(arr);
-		return Math.floor(arr[0] / 4294967296 * WHEEL_WEDGES.length);
-	}
-	return Math.floor(Math.random() * WHEEL_WEDGES.length);
+function rollWheelWedgeIndex(pickedSector, betKind) {
+	// Primero se decide si gana el giro (según la moneda); luego se elige una casilla de ese resultado.
+	const wantWin = Math.random() < winRateFor(betKind);
+	const options = WHEEL_WEDGES.map((_, i) => i).filter((i) => (WHEEL_WEDGES[i].sectorId === pickedSector) === wantWin);
+	return options[Math.floor(Math.random() * options.length)];
 }
 function createWheelSpinRecord(params) {
 	const wedge = WHEEL_WEDGES[params.landedIndex];
@@ -2777,7 +2776,7 @@ export function RuedaImperialGame(props: RuedaImperialGameProps) {
 			stopAutoPlay();
 			return false;
 		}
-		const landedIndex = rollWheelWedgeIndex();
+		const landedIndex = rollWheelWedgeIndex(cur.selectedSector, betKind);
 		pendingSpinRef.current = true;
 		latestRef.current
 			.onStartRound({ betKind, stakeAmount: cur.bet, summary: `Rueda Imperial · ${SECTOR_MAP[cur.selectedSector].name}` })

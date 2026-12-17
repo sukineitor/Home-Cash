@@ -2,6 +2,8 @@
 // que devuelve se multiplica por la apuesta. La casa siempre tiene ventaja
 // (retorno medio < 1), y los premios grandes son raros.
 
+import { drawWithOutcome, winRateFor, type OddsCurrency } from './odds';
+
 export type MiniGameId = 'slots' | 'scratch' | 'coinflip' | 'fishing' | 'chest';
 
 export interface MiniOutcome {
@@ -31,7 +33,12 @@ export const SLOT_SYMBOLS = [
 export const SLOT_TRIPLE_TABLE: Record<string, number> = { cereza: 6, campana: 10, estrella: 20, diamante: 60, siete: 150 };
 export const SLOT_TWO_CHERRIES_MULT = 0.8;
 
-export function spinSlots(rnd = Math.random): { symbols: string[]; outcome: MiniOutcome } {
+export function spinSlots(rnd = Math.random, currency: OddsCurrency = 'cash'): { symbols: string[]; outcome: MiniOutcome } {
+  const wantWin = rnd() < winRateFor(currency);
+  return drawWithOutcome(() => drawSlots(rnd), (r) => r.outcome.mult > 0, wantWin);
+}
+
+function drawSlots(rnd: () => number): { symbols: string[]; outcome: MiniOutcome } {
   const reels = [pick(SLOT_SYMBOLS, rnd), pick(SLOT_SYMBOLS, rnd), pick(SLOT_SYMBOLS, rnd)];
   const ids = reels.map((r) => r.id);
   const triple = ids[0] === ids[1] && ids[1] === ids[2];
@@ -84,7 +91,16 @@ function shuffleTake3<T>(arr: T[], rnd: () => number): [T, T, T] {
 
 export function scratchTicket(
   streak: number,
-  rnd = Math.random
+  rnd = Math.random,
+  currency: OddsCurrency = 'cash'
+): { cells: TicketSym[]; outcome: MiniOutcome; winIdx: number[] } {
+  const wantWin = rnd() < winRateFor(currency);
+  return drawWithOutcome(() => drawTicket(streak, rnd), (r) => r.outcome.mult > 0, wantWin);
+}
+
+function drawTicket(
+  streak: number,
+  rnd: () => number
 ): { cells: TicketSym[]; outcome: MiniOutcome; winIdx: number[] } {
   const roll = rnd();
   let u: [TicketSym, TicketSym, TicketSym];
@@ -148,7 +164,7 @@ export function scratchTicket(
 }
 
 // --- Cara o cruz: acierta el lado y gana casi el doble ---
-// Cara o Cruz: 50/50 en cada lanzamiento. La racha sube el pago (3+ aciertos seguidos).
+// Cara o Cruz: la probabilidad de acertar depende de la moneda (odds.ts). La racha sube el pago (3+ aciertos seguidos).
 export const CRUZ_TIERS = [
   { minStreak: 1, label: 'Base', mult: 1.9 },
   { minStreak: 3, label: 'Racha Caliente', mult: 2 },
@@ -166,9 +182,11 @@ export function cruzTier(streak: number): (typeof CRUZ_TIERS)[number] {
 export function flipCoin(
   pick: 'cara' | 'cruz',
   streak: number,
-  rnd = Math.random
+  rnd = Math.random,
+  currency: OddsCurrency = 'cash'
 ): { side: 'cara' | 'cruz'; won: boolean; outcome: MiniOutcome } {
-  const side = rnd() < 0.5 ? 'cara' : 'cruz';
+  const wonRoll = rnd() < winRateFor(currency);
+  const side = wonRoll ? pick : pick === 'cara' ? 'cruz' : 'cara';
   const won = side === pick;
   const tier = cruzTier(streak);
   const mult = won ? tier.mult : 0;

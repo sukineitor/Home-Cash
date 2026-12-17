@@ -1,3 +1,4 @@
+import { winRateFor } from '../utils/odds';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Coins, Dices, Sparkles, Wallet } from 'lucide-react';
 import { UserAccount } from '../types';
@@ -352,10 +353,18 @@ export const DiceBetGameView: React.FC<DiceBetGameViewProps> = ({
           window.clearInterval(tickTimerRef.current);
           tickTimerRef.current = null;
         }
-        const finalD1 = 1 + Math.floor(Math.random() * 6);
-        const finalD2 = 1 + Math.floor(Math.random() * 6);
+        // Primero se decide si gana la jugada (según la moneda) y luego se reparten los dados.
+        const wantWin = Math.random() < winRateFor(betKind);
+        let finalD1 = 1;
+        let finalD2 = 1;
+        let won = false;
+        for (let tries = 0; tries < 5000; tries++) {
+          finalD1 = 1 + Math.floor(Math.random() * 6);
+          finalD2 = 1 + Math.floor(Math.random() * 6);
+          won = evaluateDiceBet(opt.id, finalD1, finalD2);
+          if (won === wantWin) break;
+        }
         const finalSum = finalD1 + finalD2;
-        const won = evaluateDiceBet(opt.id, finalD1, finalD2);
         const payout = won ? activeStake * opt.mult : 0;
         const multBps = won ? opt.mult * 100 : 0;
 

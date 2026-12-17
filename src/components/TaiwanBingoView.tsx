@@ -1,3 +1,4 @@
+import { winRateFor } from '../utils/odds';
 import { GameSymbol } from './GameSymbol';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Coins, PlusCircle, Play, Sparkles } from 'lucide-react';
@@ -282,8 +283,16 @@ export const TaiwanBingoView: React.FC<TaiwanBingoViewProps> = ({
     );
 
     // Pre-compute 4 distinct pinball holes so every ball finds an open hole cleanly
-    const availableHoles = [...PINBALL_HOLES].sort(() => Math.random() - 0.5);
-    const chosenHoles = availableHoles.slice(0, 4);
+    // Se decide primero si gana la ronda (según la moneda) y luego se eligen los 4 agujeros.
+    const wantWin = Math.random() < winRateFor(betKind);
+    let chosenHoles = [...PINBALL_HOLES].slice(0, 4);
+    for (let tries = 0; tries < 5000; tries++) {
+      chosenHoles = [...PINBALL_HOLES].sort(() => Math.random() - 0.5).slice(0, 4);
+      const counts: Record<string, number> = { ...startBoard };
+      for (const h of chosenHoles) counts[h.fruitId] = Math.min(4, (counts[h.fruitId] ?? 0) + 1);
+      const completes = FRUITS.some((f) => counts[f.id] >= 4);
+      if (completes === wantWin) break;
+    }
 
     // Sequential 4-ball drop animation
     const currentSlots: Record<FruitDef['id'], number> = { ...startBoard };

@@ -717,7 +717,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
     sound.playRouletteTick(40);
 
     if (game === 'slots') {
-      const r = spinSlots();
+      const r = spinSlots(Math.random, currency);
       setOutcome(r.outcome);
       // Los carretes se detienen uno por uno; el resultado ya está decidido.
       const stopReel = (i: number) => {
@@ -736,7 +736,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
         finish(r.outcome, `Tragamonedas · ${r.outcome.label}`, roundId!);
       });
     } else if (game === 'scratch') {
-      const r = scratchTicket(scratchStreakRef.current);
+      const r = scratchTicket(scratchStreakRef.current, Math.random, currency);
       setOutcome(r.outcome);
       setShown(r.cells);
       setScratchWin(r.winIdx);
@@ -752,7 +752,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
         scratchIdleRef.current = window.setTimeout(() => revealAllScratch(), 12000);
       }
     } else if (game === 'coinflip') {
-      const r = flipCoin(side, cruzStreakRef.current);
+      const r = flipCoin(side, cruzStreakRef.current, Math.random, currency);
       cruzSideRef.current = r.side;
       setOutcome(r.outcome);
       setShown([r.side]);

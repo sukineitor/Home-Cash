@@ -1,5 +1,6 @@
 // @ts-nocheck
 // Garra Gold: diseño del archivo de referencia, economía de Home Cash.
+import { winRateFor } from '../../utils/odds';
 import * as React from 'react';
 import * as jsxRuntime from 'react/jsx-runtime';
 import { formatCreditsLabel } from '../../utils/storage';
@@ -374,11 +375,9 @@ export const GARRA_CSS = `.coin-bg-oro,.scratch-bg-oro{background:radial-gradien
     }
     return "osito";
   }
-  function Xh(e, a = 1) {
-    let t = Ia[e],
-      l = 0.85 + Math.max(0, Math.min(1, a)) * 0.25,
-      u = Math.min(0.74, t.catchChance * l);
-    return Fh() < u;
+  function Xh(e, a = 1, cur = "creditos") {
+    // Primero se decide si la garra atrapa un premio (oro: 70%; créditos: 40%).
+    return Fh() < winRateFor(cur);
   }
   function Yh(e) {
     let a = Ia[e.targetPrizeId] || Ia.llavero,
@@ -2409,7 +2408,7 @@ export const GARRA_CSS = `.coin-bg-oro,.scratch-bg-oro{background:radial-gradien
                   ((S.grabbedItem = y.item),
                     (y.item.state = "grabbed"),
                     (y.item.early = !1),
-                    (S.willWin = Xh(y.item.prizeId, y.accuracy)),
+                    (S.willWin = Xh(y.item.prizeId, y.accuracy, v.current)),
                     (S.slipAtLen = 0.28 + Math.random() * 0.18));
                   for (let E of s.current)
                     E !== y.item &&
