@@ -68,6 +68,7 @@ import {
   findOrCreateOnlineMatchRoom,
   finishCloudMatchAndClaim,
   joinMatchRoomTransaction,
+  lookupPublicProfileById,
   peekMatchRoom,
   publishCloudLiveBet,
   recordCloudHouseCommission,
@@ -355,26 +356,6 @@ export default function App() {
     return subscribeOnlinePlayers(setOnlinePlayers);
   }, [isCloudMode]);
 
-  // Combined directory for Friends / PlayLobby / Ranking (cloud mode strictly excludes offline local seeds)
-  const directoryUsers: Record<string, UserAccount> = useMemo(() => {
-    if (!isCloudMode) return db.users;
-    const map: Record<string, UserAccount> = {};
-    for (const p of publicProfiles) {
-      map[p.username] = hydrateUserAccount(
-        {
-          uid: p.uid,
-          playerId: p.playerId,
-          wins: p.wins,
-          played: p.played,
-        },
-        p.username
-      );
-    }
-    if (cloudUser && cloudUsername) {
-      map[cloudUsername] = { ...cloudUser, movs: cloudMovs };
-    }
-    return map;
-  }, [isCloudMode, db.users, publicProfiles, cloudUser, cloudUsername, cloudMovs]);
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -582,6 +563,30 @@ export default function App() {
     return subscribeFriends(cloudUid, setFriendsSnap);
   }, [cloudUid]);
 
+  // Combined directory for Friends / PlayLobby / Ranking. In cloud mode it also includes online players,
+  // friends and pending requests, so they resolve even when they are not in the top public profiles.
+  const directoryUsers: Record<string, UserAccount> = useMemo(() => {
+    if (!isCloudMode) return db.users;
+    const map: Record<string, UserAccount> = {};
+    const addPerson = (uid: string, playerId: string, username: string, wins = 0, played = 0) => {
+      if (!username || map[username]) return;
+      map[username] = hydrateUserAccount({ uid, playerId, wins, played }, username);
+    };
+    for (const p of publicProfiles) addPerson(p.uid, p.playerId, p.username, p.wins, p.played);
+    for (const p of onlinePlayers) addPerson(p.uid, p.playerId, p.username);
+    if (friendsSnap) {
+      for (const f of friendsSnap.friends) addPerson(f.person.uid, f.person.playerId, f.person.username);
+      for (const r of [...friendsSnap.incoming, ...friendsSnap.outgoing]) {
+        addPerson(r.from.uid, r.from.playerId, r.from.username);
+        addPerson(r.to.uid, r.to.playerId, r.to.username);
+      }
+    }
+    if (cloudUser && cloudUsername) {
+      map[cloudUsername] = { ...cloudUser, movs: cloudMovs };
+    }
+    return map;
+  }, [isCloudMode, db.users, publicProfiles, onlinePlayers, friendsSnap, cloudUser, cloudUsername, cloudMovs]);
+
   const handleRespondRequest = useCallback(
     (req: FriendRequest, accept: boolean) => {
       respondFriendRequest(req.id, accept)
@@ -605,10 +610,38 @@ export default function App() {
   const handleAddFriend = useCallback(
     (queryStr: string): { ok: boolean; msg: string } => {
       if (!currentUser) return { ok: false, msg: 'Inicia sesión' };
-      const q = queryStr.trim().toLowerCase();
+      const rawQ = queryStr.trim().toLowerCase();
+      const q = /^[0-9]{6}$/.test(rawQ) ? `lc-${rawQ}` : rawQ;
       const found = Object.entries(directoryUsers).find(
         ([uname, acc]) => uname.toLowerCase() === q || acc.playerId.toLowerCase() === q
       );
+      if (!found && isCloudMode && fbUser) {
+        // Not in the local directory: look the ID up directly in public profiles.
+        const me = { uid: fbUser.uid, playerId: currentUser.playerId, username: effectiveUsername };
+        lookupPublicProfileById(queryStr.trim())
+          .then((prof) => {
+            if (!prof || !prof.uid) {
+              showToast('ID o usuario no encontrado.');
+              return;
+            }
+            if (prof.uid === fbUser.uid) {
+              showToast('No puedes agregarte a ti mismo.');
+              return;
+            }
+            return sendFriendRequest(me, { uid: prof.uid, playerId: prof.playerId, username: prof.username }).then(
+              (r) =>
+                showToast(
+                  r === 'accepted'
+                    ? `🤝 ${prof.username} ya te había enviado solicitud: ahora son amigos`
+                    : r === 'already'
+                      ? `${prof.username} ya es tu amigo o ya tienes una solicitud pendiente`
+                      : `📨 Solicitud enviada a ${prof.username}`
+                )
+            );
+          })
+          .catch(() => showToast('No se pudo buscar ni enviar la solicitud.'));
+        return { ok: true, msg: 'Buscando jugador…' };
+      }
       if (!found) {
         return { ok: false, msg: 'ID o usuario no encontrado.' };
       }

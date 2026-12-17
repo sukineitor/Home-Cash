@@ -135,7 +135,28 @@ export async function ensureFirebaseUserAccount(
   if (existingSnap && existingSnap.exists()) {
     const data = existingSnap.data() as Record<string, unknown>;
     const account = mapDocToUserAccount(data, []);
-    return { account, username: String(data.username || 'Jugador') };
+    const username = String(data.username || 'Jugador');
+    // Accounts created before public profiles existed need one so friends can find them by ID.
+    const pid = String(data.playerId || '');
+    if (/^LC-[0-9]{6}$/.test(pid)) {
+      try {
+        const pubRef = doc(db, 'publicProfiles', pid);
+        const pubSnap = await getDoc(pubRef);
+        if (!pubSnap.exists()) {
+          await setDoc(pubRef, {
+            uid: fbUser.uid,
+            playerId: pid,
+            username,
+            wins: 0,
+            played: 0,
+            updatedAt: serverTimestamp(),
+          });
+        }
+      } catch {
+        // Non-fatal: the profile can be created on a later login.
+      }
+    }
+    return { account, username };
   }
 
   // Pick collision-free LC-XXXXXX ID
