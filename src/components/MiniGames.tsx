@@ -267,56 +267,55 @@ const ScratchCell: React.FC<{
 
 const SLOT_CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Lobster&display=swap');
-.hcs-root{--cell-h:84px;font-family:'Inter',system-ui,sans-serif;width:100%;max-width:360px;margin:0 auto;color:#fff8e7;user-select:none;-webkit-user-select:none}
-.hcs-arch{position:relative;width:86%;margin:0 auto;padding-top:18px;background:linear-gradient(180deg,#ffdf6b 0%,#e09a14 45%,#8c5204 100%);border-radius:200px 200px 0 0;border:3px solid #754203;border-bottom:none;box-shadow:0 -4px 22px rgba(255,200,60,.35),inset 0 4px 8px rgba(255,255,230,.8),inset 0 -4px 10px rgba(80,35,0,.8);z-index:3}
-.hcs-arch-inner{width:86%;margin:0 auto;padding:14px 10px 8px;background:radial-gradient(ellipse at 50% 80%,#5c2a09 0%,#2a1004 75%,#170802 100%);border-radius:180px 180px 0 0;border:3px solid #ffd559;border-bottom:none;box-shadow:inset 0 8px 20px rgba(0,0,0,.85);text-align:center;position:relative}
-.hcs-arch-bulbs{position:absolute;top:-6px;left:0;right:0;display:flex;justify-content:space-around;padding:0 16px}
-.hcs-script{font-family:'Lobster',cursive;font-size:34px;line-height:.9;color:#ff2e38;background:linear-gradient(180deg,#ff6b6b 0%,#e31922 50%,#99080f 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #590408) drop-shadow(0 5px 8px rgba(0,0,0,.85));margin-bottom:-4px;position:relative;z-index:2}
-.hcs-main{font-family:'Cinzel',serif;font-weight:900;font-size:28px;line-height:1.05;letter-spacing:2px;background:linear-gradient(180deg,#fffbe0 0%,#ffe066 32%,#d99116 65%,#fff2a8 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #4d2900) drop-shadow(0 5px 6px rgba(0,0,0,.9))}
-.hcs-bulb{width:10px;height:10px;border-radius:50%;flex-shrink:0;background:radial-gradient(circle at 35% 35%,#fff 0%,#fff2a6 55%,#f59e0b 100%);box-shadow:0 0 7px 2px rgba(255,232,130,.95);animation:hcsBulb 1.1s ease-in-out infinite}
-@keyframes hcsBulb{0%,100%{opacity:1}50%{opacity:.3}}
-.hcs-jp{width:96%;margin:-2px auto 6px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px;background:linear-gradient(180deg,#3b1c07 0%,#1d0c03 100%);border:2px solid #d9981e;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.7),inset 0 1px 4px rgba(255,224,130,.4);position:relative;z-index:5}
-.hcs-pill{border-radius:8px;padding:4px;text-align:center;border:1px solid rgba(255,220,120,.45);min-width:0}
-.hcs-pill-mini{background:linear-gradient(180deg,#1b4d3e 0%,#0d2b22 100%)}
-.hcs-pill-major{background:linear-gradient(180deg,#1e3a6e 0%,#0d1d3d 100%)}
-.hcs-pill-grand{background:linear-gradient(180deg,#8c1118 0%,#450509 100%);border-color:#ffd559;box-shadow:0 0 10px rgba(255,196,0,.35)}
-.hcs-lbl{font-family:'Cinzel',serif;font-size:10px;font-weight:900;letter-spacing:1px;color:#ffe380;text-shadow:0 1px 2px #000}
-.hcs-amt{font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hcs-body{position:relative;width:100%;background:linear-gradient(135deg,#ffe070 0%,#d99114 28%,#8f5304 52%,#e6a825 78%,#6e3d02 100%);border-radius:22px;padding:16px 26px 14px;box-shadow:0 18px 40px rgba(0,0,0,.85),inset 0 2px 6px rgba(255,250,210,.85),inset 0 -4px 10px rgba(60,25,0,.9);border:3px solid #6b3c02;z-index:4}
-.hcs-bulb-row{display:flex;justify-content:space-between;padding:0 6px;margin-bottom:8px}
-.hcs-col{position:absolute;top:26px;bottom:22px;display:flex;flex-direction:column;justify-content:space-between;z-index:6;pointer-events:none}
-.hcs-col-l{left:6px}.hcs-col-r{right:6px}
-.hcs-bezel{position:relative;background:linear-gradient(180deg,#2b1404 0%,#140801 50%,#2b1404 100%);border-radius:14px;padding:8px;border:3px solid #f7c744;box-shadow:inset 0 8px 18px rgba(0,0,0,.95),0 4px 12px rgba(0,0,0,.6);cursor:pointer;transition:box-shadow .3s}
-.hcs-bezel-win{box-shadow:inset 0 8px 18px rgba(0,0,0,.95),0 0 26px rgba(255,220,80,.9)}
-.hcs-bezel:active{transform:scale(.99)}
-.hcs-ptr{position:absolute;top:50%;transform:translateY(-50%);width:0;height:0;z-index:10;filter:drop-shadow(0 2px 4px rgba(0,0,0,.85));pointer-events:none}
-.hcs-ptr-l{left:-4px;border-top:12px solid transparent;border-bottom:12px solid transparent;border-left:18px solid #ff242e}
-.hcs-ptr-r{right:-4px;border-top:12px solid transparent;border-bottom:12px solid transparent;border-right:18px solid #ff242e}
-.hcs-viewport{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;height:calc(var(--cell-h) * 3);background:#140902;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 12px #000}
-.hcs-drum{position:relative;height:100%;overflow:hidden;background:linear-gradient(180deg,#5c3d07 0%,#b8821c 11%,#f2cb57 26%,#fff7c7 46%,#ffec99 54%,#e0a92b 76%,#8f5f0c 90%,#472c03 100%);box-shadow:inset 4px 0 8px rgba(102,62,0,.45),inset -4px 0 8px rgba(102,62,0,.45)}
-.hcs-drum::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:4;background:linear-gradient(180deg,rgba(26,12,0,.72) 0%,rgba(26,12,0,.22) 18%,rgba(255,255,255,.14) 46%,rgba(255,255,255,0) 56%,rgba(26,12,0,.25) 82%,rgba(26,12,0,.76) 100%)}
-.hcs-drum-win{animation:hcsWinPulse .35s infinite alternate}
-@keyframes hcsWinPulse{from{filter:brightness(1)}to{filter:brightness(1.25)}}
+.hcs-root{--cell-h:84px;width:100%;max-width:560px;margin:0 auto;color:#f7eedd;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif}
+.hcs-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 12px;border-radius:12px;border:1px solid rgba(120,69,18,.7);background:rgba(26,13,5,.92);text-align:center;margin-bottom:14px}
+.hcs-tile{border-left:1px solid rgba(110,63,16,.45)}
+.hcs-tile:first-child{border-left:none}
+.hcs-tile-l{font-size:11px;font-weight:600;color:#e6cca4}
+.hcs-tile-v{font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hcs-arch{position:relative;width:90%;margin:0 auto -6px;padding:12px 10px 0;border-radius:999px 999px 0 0;background:linear-gradient(#ffe38e 0%,#eab138 14%,#b77414 48%,#df9f2b 82%,#874d0a 100%);box-shadow:0 0 40px rgba(245,179,46,.22),inset 0 2px 2px #fffbe0b3;z-index:3}
+.hcs-arch-in{position:relative;padding:18px 10px 12px;border-radius:999px 999px 0 0;border:4px solid #f8ca52;background:radial-gradient(ellipse at 50% 100%,#3a1f06 0%,#1d0d03 75%);overflow:hidden;text-align:center}
+.hcs-arch-rays{position:absolute;inset:0;opacity:.2;background:repeating-conic-gradient(from 270deg at 50% 100%,#f8ca52 0 6deg,transparent 6deg 16deg);pointer-events:none}
+.hcs-ruby{position:relative;display:block;font-family:'Lobster',cursive;font-size:40px;line-height:1;margin-bottom:-14px;transform:rotate(-3deg);color:#0000;background:linear-gradient(#ff7b7b 0%,#ef233c 44%,#a8081c 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px #4a030c) drop-shadow(0 4px 10px #000000b3)}
+.hcs-gold{position:relative;margin:0;font-family:'Cinzel',serif;font-weight:900;font-size:54px;letter-spacing:.06em;line-height:1;color:#0000;background:linear-gradient(#fff9d6 0%,#f9d66b 24%,#c88416 52%,#f8cf5c 76%,#915509 100%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px #4d2804) drop-shadow(0 5px 8px #000000b8)}
+.hcs-bulb{position:absolute;width:10px;height:10px;border-radius:50%;background:#fffbe6;animation:hcsChaseA 1.1s step-end infinite}
+.hcs-bulb-b{animation-name:hcsChaseB}
+@keyframes hcsChaseA{0%,49%{opacity:1;transform:scale(1.1);box-shadow:0 0 8px 3px #fff8ccf2,0 0 18px 5px #fbbf24bf}50%,to{opacity:.45;transform:scale(.88);box-shadow:0 0 3px 1px #f59e0b66}}
+@keyframes hcsChaseB{0%,49%{opacity:.45;transform:scale(.88);box-shadow:0 0 3px 1px #f59e0b66}50%,to{opacity:1;transform:scale(1.1);box-shadow:0 0 8px 3px #fff8ccf2,0 0 18px 5px #fbbf24bf}}
+.hcs-frame{position:relative;z-index:4;margin-top:-4px;padding:14px 14px 12px;border-radius:24px;border:2px solid #733d06;background:linear-gradient(#ffe38e 0%,#eab138 14%,#b77414 48%,#df9f2b 82%,#874d0a 100%);box-shadow:0 26px 65px #000000c7,0 0 50px #f5b32e38,inset 0 2px 2px #fffbe0b3,inset 0 -3px 6px #482204bf}
+.hcs-frame-bulbs{position:absolute;inset:0;pointer-events:none;z-index:6}
+.hcs-bezel{position:relative;padding:8px;border-radius:16px;border:2px solid #783f06;background:linear-gradient(#5a300a,#2b1404);box-shadow:inset 0 2px 6px #fff2b0}
+.hcs-window{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;height:calc(var(--cell-h) * 3);padding:3px;border-radius:12px;overflow:hidden;background:#1a0b03;box-shadow:inset 0 8px 22px rgba(0,0,0,.95);cursor:pointer}
+.hcs-reel{position:relative;height:100%;overflow:hidden;border-radius:6px;background:linear-gradient(#523306 0%,#9f6d13 10%,#dfa834 22%,#fce494 38%,#fff7d6 50%,#f7d678 64%,#d49928 80%,#8c5c0d 91%,#452904 100%)}
+.hcs-reel::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:4;background:linear-gradient(#100802d6 0%,#1c0f046b 12%,#fffce824 36%,#fffff538 50%,#fff4c814 64%,#1c0f0473 88%,#100802e0 100%)}
+.hcs-line{position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:rgba(239,68,68,.35);z-index:5;pointer-events:none}
 .hcs-strip{position:absolute;top:0;left:0;width:100%;display:flex;flex-direction:column;align-items:center;animation:hcsSpin .28s linear infinite;filter:blur(1.2px)}
 @keyframes hcsSpin{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 .hcs-cell{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 3px 4px rgba(40,15,0,.55))}
-.hcs-cell-win{animation:hcsBounce .55s ease-in-out infinite alternate;filter:drop-shadow(0 0 12px rgba(255,230,90,1)) drop-shadow(0 3px 5px rgba(0,0,0,.7))}
-@keyframes hcsBounce{from{transform:scale(1)}to{transform:scale(1.16)}}
-.hcs-stop{animation:hcsStop .4s ease-out}
+.hcs-cell-stop{animation:hcsStop .4s ease-out}
 @keyframes hcsStop{0%{transform:translateY(-16px);opacity:.3}60%{transform:translateY(4px);opacity:1}100%{transform:translateY(0)}}
-.hcs-led{margin-top:12px;background:linear-gradient(180deg,#1b1b1d 0%,#0d0d0f 55%,#18181b 100%);border:3px solid #6b460a;border-radius:12px;padding:8px 10px;box-shadow:inset 0 4px 12px rgba(0,0,0,.95),0 2px 0 rgba(255,226,130,.5);display:flex;align-items:center;justify-content:space-between;gap:6px;position:relative;transition:box-shadow .3s,border-color .3s}
-.hcs-led-win{border-color:#ffe066;box-shadow:inset 0 0 20px rgba(255,196,0,.45),0 0 18px rgba(255,200,40,.7)}
-.hcs-chev{display:flex;gap:2px;font-weight:900;font-size:16px;color:#ffe28a}
-.hcs-chev span{opacity:.25;animation:hcsChev 1.1s infinite}
+.hcs-cell-win{animation:hcsWin .6s ease-in-out infinite}
+@keyframes hcsWin{0%,to{filter:drop-shadow(0 0 8px #fde047b3);transform:scale(1)}50%{filter:drop-shadow(0 0 18px #fffacdfa);transform:scale(1.12)}}
+.hcs-ptr{position:absolute;top:50%;transform:translateY(-50%);width:0;height:0;z-index:10;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.85))}
+.hcs-ptr-l{left:-10px;border-top:12px solid transparent;border-bottom:12px solid transparent;border-left:18px solid #ef4444}
+.hcs-ptr-r{right:-10px;border-top:12px solid transparent;border-bottom:12px solid transparent;border-right:18px solid #ef4444}
+.hcs-led{position:relative;margin-top:14px;padding:12px 14px;border-radius:12px;border:2px solid #5c3610;background:linear-gradient(#2b2623,#171412 50%,#0f0d0c);box-shadow:inset 0 3px 10px rgba(0,0,0,.85),0 2px 0 rgba(255,215,120,.18);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hcs-chev{display:flex;gap:6px;font-size:20px;font-weight:900;color:#fde07a}
+.hcs-chev span{animation:hcsWave 1.1s ease-in-out infinite}
 .hcs-chev span:nth-child(2){animation-delay:.2s}
 .hcs-chev span:nth-child(3){animation-delay:.4s}
-@keyframes hcsChev{0%,100%{opacity:.25}50%{opacity:1;color:#fff6c2;text-shadow:0 0 10px #ffcc00}}
-.hcs-led-c{text-align:center;flex:1;min-width:0}
-.hcs-led-title{font-family:'Cinzel',serif;font-weight:900;font-size:20px;letter-spacing:3px;background:linear-gradient(180deg,#fffbe0 0%,#ffd54f 50%,#cc7a00 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 8px rgba(255,190,40,.65));line-height:1.05}
-.hcs-led-msg{font-size:11px;font-weight:700;color:#ffd97d;letter-spacing:.5px;min-height:1.1em}
-.hcs-spin{margin-top:12px;width:100%;border:2px solid #ffd559;border-radius:16px;padding:12px 20px;background:linear-gradient(180deg,#ff4b54 0%,#d6151e 50%,#8f060c 100%);color:#fff9e6;font-family:'Cinzel',serif;font-size:19px;font-weight:900;letter-spacing:2px;box-shadow:0 6px 0 #5c0408,0 10px 20px rgba(0,0,0,.65),inset 0 2px 5px rgba(255,220,220,.5);text-shadow:0 2px 3px rgba(0,0,0,.8);cursor:pointer}
-.hcs-spin:active:not(:disabled){transform:translateY(2px)}
+.hcs-chev-r{transform:scaleX(-1)}
+@keyframes hcsWave{0%,to{opacity:.35}50%{opacity:1}}
+.hcs-led-txt{font-weight:900;font-size:26px;letter-spacing:.09em;color:#fde07a;text-shadow:0 0 8px #fbbf24d9,0 0 18px #d977068c,0 2px #5c3004;white-space:nowrap}
+.hcs-stats{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hcs-stat{border-radius:10px;border:1px solid rgba(115,66,16,.7);background:rgba(18,8,3,.9);padding:8px;text-align:center}
+.hcs-stat-l{font-size:11px;font-weight:500;color:#c9a87c}
+.hcs-stat-v{margin-top:2px;font-size:14px;font-weight:700;color:#fef08a;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hcs-spin{margin-top:12px;width:100%;min-height:58px;border-radius:14px;border:2px solid #fde68a;background:linear-gradient(#ef4444,#b91c1c);color:#fffbeb;font-size:20px;font-weight:900;letter-spacing:.08em;box-shadow:0 6px 20px rgba(185,28,28,.5),inset 0 2px 2px rgba(255,255,255,.35);cursor:pointer}
+.hcs-spin:hover:not(:disabled){filter:brightness(1.1)}
+.hcs-spin:active:not(:disabled){transform:scale(.98)}
 .hcs-spin:disabled{opacity:.5;cursor:not-allowed}
+.hcs-status{margin:10px 0 0;text-align:center;font-size:12px;font-weight:600;color:#d8be98;min-height:1.2em}
 `;
 
 const pct = (w: number, total: number) => {
@@ -683,95 +682,136 @@ export const MiniGame: React.FC<MiniGameProps> = ({
     const gross = Math.round(stake * mult);
     return currency === 'coins' ? `${formatCoins(gross)} 🪙` : formatCreditsLabel(gross);
   };
-  const bulbs = (n: number, key: string) =>
-    Array.from({ length: n }).map((_, k) => (
-      <span key={`${key}${k}`} className="hcs-bulb" style={{ animationDelay: `${(k % 3) * 0.35}s` }} />
-    ));
-  const slotsStatus = phase === 'result' ? (slotsWon ? `¡Ganaste ${potLabel(outcome?.mult ?? 0)}!` : 'Sin premio · Gira otra vez') : isPlaying ? 'Girando…' : 'Toca el botón para girar';
+  const frameBulbs = (
+    <div className="hcs-frame-bulbs">
+      {Array.from({ length: 11 }).map((_, k) => (
+        <span
+          key={`t${k}`}
+          className={`hcs-bulb ${k % 2 ? 'hcs-bulb-b' : ''}`}
+          style={{ top: 6, left: `${(k / 10) * 92 + 4}%` }}
+        />
+      ))}
+      {Array.from({ length: 9 }).map((_, k) => (
+        <span
+          key={`l${k}`}
+          className={`hcs-bulb ${k % 2 ? '' : 'hcs-bulb-b'}`}
+          style={{ left: 6, top: `${(k / 8) * 88 + 6}%` }}
+        />
+      ))}
+      {Array.from({ length: 9 }).map((_, k) => (
+        <span
+          key={`r${k}`}
+          className={`hcs-bulb ${k % 2 ? '' : 'hcs-bulb-b'}`}
+          style={{ right: 6, top: `${(k / 8) * 88 + 6}%` }}
+        />
+      ))}
+    </div>
+  );
+  const archBulbs = Array.from({ length: 9 }).map((_, k) => {
+    const ang = Math.PI * (1 - k / 8);
+    return (
+      <span
+        key={`a${k}`}
+        className={`hcs-bulb ${k % 2 ? 'hcs-bulb-b' : ''}`}
+        style={{ left: `${50 + Math.cos(ang) * 46}%`, top: `${100 - Math.sin(ang) * 92}%`, transform: 'translate(-50%,-50%)' }}
+      />
+    );
+  });
+  const slotsStatus =
+    phase === 'result'
+      ? slotsWon
+        ? `¡Ganaste ${potLabel(outcome?.mult ?? 0)}!`
+        : 'Sin premio · gira otra vez'
+      : isPlaying
+        ? 'Girando…'
+        : 'Toca GIRAR para jugar';
   const slotsVisual = (
     <div className="hcs-root">
       <style>{SLOT_CSS}</style>
 
+      <div className="hcs-tiles">
+        <div className="hcs-tile">
+          <div className="hcs-tile-l">Gran 7️⃣</div>
+          <div className="hcs-tile-v" style={{ color: '#fde07a' }}>{potLabel(SLOT_TRIPLE_TABLE.siete)}</div>
+        </div>
+        <div className="hcs-tile">
+          <div className="hcs-tile-l">Mayor 💎</div>
+          <div className="hcs-tile-v" style={{ color: '#f5c26b' }}>{potLabel(SLOT_TRIPLE_TABLE.diamante)}</div>
+        </div>
+        <div className="hcs-tile">
+          <div className="hcs-tile-l">Menor 🍒</div>
+          <div className="hcs-tile-v" style={{ color: '#e8c68b' }}>{potLabel(SLOT_TRIPLE_TABLE.cereza)}</div>
+        </div>
+      </div>
+
       <header className="hcs-arch">
-        <div className="hcs-arch-inner">
-          <div className="hcs-arch-bulbs">{bulbs(7, 'arch')}</div>
-          <div className="hcs-script">Jackpot</div>
-          <div className="hcs-main">SLOTS</div>
+        <div className="hcs-arch-in">
+          <div className="hcs-arch-rays" />
+          {archBulbs}
+          <span className="hcs-ruby">Imperium</span>
+          <h3 className="hcs-gold">SLOTS</h3>
         </div>
       </header>
 
-      <section className="hcs-jp" aria-label="Pagos de la máquina">
-        <div className="hcs-pill hcs-pill-mini">
-          <div className="hcs-lbl">MINI 🍒</div>
-          <div className="hcs-amt">{potLabel(SLOT_TRIPLE_TABLE.cereza)}</div>
-        </div>
-        <div className="hcs-pill hcs-pill-major">
-          <div className="hcs-lbl">MAJOR 💎</div>
-          <div className="hcs-amt">{potLabel(SLOT_TRIPLE_TABLE.diamante)}</div>
-        </div>
-        <div className="hcs-pill hcs-pill-grand">
-          <div className="hcs-lbl">GRAND 7️⃣</div>
-          <div className="hcs-amt">{potLabel(SLOT_TRIPLE_TABLE.siete)}</div>
-        </div>
-      </section>
-
-      <section className="hcs-body">
-        <div className="hcs-bulb-row">{bulbs(9, 'top')}</div>
-        <div className="hcs-col hcs-col-l">{bulbs(7, 'l')}</div>
-        <div className="hcs-col hcs-col-r">{bulbs(7, 'r')}</div>
-
-        <div
-          className={`hcs-bezel ${slotsWon ? 'hcs-bezel-win' : ''}`}
-          onClick={() => {
-            if (!isPlaying && !busy && !autoRunning) void play();
-          }}
-          role="button"
-          aria-label="Girar la máquina"
-        >
-          <div className="hcs-ptr hcs-ptr-l" />
-          <div className="hcs-ptr hcs-ptr-r" />
-          <div className="hcs-viewport">
+      <div className="hcs-frame">
+        {frameBulbs}
+        <div className="hcs-bezel">
+          <div className="hcs-window" onClick={() => { if (!isPlaying && !busy && !autoRunning) void play(); }} role="button" aria-label="Girar la máquina">
             {[0, 1, 2].map((i) => {
               const spinning = isPlaying && revealed <= i;
-              const winCell = slotsWon;
               return (
-                <div key={i} className={`hcs-drum ${winCell ? 'hcs-drum-win' : ''}`}>
+                <div key={i} className="hcs-reel">
                   {spinning ? (
                     <div className="hcs-strip">
                       {[...SLOT_SYMBOLS, ...SLOT_SYMBOLS].map((sym, k) => (
                         <div key={k} className="flex w-full items-center justify-center" style={{ height: 'var(--cell-h)' }}>
-                          <GameSymbol symbol={sym.emoji} size={64} />
+                          <GameSymbol symbol={sym.emoji} size={70} />
                         </div>
                       ))}
                     </div>
                   ) : (
                     <div
-                      className={`hcs-cell ${winCell ? 'hcs-cell-win' : ''} ${revealed > i ? 'hcs-stop' : ''}`}
                       key={`${i}-${revealed > i ? 'stop' : 'idle'}`}
+                      className={`hcs-cell ${slotsWon ? 'hcs-cell-win' : ''} ${revealed > i ? 'hcs-cell-stop' : ''}`}
                     >
-                      <GameSymbol symbol={shown[i] ?? '7️⃣'} size={64} />
+                      <GameSymbol symbol={shown[i] ?? '7️⃣'} size={70} />
                     </div>
                   )}
                 </div>
               );
             })}
+            <div className="hcs-line" />
+          </div>
+          <div className="hcs-ptr hcs-ptr-l" />
+          <div className="hcs-ptr hcs-ptr-r" />
+        </div>
+
+        <div className="hcs-led">
+          <div className="hcs-chev" aria-hidden="true">
+            <span>›</span>
+            <span>›</span>
+            <span>›</span>
+          </div>
+          <div className="hcs-led-txt">JACKPOT</div>
+          <div className="hcs-chev hcs-chev-r" aria-hidden="true">
+            <span>›</span>
+            <span>›</span>
+            <span>›</span>
           </div>
         </div>
 
-        <div className={`hcs-led ${slotsWon ? 'hcs-led-win' : ''}`}>
-          <div className="hcs-chev" aria-hidden="true">
-            <span>›</span>
-            <span>›</span>
-            <span>›</span>
+        <div className="hcs-stats">
+          <div className="hcs-stat">
+            <div className="hcs-stat-l">Saldo</div>
+            <div className="hcs-stat-v">{currency === 'coins' ? formatCoins(user.coins) : formatCreditsLabel(user.balance)}</div>
           </div>
-          <div className="hcs-led-c">
-            <div className="hcs-led-title">JACKPOT</div>
-            <div className="hcs-led-msg">{slotsStatus}</div>
+          <div className="hcs-stat">
+            <div className="hcs-stat-l">Último premio</div>
+            <div className="hcs-stat-v">{slotsWon && outcome ? potLabel(outcome.mult) : '0'}</div>
           </div>
-          <div className="hcs-chev" aria-hidden="true">
-            <span>‹</span>
-            <span>‹</span>
-            <span>‹</span>
+          <div className="hcs-stat">
+            <div className="hcs-stat-l">Apuesta</div>
+            <div className="hcs-stat-v">{currency === 'coins' ? `${formatCoins(stake)} 🪙` : formatCreditsLabel(stake)}</div>
           </div>
         </div>
 
@@ -783,7 +823,8 @@ export const MiniGame: React.FC<MiniGameProps> = ({
         >
           {isPlaying ? 'GIRANDO…' : 'GIRAR'}
         </button>
-      </section>
+        <p className="hcs-status">{slotsStatus}</p>
+      </div>
     </div>
   );
 
