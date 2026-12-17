@@ -13,6 +13,7 @@ import { sound } from '../utils/sound';
 import { formatCoins, formatCredits, formatCreditsLabel } from '../utils/storage';
 import { CreditIcon } from './CreditIcon';
 import { LiveBetsPanel } from './LiveBetsPanel';
+import { AutoPlayControls, useAutoPlay } from './AutoPlayControls';
 import { WinCelebration, WinCelebrationData } from './WinCelebration';
 
 interface DiceBetGameViewProps {
@@ -298,15 +299,17 @@ export const DiceBetGameView: React.FC<DiceBetGameViewProps> = ({
     return list.slice(0, 14);
   }, [botFeed, cloudFeed, user.uid, userLiveEntry]);
 
-  const handleRoll = async () => {
-    if (rolling) return;
+  const auto = useAutoPlay(() => handleRoll(), 1400);
+
+  const handleRoll = async (): Promise<boolean> => {
+    if (rolling) return false;
     if (!canAfford) {
       onToast(
         betKind === 'coins'
           ? 'No tienes suficientes monedas.'
           : 'No tienes suficientes créditos. Recarga en Caja.'
       );
-      return;
+      return false;
     }
 
     const opt = activeOpt;
@@ -315,7 +318,7 @@ export const DiceBetGameView: React.FC<DiceBetGameViewProps> = ({
       stakeAmount: activeStake,
       summary: `Dados de Oro · ${opt.label} (${opt.mult}×)`,
     });
-    if (!roundId || !mountedRef.current) return;
+    if (!roundId || !mountedRef.current) return false;
 
     setRolling(true);
     setWinPopup(null);
@@ -417,7 +420,8 @@ export const DiceBetGameView: React.FC<DiceBetGameViewProps> = ({
             : `Dados de Oro · Sin acierto (${finalD1}+${finalD2}=${finalSum})`,
         });
       }
-    }, 95);
+    }, 95 / auto.speedRef.current);
+    return true;
   };
 
   return (
@@ -515,7 +519,7 @@ export const DiceBetGameView: React.FC<DiceBetGameViewProps> = ({
                   <button
                     key={opt.id}
                     type="button"
-                    disabled={rolling}
+                    disabled={rolling || auto.autoRunning}
                     onClick={() => setSelectedBet(opt.id)}
                     className={`flex flex-col items-start justify-between rounded-2xl border px-3 py-2.5 text-left transition-all cursor-pointer disabled:opacity-60 ${
                       active
@@ -545,7 +549,7 @@ export const DiceBetGameView: React.FC<DiceBetGameViewProps> = ({
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                disabled={rolling}
+                disabled={rolling || auto.autoRunning}
                 onClick={() => setBetKind('coins')}
                 className={`flex min-h-[42px] items-center justify-center gap-2 rounded-xl text-xs font-black transition cursor-pointer ${
                   betKind === 'coins'
@@ -558,7 +562,7 @@ export const DiceBetGameView: React.FC<DiceBetGameViewProps> = ({
               </button>
               <button
                 type="button"
-                disabled={rolling}
+                disabled={rolling || auto.autoRunning}
                 onClick={() => setBetKind('cash')}
                 className={`flex min-h-[42px] items-center justify-center gap-2 rounded-xl text-xs font-black transition cursor-pointer ${
                   betKind === 'cash'
@@ -578,7 +582,7 @@ export const DiceBetGameView: React.FC<DiceBetGameViewProps> = ({
                   <button
                     key={v}
                     type="button"
-                    disabled={rolling}
+                    disabled={rolling || auto.autoRunning}
                     onClick={() =>
                       betKind === 'coins' ? setCoinStake(v) : setCashStake(v)
                     }
@@ -598,10 +602,12 @@ export const DiceBetGameView: React.FC<DiceBetGameViewProps> = ({
               })}
             </div>
 
+            <AutoPlayControls auto={auto} canAfford={canAfford} busy={rolling} />
+
             <button
               type="button"
-              disabled={rolling || !canAfford}
-              onClick={handleRoll}
+              disabled={rolling || !canAfford || auto.autoRunning}
+              onClick={() => void handleRoll()}
               className="flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-b from-[#ffe89e] via-[#ffd166] to-[#d99b1e] px-5 text-base font-black text-[#2a1b00] shadow-[0_5px_0_#7a4c04] active:translate-y-0.5 disabled:opacity-50 cursor-pointer"
             >
               <Dices className="h-5 w-5" />

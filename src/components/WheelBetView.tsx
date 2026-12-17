@@ -13,6 +13,7 @@ import { sound } from '../utils/sound';
 import { formatCoins, formatCredits, formatCreditsLabel } from '../utils/storage';
 import { CreditIcon } from './CreditIcon';
 import { LiveBetsPanel } from './LiveBetsPanel';
+import { AutoPlayControls, useAutoPlay } from './AutoPlayControls';
 import { WinCelebration, WinCelebrationData } from './WinCelebration';
 
 interface WheelBetViewProps {
@@ -270,15 +271,17 @@ export const WheelBetView: React.FC<WheelBetViewProps> = ({
     });
   }, []);
 
-  const handleSpin = async () => {
-    if (spinning) return;
+  const auto = useAutoPlay(() => handleSpin(), 4500);
+
+  const handleSpin = async (): Promise<boolean> => {
+    if (spinning) return false;
     if (!canAfford) {
       onToast(
         betKind === 'coins'
           ? 'No tienes suficientes monedas.'
           : 'No tienes suficientes créditos. Recarga en Caja.'
       );
-      return;
+      return false;
     }
 
     const opt = activeOption;
@@ -287,7 +290,7 @@ export const WheelBetView: React.FC<WheelBetViewProps> = ({
       stakeAmount: activeStake,
       summary: `Rueda Imperial · ${opt.label} (${opt.mult}×)`,
     });
-    if (!roundId || !mountedRef.current) return;
+    if (!roundId || !mountedRef.current) return false;
 
     setSpinning(true);
     setWinPopup(null);
@@ -332,7 +335,7 @@ export const WheelBetView: React.FC<WheelBetViewProps> = ({
         window.clearInterval(tickTimerRef.current);
         tickTimerRef.current = null;
       }
-    }, 170);
+    }, 170 / auto.speedRef.current);
 
     window.setTimeout(() => {
       if (!mountedRef.current) return;
@@ -402,7 +405,8 @@ export const WheelBetView: React.FC<WheelBetViewProps> = ({
           ? `Rueda Imperial · ${landedDef.label} (${opt.mult}×)`
           : `Rueda Imperial · Cayó ${landedDef.label}`,
       });
-    }, 4250);
+    }, 4250 / auto.speedRef.current);
+    return true;
   };
 
   return (
@@ -581,7 +585,7 @@ export const WheelBetView: React.FC<WheelBetViewProps> = ({
                   <button
                     key={sec.key}
                     type="button"
-                    disabled={spinning}
+                    disabled={spinning || auto.autoRunning}
                     onClick={() => setSelectedSector(sec.key)}
                     className={`flex flex-col items-center justify-center rounded-2xl border px-2 py-2.5 transition-all cursor-pointer disabled:opacity-60 ${
                       active
@@ -612,7 +616,7 @@ export const WheelBetView: React.FC<WheelBetViewProps> = ({
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                disabled={spinning}
+                disabled={spinning || auto.autoRunning}
                 onClick={() => setBetKind('coins')}
                 className={`flex min-h-[42px] items-center justify-center gap-2 rounded-xl text-xs font-black transition cursor-pointer ${
                   betKind === 'coins'
@@ -625,7 +629,7 @@ export const WheelBetView: React.FC<WheelBetViewProps> = ({
               </button>
               <button
                 type="button"
-                disabled={spinning}
+                disabled={spinning || auto.autoRunning}
                 onClick={() => setBetKind('cash')}
                 className={`flex min-h-[42px] items-center justify-center gap-2 rounded-xl text-xs font-black transition cursor-pointer ${
                   betKind === 'cash'
@@ -645,7 +649,7 @@ export const WheelBetView: React.FC<WheelBetViewProps> = ({
                   <button
                     key={v}
                     type="button"
-                    disabled={spinning}
+                    disabled={spinning || auto.autoRunning}
                     onClick={() =>
                       betKind === 'coins' ? setCoinStake(v) : setCashStake(v)
                     }
@@ -665,10 +669,12 @@ export const WheelBetView: React.FC<WheelBetViewProps> = ({
               })}
             </div>
 
+            <AutoPlayControls auto={auto} canAfford={canAfford} busy={spinning} />
+
             <button
               type="button"
-              disabled={spinning || !canAfford}
-              onClick={handleSpin}
+              disabled={spinning || !canAfford || auto.autoRunning}
+              onClick={() => void handleSpin()}
               className="flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-b from-[#ffe89e] via-[#ffd166] to-[#d99b1e] px-5 text-base font-black text-[#2a1b00] shadow-[0_5px_0_#7a4c04] active:translate-y-0.5 disabled:opacity-50 cursor-pointer"
             >
               <Disc3 className={`h-5 w-5 ${spinning ? 'animate-spin' : ''}`} />
