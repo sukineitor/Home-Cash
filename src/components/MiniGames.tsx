@@ -495,14 +495,14 @@ const MiniGuide: React.FC<{ game: MiniGameId; stake: number; currency: Currency 
     title = 'Cofres';
     steps = ['Elige cuánto apostar y si hay 1 o 2 tesoros.', 'Elige uno de los 5 cofres.', 'Si el cofre tiene tesoro, cobras su premio.'];
     rows = [
-      row('1 tesoro · Bolsa', '3.3×', 'prob. 11.6%'),
-      row('1 tesoro · Gemas', '5×', 'prob. 6%'),
-      row('1 tesoro · Real', '10×', 'prob. 2.4%'),
-      row('2 tesoros · Bolsa', '1.8×', 'prob. 24.8%'),
-      row('2 tesoros · Gemas', '2.7×', 'prob. 11.2%'),
-      row('2 tesoros · Real', '4.5×', 'prob. 4%'),
+      row('1 tesoro · Bolsa', '3×', 'prob. 11.6%'),
+      row('1 tesoro · Gemas', '6×', 'prob. 6%'),
+      row('1 tesoro · Real', '9×', 'prob. 2.4%'),
+      row('2 tesoros · Bolsa', '2×', 'prob. 24.8%'),
+      row('2 tesoros · Gemas', '2×', 'prob. 11.2%'),
+      row('2 tesoros · Real', '5×', 'prob. 4%'),
     ];
-    footer = example(10, 'con 1 tesoro sale el Tesoro Real');
+    footer = example(9, 'con 1 tesoro sale el Tesoro Real');
   }
 
   return (

@@ -510,8 +510,8 @@ var CHEST_PRIZE_TIERS = [
 		tier: "monedas",
 		name: "Bolsa de Tesoro",
 		rarityLabel: "Frecuente",
-		oneChestRange: "3.3×",
-		twoChestRange: "1.8×",
+		oneChestRange: "3×",
+		twoChestRange: "2×",
 		description: "Repleto de monedas doradas o cristales de crédito.",
 		colorClass: "text-emerald-300"
 	},
@@ -519,8 +519,8 @@ var CHEST_PRIZE_TIERS = [
 		tier: "gemas",
 		name: "Cofre de Gemas",
 		rarityLabel: "Raro",
-		oneChestRange: "5×",
-		twoChestRange: "2.7×",
+		oneChestRange: "6×",
+		twoChestRange: "2×",
 		description: "Gemas talladas de alto valor custodiadas bajo llave.",
 		colorClass: "text-sky-300"
 	},
@@ -528,8 +528,8 @@ var CHEST_PRIZE_TIERS = [
 		tier: "corona",
 		name: "Tesoro Real",
 		rarityLabel: "Legendario",
-		oneChestRange: "10×",
-		twoChestRange: "4.5×",
+		oneChestRange: "9×",
+		twoChestRange: "5×",
 		description: "La reliquia suprema de la bóveda con premio máximo.",
 		colorClass: "text-amber-300"
 	}
@@ -568,33 +568,33 @@ function rollTreasurePayload(treasureCount, currency) {
 	if (treasureCount === 1) {
 		if (r < .58) return {
 			tier: "monedas",
-			multiplier: 3.3,
+			multiplier: 3,
 			label: unitName
 		};
 		if (r < .88) return {
 			tier: "gemas",
-			multiplier: 5,
+			multiplier: 6,
 			label: "Cofre de Gemas"
 		};
 		return {
 			tier: "corona",
-			multiplier: 10,
+			multiplier: 9,
 			label: "Tesoro Real"
 		};
 	}
 	if (r < .62) return {
 		tier: "monedas",
-		multiplier: 1.8,
+		multiplier: 2,
 		label: unitName
 	};
 	if (r < .9) return {
 		tier: "gemas",
-		multiplier: 2.7,
+		multiplier: 2,
 		label: "Cofre de Gemas"
 	};
 	return {
 		tier: "corona",
-		multiplier: 4.5,
+		multiplier: 5,
 		label: "Tesoro Real"
 	};
 }
@@ -2015,13 +2015,13 @@ var ChestVaultStage = ({ currency, treasureCount, phase, roundKey, chests, openi
 						disabled: !canSwitchTreasureCount,
 						onClick: () => onSelectTreasureCount(1),
 						className: `px-3 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer disabled:opacity-55 whitespace-nowrap ${treasureCount === 1 ? isOro ? "bg-amber-400/25 text-amber-200 border border-amber-300/45" : "bg-sky-400/25 text-sky-200 border border-sky-300/45" : "text-slate-400 hover:text-slate-200 border border-transparent"}`,
-						children: "1 Tesoro · 10×"
+						children: "1 Tesoro · 9×"
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
 						disabled: !canSwitchTreasureCount,
 						onClick: () => onSelectTreasureCount(2),
 						className: `px-3 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer disabled:opacity-55 whitespace-nowrap ${treasureCount === 2 ? isOro ? "bg-amber-400/25 text-amber-200 border border-amber-300/45" : "bg-sky-400/25 text-sky-200 border border-sky-300/45" : "text-slate-400 hover:text-slate-200 border border-transparent"}`,
-						children: "2 Tesoros · 4.5×"
+						children: "2 Tesoros · 5×"
 					})]
 				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "text-xs font-medium text-slate-300/90",
@@ -2408,7 +2408,7 @@ var ChestRulesModal = ({ open, currency, onClose }) => {
 							" hay más probabilidades de acertar (hasta ",
 							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: "font-mono text-amber-200",
-								children: "4.5×"
+								children: "5×"
 							}),
 							"); con",
 							" ",
@@ -2419,7 +2419,7 @@ var ChestRulesModal = ({ open, currency, onClose }) => {
 							" el riesgo sube y el premio llega hasta ",
 							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: "font-mono text-amber-200",
-								children: "10×"
+								children: "9×"
 							}),
 							"."
 						] }),
