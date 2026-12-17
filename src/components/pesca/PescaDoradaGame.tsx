@@ -558,7 +558,9 @@ function createCatchRecord(params) {
 		isNewDiscovery: false
 	};
 	const sp = SPECIES_MAP[params.outcomeId];
-	const payout = Math.round(params.bet * sp.multiplier);
+	// Oro paga unidades enteras. Créditos paga Cr enteros (10 unidades), redondeando a favor de la casa.
+	const rawPayout = params.bet * sp.multiplier;
+	const payout = params.currency === "oro" ? Math.round(rawPayout) : Math.floor(rawPayout / 10) * 10;
 	const isNewDiscovery = (params.discovered[sp.id] ?? 0) === 0;
 	return {
 		id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -3576,7 +3578,7 @@ var FishingOceanCanvas = ({ currency, phase, activeCast, lastCatch, speed, canCa
 							className: "shrink-0 text-right",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "flex items-center justify-end gap-1.5 font-mono tabular-nums font-bold text-base sm:text-lg text-emerald-300",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["+", formatAmount(lastCatch.payout)] }), /* @__PURE__ */ import_jsx_runtime.jsx(CoinCurrencyIcon, {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["+", formatBet(lastCatch.currency, lastCatch.payout)] }), lastCatch.currency === "oro" && /* @__PURE__ */ import_jsx_runtime.jsx(CoinCurrencyIcon, {
 									currency: lastCatch.currency,
 									className: "w-4 h-4"
 								})]
@@ -3755,7 +3757,7 @@ var FishingCompanionPanel = ({ currency, discovered, history, stats, onRefill, o
 									className: "text-[10px] text-slate-400 font-mono tabular-nums",
 									children: [
 										"Apuesta ",
-										formatAmount(item.bet),
+										formatBet(item.currency, item.bet),
 										" ·",
 										" ",
 										item.won ? formatMult(item.multiplier) : "0×"
@@ -3766,13 +3768,13 @@ var FishingCompanionPanel = ({ currency, discovered, history, stats, onRefill, o
 							className: "shrink-0 text-right",
 							children: item.won ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "flex items-center justify-end gap-1 font-mono tabular-nums text-xs font-bold text-emerald-300",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["+", formatAmount(item.payout)] }), /* @__PURE__ */ import_jsx_runtime.jsx(CoinCurrencyIcon, {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["+", formatBet(item.currency, item.payout)] }), item.currency === "oro" && /* @__PURE__ */ import_jsx_runtime.jsx(CoinCurrencyIcon, {
 									currency: item.currency,
 									className: "w-3.5 h-3.5"
 								})]
 							}) : /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 								className: "font-mono tabular-nums text-xs font-medium text-rose-300/80",
-								children: ["−", formatAmount(item.bet)]
+								children: ["−", formatBet(item.currency, item.bet)]
 							})
 						})]
 					}, item.id))
