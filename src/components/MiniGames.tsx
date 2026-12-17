@@ -64,6 +64,207 @@ const CASH_STAKES_CENTS = [10, 20, 50, 100, 200, 500];
 
 type Phase = 'idle' | 'playing' | 'result';
 
+interface ScratchCellApi {
+  autoScratch: (ms: number) => Promise<void>;
+  clearAll: () => void;
+}
+
+const FOIL_W = 240;
+
+// Una casilla con capa plateada que se raspa con el dedo o el mouse.
+const ScratchCell: React.FC<{
+  symbol: string;
+  active: boolean;
+  onCleared: () => void;
+  register: (api: ScratchCellApi | null) => void;
+}> = ({ symbol, active, onCleared, register }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [cleared, setCleared] = useState(false);
+  const [near, setNear] = useState(false);
+  const clearedRef = useRef(false);
+  const drawingRef = useRef(false);
+  const lastRef = useRef<{ x: number; y: number } | null>(null);
+  const lastCheckRef = useRef(0);
+  const onClearedRef = useRef(onCleared);
+  const activeRef = useRef(active);
+  onClearedRef.current = onCleared;
+  activeRef.current = active;
+
+  const paint = () => {
+    const c = canvasRef.current;
+    const ctx = c?.getContext('2d');
+    if (!c || !ctx) return;
+    const w = c.width;
+    const h = c.height;
+    ctx.globalCompositeOperation = 'source-over';
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, '#f1f5f9');
+    g.addColorStop(0.3, '#94a3b8');
+    g.addColorStop(0.55, '#e2e8f0');
+    g.addColorStop(0.8, '#94a3b8');
+    g.addColorStop(1, '#cbd5e1');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 7;
+    for (let x = -h; x < w; x += 22) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + h, h);
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(30,41,59,0.6)';
+    ctx.font = 'bold 24px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('RASCA', w / 2, h / 2);
+  };
+
+  const scratchLine = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+    const ctx = canvasRef.current?.getContext('2d');
+    if (!ctx) return;
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = FOIL_W * 0.17;
+    ctx.strokeStyle = '#000';
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+  };
+
+  // Fracción de la capa que ya se raspó (muestreo para no leer todos los píxeles).
+  const clearedFraction = () => {
+    const c = canvasRef.current;
+    const ctx = c?.getContext('2d');
+    if (!c || !ctx) return 0;
+    const d = ctx.getImageData(0, 0, c.width, c.height).data;
+    let open = 0;
+    let total = 0;
+    for (let p = 3; p < d.length; p += 16) {
+      total += 1;
+      if (d[p] < 128) open += 1;
+    }
+    return total ? open / total : 0;
+  };
+
+  const clearAll = () => {
+    if (clearedRef.current) return;
+    const c = canvasRef.current;
+    const ctx = c?.getContext('2d');
+    if (c && ctx) {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, c.width, c.height);
+    }
+    clearedRef.current = true;
+    setCleared(true);
+    sound.playChatPop();
+    onClearedRef.current();
+  };
+
+  const checkProgress = () => {
+    const f = clearedFraction();
+    if (f >= 0.3) setNear(true);
+    if (f >= 0.5) clearAll();
+  };
+
+  const toCanvas = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const c = canvasRef.current!;
+    const r = c.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) * c.width) / r.width, y: ((e.clientY - r.top) * c.height) / r.height };
+  };
+
+  useEffect(() => {
+    paint();
+    register({
+      autoScratch: (ms) =>
+        new Promise<void>((resolve) => {
+          const c = canvasRef.current;
+          if (!c || clearedRef.current) {
+            resolve();
+            return;
+          }
+          const start = performance.now();
+          let last: { x: number; y: number } | null = null;
+          const frame = (now: number) => {
+            if (clearedRef.current) {
+              resolve();
+              return;
+            }
+            const t = Math.min(1, (now - start) / ms);
+            // Zigzag de arriba abajo, como una mano raspando.
+            const tri = 1 - Math.abs(2 * ((t * 6) % 1) - 1);
+            const p = { x: c.width * (0.12 + 0.76 * tri), y: c.height * (0.1 + 0.8 * t) };
+            scratchLine(last ?? p, p);
+            last = p;
+            if (t >= 1) {
+              clearAll();
+              resolve();
+            } else {
+              requestAnimationFrame(frame);
+            }
+          };
+          requestAnimationFrame(frame);
+        }),
+      clearAll: () => clearAll(),
+    });
+    return () => register(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <div
+      className={`relative aspect-square overflow-hidden rounded-xl bg-white transition-shadow duration-300 ${
+        near && !cleared
+          ? 'animate-pulse shadow-[0_0_18px_rgba(253,224,71,0.9)]'
+          : 'shadow-[inset_0_2px_6px_rgba(0,0,0,0.25)]'
+      }`}
+    >
+      <div className="flex h-full w-full items-center justify-center">
+        <GameSymbol symbol={symbol} size={64} />
+      </div>
+      <canvas
+        ref={canvasRef}
+        width={FOIL_W}
+        height={FOIL_W}
+        onPointerDown={(e) => {
+          if (!activeRef.current || clearedRef.current) return;
+          drawingRef.current = true;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          const p = toCanvas(e);
+          lastRef.current = p;
+          scratchLine(p, p);
+        }}
+        onPointerMove={(e) => {
+          if (!drawingRef.current || !lastRef.current) return;
+          const p = toCanvas(e);
+          scratchLine(lastRef.current, p);
+          lastRef.current = p;
+          const now = Date.now();
+          if (now - lastCheckRef.current > 120) {
+            lastCheckRef.current = now;
+            checkProgress();
+          }
+        }}
+        onPointerUp={() => {
+          drawingRef.current = false;
+          lastRef.current = null;
+          checkProgress();
+        }}
+        onPointerCancel={() => {
+          drawingRef.current = false;
+          lastRef.current = null;
+        }}
+        className={`absolute inset-0 h-full w-full touch-none transition-opacity duration-300 ${
+          cleared ? 'pointer-events-none opacity-0' : active ? 'cursor-crosshair' : ''
+        }`}
+      />
+    </div>
+  );
+};
+
 const pct = (w: number, total: number) => {
   const v = (w / total) * 100;
   return v >= 10 ? `${Math.round(v)}%` : `${Math.round(v * 10) / 10}%`;
@@ -180,6 +381,11 @@ export const MiniGame: React.FC<MiniGameProps> = ({
   const [speed, setSpeed] = useState<1 | 1.5 | 2>(1);
   const [autoRunning, setAutoRunning] = useState(false);
   const [autoLeft, setAutoLeft] = useState(0);
+  const [scratchRound, setScratchRound] = useState(0);
+  const scratchApis = useRef<(ScratchCellApi | null)[]>([null, null, null]);
+  const scratchDoneRef = useRef<Set<number>>(new Set());
+  const scratchFinishRef = useRef<(() => void) | null>(null);
+  const scratchIdleRef = useRef<number | null>(null);
   const autoRef = useRef(false);
   const speedRef = useRef<number>(1);
   const resolveRoundRef = useRef<(() => void) | null>(null);
@@ -248,6 +454,37 @@ export const MiniGame: React.FC<MiniGameProps> = ({
     });
   };
 
+  // --- Rasca y gana: la jugada se liquida cuando las tres casillas están descubiertas ---
+  const completeScratch = () => {
+    const f = scratchFinishRef.current;
+    if (!f) return;
+    scratchFinishRef.current = null;
+    if (scratchIdleRef.current !== null) window.clearTimeout(scratchIdleRef.current);
+    scratchIdleRef.current = null;
+    f();
+  };
+  const onScratchCleared = (i: number) => {
+    if (scratchDoneRef.current.has(i)) return;
+    scratchDoneRef.current.add(i);
+    setRevealed(scratchDoneRef.current.size);
+    if (scratchDoneRef.current.size >= 3) completeScratch();
+  };
+  const revealAllScratch = () => {
+    scratchApis.current.forEach((a) => a?.clearAll());
+    completeScratch();
+  };
+  const autoScratchAll = async () => {
+    for (let i = 0; i < 3; i++) {
+      const api = scratchApis.current[i];
+      if (!api) break;
+      await api.autoScratch(900 / speedRef.current);
+      await new Promise<void>((res) => {
+        window.setTimeout(res, 200 / speedRef.current);
+      });
+    }
+    completeScratch();
+  };
+
   const play = async (): Promise<boolean> => {
     if (busy || isPlaying) return false;
     if (cashPaused) {
@@ -304,8 +541,16 @@ export const MiniGame: React.FC<MiniGameProps> = ({
       const r = scratchCard();
       setOutcome(r.outcome);
       setShown(r.cells);
-      [1, 2, 3].forEach((n, i) => later(350 * n, () => setRevealed(n)));
-      later(350 * 3 + 300, () => finish(r.outcome, `Rasca · ${r.outcome.label}`, roundId!));
+      scratchDoneRef.current = new Set();
+      scratchFinishRef.current = () => finish(r.outcome, `Rasca · ${r.outcome.label}`, roundId!);
+      setScratchRound((n) => n + 1);
+      if (autoRef.current) {
+        // En automático la mano raspa sola, después de que se monten las casillas nuevas.
+        window.setTimeout(() => void autoScratchAll(), 80);
+      } else {
+        // Si no raspas en 12 s, se destapa todo para no dejar la jugada colgada.
+        scratchIdleRef.current = window.setTimeout(() => revealAllScratch(), 12000);
+      }
     } else if (game === 'coinflip') {
       const r = flipCoin();
       setOutcome(r.outcome);
@@ -365,6 +610,35 @@ export const MiniGame: React.FC<MiniGameProps> = ({
           }}
         />
       ))}
+    </div>
+  );
+  const scratchVisual = (
+    <div className="flex w-full flex-col items-center gap-3">
+      <div className="grid w-full grid-cols-3 gap-3 rounded-2xl border-2 border-[#a3e635]/60 bg-gradient-to-b from-[#1e293b] to-[#0f172a] p-4 shadow-[inset_0_4px_14px_rgba(0,0,0,0.6)]">
+        {[0, 1, 2].map((i) => (
+          <ScratchCell
+            key={`${scratchRound}-${i}`}
+            symbol={shown[i] ?? '❔'}
+            active={phase === 'playing'}
+            onCleared={() => onScratchCleared(i)}
+            register={(api) => {
+              scratchApis.current[i] = api;
+            }}
+          />
+        ))}
+      </div>
+      {phase === 'playing' && revealed < 3 && (
+        <button
+          type="button"
+          onClick={revealAllScratch}
+          className="rounded-xl border border-[#a3e635]/50 bg-white/10 px-4 py-2 text-xs font-black text-white cursor-pointer"
+        >
+          Revelar todo
+        </button>
+      )}
+      <p className="text-xs text-white/60">
+        {phase === 'playing' ? 'Raspa la hojita con el dedo o el mouse' : phase === 'idle' ? 'Toca Jugar y raspa las tres casillas' : ''}
+      </p>
     </div>
   );
   const slotsVisual = (
@@ -476,33 +750,6 @@ export const MiniGame: React.FC<MiniGameProps> = ({
   const won = !!outcome && outcome.mult > 0;
 
   const visual = useMemo(() => {
-    if (game === 'scratch') {
-      return (
-        <div className="flex items-center justify-center gap-3">
-          {[0, 1, 2].map((i) => (
-            <div
-              key={i}
-              style={
-                revealed > i
-                  ? undefined
-                  : {
-                      backgroundImage:
-                        'repeating-linear-gradient(135deg, rgba(255,255,255,0.22) 0 6px, transparent 6px 12px), linear-gradient(160deg, #f8fafc 0%, #cbd5e1 35%, #94a3b8 70%, #e2e8f0 100%)',
-                      boxShadow: 'inset 0 2px 6px rgba(255,255,255,0.7), inset 0 -4px 10px rgba(0,0,0,0.25), 0 8px 16px rgba(0,0,0,0.45)',
-                    }
-              }
-              className={`flex h-24 w-20 items-center justify-center rounded-2xl border-2 text-4xl transition-all duration-300 ${
-                revealed > i
-                  ? 'border-[#a3e635] bg-gradient-to-b from-white to-[#e2e8f0] text-5xl shadow-[0_8px_16px_rgba(0,0,0,0.4)]'
-                  : 'border-[#e2e8f0]/80 text-white/60'
-              }`}
-            >
-              {revealed > i ? <GameSymbol symbol={shown[i]} size={58} /> : '?'}
-            </div>
-          ))}
-        </div>
-      );
-    }
     if (game === 'coinflip') {
       const showing = shown[0];
       return (
@@ -649,7 +896,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
         className="rounded-[24px] border-2 bg-gradient-to-b from-[#1e1b2e] to-[#0b0a14] p-5 shadow-[0_18px_40px_rgba(0,0,0,0.5)]"
         style={{ borderColor: `${def.accent}aa` }}
       >
-        <div className="flex min-h-[170px] items-center justify-center">{game === 'slots' ? slotsVisual : visual}</div>
+        <div className="flex min-h-[170px] items-center justify-center">{game === 'slots' ? slotsVisual : game === 'scratch' ? scratchVisual : visual}</div>
         <div className="mt-4 flex h-8 items-center justify-center">
           {phase === 'result' && outcome && (
             <span
