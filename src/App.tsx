@@ -47,7 +47,7 @@ const GarraGoldGame = lazy(() => import('./components/garra/GarraGoldGame').then
 const DiceBetGameView = lazy(() => import('./components/DiceBetGameView').then((m) => ({ default: m.DiceBetGameView })));
 const GameView = lazy(() => import('./components/GameView').then((m) => ({ default: m.GameView })));
 const ShopScreen = lazy(() => import('./components/ShopScreen').then((m) => ({ default: m.ShopScreen })));
-const TaiwanBingoView = lazy(() => import('./components/TaiwanBingoView').then((m) => ({ default: m.TaiwanBingoView })));
+const BingoTaiwanesGame = lazy(() => import('./components/bingo/BingoTaiwanesGame').then((m) => ({ default: m.BingoTaiwanesGame })));
 const RuedaImperialGame = lazy(() => import('./components/rueda/RuedaImperialGame').then((m) => ({ default: m.RuedaImperialGame })));
 import { CreditIcon } from './components/CreditIcon';
 import { FriendsScreen } from './components/FriendsScreen';
@@ -2540,11 +2540,8 @@ export default function App() {
 
             {/* BINGO TAIWANÉS — PERLA DEL ORIENTE */}
             {screen === 'bingo' && (
-              <TaiwanBingoView
+              <BingoTaiwanesGame
                 user={currentUser}
-                username={effectiveUsername}
-                communityNames={communityNames}
-                isCloudMode={isCloudMode}
                 onGoBack={() => setScreen('home')}
                 onGoWallet={() => setScreen('wallet')}
                 onStartRound={(p) => handleStartArcadeRound('taiwan_bingo', p)}
