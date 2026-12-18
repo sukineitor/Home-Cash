@@ -657,7 +657,7 @@ var DEFAULT_WHEEL_STATE = {
 */
 function rollWheelWedgeIndex(pickedSector, betKind) {
 	// Primero se decide si gana el giro (según la moneda); luego se elige una casilla de ese resultado.
-	const wantWin = Math.random() < winRateFor(betKind);
+	const wantWin = Math.random() < (betKind === "cash" ? CREDIT_SECTOR_WIN[pickedSector] : winRateFor(betKind));
 	const options = WHEEL_WEDGES.map((_, i) => i).filter((i) => (WHEEL_WEDGES[i].sectorId === pickedSector) === wantWin);
 	return options[Math.floor(Math.random() * options.length)];
 }
@@ -2146,7 +2146,7 @@ var ImperialWheelCanvas = ({ currency, selectedSector, phase, activeSpin, lastSp
 						children: ["Racha ×", currentStreak]
 					}) : /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 						className: "text-slate-400",
-						children: `16 sectores · hasta ${sectorPay(currency, 12)}×`
+						children: `16 sectores · hasta ${currency === "creditos" ? 4 : 12}×`
 					})
 				})]
 			}),
@@ -2451,7 +2451,7 @@ var WheelCompanionPanel = ({ currency, selectedSector, history, stats, canSelect
 		})]
 	});
 };
-var WheelRulesModal = ({ open, onClose }) => {
+var WheelRulesModal = ({ open, onClose, currency }) => {
 	if (!open) return null;
 	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 		className: "fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md",
@@ -2521,7 +2521,7 @@ var WheelRulesModal = ({ open, onClose }) => {
 											children: [sec.slots, "/16"]
 										}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: `font-extrabold ${sec.textClass}`,
-											children: sec.shortName
+											children: shortOf(currency, sec)
 										})]
 									})]
 								})]
@@ -3123,7 +3123,7 @@ export function RuedaImperialGame(props: RuedaImperialGameProps) {
 																children: sec.name
 															}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 																className: `font-mono tabular-nums text-xs font-extrabold ${sec.textClass}`,
-																children: sec.shortName
+																children: shortOf(persisted.currency, sec)
 															})]
 														}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 															className: "text-[10px] font-mono tabular-nums text-slate-400",
@@ -3322,6 +3322,7 @@ export function RuedaImperialGame(props: RuedaImperialGameProps) {
 				})
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsx(WheelRulesModal, {
+				currency: persisted.currency,
 				open: rulesOpen,
 				onClose: () => setRulesOpen(false)
 			})
@@ -3330,10 +3331,13 @@ export function RuedaImperialGame(props: RuedaImperialGameProps) {
 }
 // src/main.tsx
 
-// Créditos: todas las casillas pagan 2× para que la casa tenga ventaja con 40% de victorias.
+// Créditos: cada casilla tiene su pago y probabilidad (RTP ≈ 0.80 en todas), para que la casa tenga ventaja.
+// Clave: multiplicador de Oro de la casilla (son únicos). Corona paga 4× pero es la más difícil de acertar.
+const CREDIT_SECTOR_PAY = { 2: 2, 3: 2, 5: 2, 12: 4 };
+const CREDIT_SECTOR_WIN = { esmeralda: 0.40, zafiro: 0.40, rubi: 0.40, corona: 0.10 };
 function sectorPay(cur, m) {
-  return cur === "creditos" ? 2 : m;
+  return cur === "creditos" ? CREDIT_SECTOR_PAY[m] : m;
 }
 function shortOf(cur, cfg) {
-  return cur === "creditos" ? "2×" : cfg.shortName;
+  return cur === "creditos" ? `${CREDIT_SECTOR_PAY[cfg.multiplier]}×` : cfg.shortName;
 }
