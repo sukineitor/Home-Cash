@@ -507,6 +507,8 @@ var DEFAULT_CHEST_BALANCES = {
 	oro: 6380,
 	creditos: 2500
 };
+// Créditos: pagos enteros ajustados para que la casa tenga ventaja con 40% de victorias.
+var chestRangeFor = (prize, n, cur) => cur === "creditos" ? (n === 1 ? prize.creditOneChestRange : prize.creditTwoChestRange) : (n === 1 ? prize.oneChestRange : prize.twoChestRange);
 var CHEST_PRIZE_TIERS = [
 	{
 		tier: "monedas",
@@ -514,6 +516,8 @@ var CHEST_PRIZE_TIERS = [
 		rarityLabel: "Frecuente",
 		oneChestRange: "3×",
 		twoChestRange: "2×",
+		creditOneChestRange: "1×",
+		creditTwoChestRange: "2×",
 		description: "Repleto de monedas doradas o cristales de crédito.",
 		colorClass: "text-emerald-300"
 	},
@@ -523,6 +527,8 @@ var CHEST_PRIZE_TIERS = [
 		rarityLabel: "Raro",
 		oneChestRange: "6×",
 		twoChestRange: "3×",
+		creditOneChestRange: "3×",
+		creditTwoChestRange: "2×",
 		description: "Gemas talladas de alto valor custodiadas bajo llave.",
 		colorClass: "text-sky-300"
 	},
@@ -532,6 +538,8 @@ var CHEST_PRIZE_TIERS = [
 		rarityLabel: "Legendario",
 		oneChestRange: "9×",
 		twoChestRange: "4×",
+		creditOneChestRange: "5×",
+		creditTwoChestRange: "3×",
 		description: "La reliquia suprema de la bóveda con premio máximo.",
 		colorClass: "text-amber-300"
 	}
@@ -578,6 +586,17 @@ function gateChestRound(slots, currency, idx) {
 function rollTreasurePayload(treasureCount, currency) {
 	const r = secureRandom();
 	const unitName = currency === "oro" ? "Monedas de Oro" : "Créditos Zafiro";
+	if (currency === "creditos") {
+		// Créditos: pagos enteros ajustados para que la casa tenga ventaja con 40% de victorias.
+		if (treasureCount === 1) {
+			if (r < .58) return { tier: "monedas", multiplier: 1, label: unitName };
+			if (r < .88) return { tier: "gemas", multiplier: 3, label: "Cofre de Gemas" };
+			return { tier: "corona", multiplier: 5, label: "Tesoro Real" };
+		}
+		if (r < .8) return { tier: "monedas", multiplier: 2, label: unitName };
+		if (r < .9) return { tier: "gemas", multiplier: 2, label: "Cofre de Gemas" };
+		return { tier: "corona", multiplier: 3, label: "Tesoro Real" };
+	}
 	if (treasureCount === 1) {
 		if (r < .58) return {
 			tier: "monedas",
@@ -2184,8 +2203,8 @@ var ChestCompanionPanel = ({ currency, treasureCount, history, stats, onRefill, 
 					})]
 				}),
 				CHEST_PRIZE_TIERS.map((prize) => {
-					const activeMult = treasureCount === 1 ? prize.oneChestRange : prize.twoChestRange;
-					const altMult = treasureCount === 1 ? prize.twoChestRange : prize.oneChestRange;
+					const activeMult = chestRangeFor(prize, treasureCount, currency);
+					const altMult = chestRangeFor(prize, treasureCount === 1 ? 2 : 1, currency);
 					return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "rounded-2xl px-3 py-2.5 bg-white/[0.035] border border-white/[0.07] flex items-center justify-between gap-2.5",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -2474,9 +2493,9 @@ var ChestRulesModal = ({ open, currency, onClose }) => {
 										className: "text-[11px] font-mono tabular-nums text-amber-200 mt-0.5",
 										children: [
 											"2T: ",
-											prize.twoChestRange,
+											chestRangeFor(prize, 2, currency),
 											" · 1T: ",
-											prize.oneChestRange
+											chestRangeFor(prize, 1, currency)
 										]
 									})]
 								})]

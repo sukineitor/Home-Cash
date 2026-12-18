@@ -664,7 +664,7 @@ function rollWheelWedgeIndex(pickedSector, betKind) {
 function createWheelSpinRecord(params) {
 	const wedge = WHEEL_WEDGES[params.landedIndex];
 	const won = wedge.sectorId === params.pickedSector;
-	const payout = won ? payoutFor(params.currency, params.bet, wedge.multiplier) : 0;
+	const payout = won ? payoutFor(params.currency, params.bet, sectorPay(params.currency, wedge.multiplier)) : 0;
 	return {
 		id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
 		timestamp: Date.now(),
@@ -674,7 +674,7 @@ function createWheelSpinRecord(params) {
 		landedSector: wedge.sectorId,
 		landedIndex: params.landedIndex,
 		won,
-		multiplier: wedge.multiplier,
+		multiplier: sectorPay(params.currency, wedge.multiplier),
 		payout
 	};
 }
@@ -1747,11 +1747,11 @@ var ImperialWheelCanvas = ({ currency, selectedSector, phase, activeSpin, lastSp
 					p.wasWin = landedWedge.sectorId === p.job.pickedSector;
 					if (p.wasWin) {
 						const winCfg = SECTOR_MAP[landedWedge.sectorId];
-						const payout = payoutFor(p.job.currency, p.job.bet, landedWedge.multiplier);
+						const payout = payoutFor(p.job.currency, p.job.bet, sectorPay(p.job.currency, landedWedge.multiplier));
 						p.shockwaveStart = now;
 						p.floatingPayout = {
 							text: `+${formatBet(p.job.currency, payout)}`,
-							subtext: `${winCfg.name.toUpperCase()} ${winCfg.shortName}`,
+							subtext: `${winCfg.name.toUpperCase()} ${shortOf(currency, winCfg)}`,
 							color: landedWedge.sectorId === "corona" ? "#fef08a" : winCfg.colorLight,
 							startTime: now,
 							duration: 1850
@@ -1905,12 +1905,12 @@ var ImperialWheelCanvas = ({ currency, selectedSector, phase, activeSpin, lastSp
 				ctx.font = `900 ${Math.round(wheelR * .118)}px "Outfit", sans-serif`;
 				if (wedge.sectorId === "corona") {
 					ctx.fillStyle = "#451a03";
-					ctx.fillText("12×", 0, 0);
+					ctx.fillText(`${sectorPay(currency, 12)}×`, 0, 0);
 				} else {
 					ctx.fillStyle = "rgba(0,0,0,0.48)";
-					ctx.fillText(`${wedge.multiplier}×`, 0, 1.5);
+					ctx.fillText(`${sectorPay(currency, wedge.multiplier)}×`, 0, 1.5);
 					ctx.fillStyle = isChosenSector || isLanded ? "#ffffff" : "rgba(255,255,255,0.88)";
-					ctx.fillText(`${wedge.multiplier}×`, 0, 0);
+					ctx.fillText(`${sectorPay(currency, wedge.multiplier)}×`, 0, 0);
 				}
 				ctx.restore();
 				ctx.restore();
@@ -2125,7 +2125,7 @@ var ImperialWheelCanvas = ({ currency, selectedSector, phase, activeSpin, lastSp
 									children: [
 										pickedCfg.name,
 										" ",
-										pickedCfg.shortName
+										shortOf(currency, pickedCfg)
 									]
 								})
 							]
@@ -2146,7 +2146,7 @@ var ImperialWheelCanvas = ({ currency, selectedSector, phase, activeSpin, lastSp
 						children: ["Racha ×", currentStreak]
 					}) : /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 						className: "text-slate-400",
-						children: "16 sectores · hasta 12×"
+						children: `16 sectores · hasta ${sectorPay(currency, 12)}×`
 					})
 				})]
 			}),
@@ -2186,7 +2186,7 @@ var ImperialWheelCanvas = ({ currency, selectedSector, phase, activeSpin, lastSp
 							className: "min-w-0",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "font-display font-bold text-sm sm:text-base text-white truncate",
-								children: lastSpin.won ? lastSpin.landedSector === "corona" ? "¡CORONA IMPERIAL 12×!" : `¡Acertaste ${landedCfg.name} ${landedCfg.shortName}!` : `Salió ${landedCfg.name} ${landedCfg.shortName}`
+								children: lastSpin.won ? lastSpin.landedSector === "corona" ? `¡CORONA IMPERIAL ${shortOf(currency, landedCfg)}!` : `¡Acertaste ${landedCfg.name} ${shortOf(currency, landedCfg)}!` : `Salió ${landedCfg.name} ${shortOf(currency, landedCfg)}`
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "text-xs text-slate-300 flex items-center gap-1.5",
 								children: lastSpin.won ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
@@ -2223,7 +2223,7 @@ var ImperialWheelCanvas = ({ currency, selectedSector, phase, activeSpin, lastSp
 					})]
 				}, lastSpin.id) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "text-xs sm:text-sm text-slate-300/90 text-center",
-					children: phase === "SPINNING" ? `Buscando ${pickedCfg.name} (${pickedCfg.shortName}) en la rueda…` : `Las ${pickedCfg.slots} casillas de ${pickedCfg.name} brillan en la rueda · pulsa GIRAR`
+					children: phase === "SPINNING" ? `Buscando ${pickedCfg.name} (${shortOf(currency, pickedCfg)}) en la rueda…` : `Las ${pickedCfg.slots} casillas de ${pickedCfg.name} brillan en la rueda · pulsa GIRAR`
 				})
 			}),
 			recentSectors.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -2240,7 +2240,7 @@ var ImperialWheelCanvas = ({ currency, selectedSector, phase, activeSpin, lastSp
 							className: "w-3.5 h-3.5"
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: cfg.textClass,
-							children: cfg.shortName
+							children: shortOf(currency, cfg)
 						})]
 					}, `${secId}-${i}`);
 				})]
@@ -2316,7 +2316,7 @@ var WheelCompanionPanel = ({ currency, selectedSector, history, stats, canSelect
 							className: "shrink-0 text-right",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: `font-mono tabular-nums text-sm font-extrabold ${sec.textClass}`,
-								children: sec.shortName
+								children: shortOf(currency, sec)
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "font-mono tabular-nums text-[10px] text-slate-400",
 								children: hits > 0 ? `${hits}× salió` : "0 veces"
@@ -2407,7 +2407,7 @@ var WheelCompanionPanel = ({ currency, selectedSector, history, stats, canSelect
 										children: [
 											landed.name,
 											" ",
-											landed.shortName
+											shortOf(currency, landed)
 										]
 									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "text-[10px] text-slate-400 truncate",
@@ -3097,7 +3097,7 @@ export function RuedaImperialGame(props: RuedaImperialGameProps) {
 													" ",
 													/* @__PURE__ */ import_jsx_runtime.jsxs("strong", {
 														className: selectedCfg.textClass,
-														children: ["+", formatBet(persisted.currency, payoutFor(persisted.currency, persisted.bet, selectedCfg.multiplier))]
+														children: ["+", formatBet(persisted.currency, payoutFor(persisted.currency, persisted.bet, sectorPay(persisted.currency, selectedCfg.multiplier)))]
 													})
 												]
 											})]
@@ -3105,7 +3105,7 @@ export function RuedaImperialGame(props: RuedaImperialGameProps) {
 											className: "grid grid-cols-2 sm:grid-cols-4 gap-2",
 											children: WHEEL_SECTORS.map((sec) => {
 												const active = persisted.selectedSector === sec.id;
-												const potentialWin = payoutFor(persisted.currency, persisted.bet, sec.multiplier);
+												const potentialWin = payoutFor(persisted.currency, persisted.bet, sectorPay(persisted.currency, sec.multiplier));
 												return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 													type: "button",
 													disabled: isSpinning || autoActive,
@@ -3329,3 +3329,11 @@ export function RuedaImperialGame(props: RuedaImperialGameProps) {
 	});
 }
 // src/main.tsx
+
+// Créditos: todas las casillas pagan 2× para que la casa tenga ventaja con 40% de victorias.
+function sectorPay(cur, m) {
+  return cur === "creditos" ? 2 : m;
+}
+function shortOf(cur, cfg) {
+  return cur === "creditos" ? "2×" : cfg.shortName;
+}

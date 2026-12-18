@@ -61,6 +61,9 @@ const DICE_OPTIONS: DiceOption[] = [
 
 const COIN_STAKES = [20, 50, 100, 200, 500];
 const CASH_STAKES = [50, 100, 200, 500, 1000]; // 5, 10, 20, 50, 100 Cr
+// Créditos: Siete Oro y Dobles pagan 2× (en Oro 5×) para que la casa tenga ventaja con 40% de victorias.
+const payMultOf = (opt: { id: string; mult: number }, kind: 'coins' | 'cash') =>
+  kind === 'cash' && (opt.id === 'seven' || opt.id === 'double') ? 2 : opt.mult;
 
 const PIP_POSITIONS: Record<number, Array<[number, number]>> = {
   1: [[50, 50]],
@@ -317,13 +320,13 @@ export const DiceBetGameView: React.FC<DiceBetGameViewProps> = ({
     const roundId = await onStartRound({
       betKind,
       stakeAmount: activeStake,
-      summary: `Dados de Oro · ${opt.label} (${opt.mult}×)`,
+      summary: `Dados de Oro · ${opt.label} (${payMultOf(opt, betKind)}×)`,
     });
     if (!roundId || !mountedRef.current) return false;
 
     setRolling(true);
     setWinPopup(null);
-    setLastResultText(`Lanzando dados por ${opt.label} (${opt.mult}×)...`);
+    setLastResultText(`Lanzando dados por ${opt.label} (${payMultOf(opt, betKind)}×)...`);
     sound.playDiceRoll();
 
     setUserLiveEntry({
@@ -332,7 +335,7 @@ export const DiceBetGameView: React.FC<DiceBetGameViewProps> = ({
       betKind,
       stakeAmount: activeStake,
       status: 'playing',
-      multiplierBps: opt.mult * 100,
+      multiplierBps: payMultOf(opt, betKind) * 100,
       payoutAmount: 0,
       detail: opt.label,
       updatedAt: Date.now(),
@@ -365,8 +368,8 @@ export const DiceBetGameView: React.FC<DiceBetGameViewProps> = ({
           if (won === wantWin) break;
         }
         const finalSum = finalD1 + finalD2;
-        const payout = won ? activeStake * opt.mult : 0;
-        const multBps = won ? opt.mult * 100 : 0;
+        const payout = won ? activeStake * payMultOf(opt, betKind) : 0;
+        const multBps = won ? payMultOf(opt, betKind) * 100 : 0;
 
         setDie1(finalD1);
         setDie2(finalD2);
@@ -407,7 +410,7 @@ export const DiceBetGameView: React.FC<DiceBetGameViewProps> = ({
                 ? formatCoins(payout)
                 : formatCreditsLabel(payout),
             currency: betKind,
-            multiplierLabel: `${opt.mult}×`,
+            multiplierLabel: `${payMultOf(opt, betKind)}×`,
             subtitle: `${opt.label} · ${finalD1} + ${finalD2} = ${finalSum}`,
           });
         } else {
@@ -541,7 +544,7 @@ export const DiceBetGameView: React.FC<DiceBetGameViewProps> = ({
                         {opt.label}
                       </span>
                       <span className="rounded-md bg-[#ffd166] px-1.5 py-0.5 font-mono text-[11px] font-black text-[#2a1b00]">
-                        {opt.mult}×
+                        {payMultOf(opt, betKind)}×
                       </span>
                     </div>
                     <span className="mt-0.5 text-[10px] font-semibold text-[#bfe0cd]/75">
@@ -623,10 +626,10 @@ export const DiceBetGameView: React.FC<DiceBetGameViewProps> = ({
               <span>
                 {rolling
                   ? 'LANZANDO DADOS...'
-                  : `LANZAR POR ${activeOpt.mult}× (${
+                  : `LANZAR POR ${payMultOf(activeOpt, betKind)}× (${
                       betKind === 'coins'
-                        ? `${formatCoins(activeStake * activeOpt.mult)} 🪙`
-                        : formatCreditsLabel(activeStake * activeOpt.mult)
+                        ? `${formatCoins(activeStake * payMultOf(activeOpt, betKind))} 🪙`
+                        : formatCreditsLabel(activeStake * payMultOf(activeOpt, betKind))
                     })`}
               </span>
             </button>

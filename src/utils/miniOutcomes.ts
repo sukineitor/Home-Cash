@@ -32,13 +32,16 @@ export const SLOT_SYMBOLS = [
 
 export const SLOT_TRIPLE_TABLE: Record<string, number> = { cereza: 6, campana: 10, estrella: 20, diamante: 60, siete: 150 };
 export const SLOT_TWO_CHERRIES_MULT = 0.8;
+// Créditos: pagos ajustados para que la casa tenga ventaja con 40% de victorias.
+export const CREDIT_SLOT_TRIPLE_TABLE: Record<string, number> = { cereza: 4, campana: 7, estrella: 13, diamante: 40, siete: 100 };
+export const CREDIT_SLOT_TWO_CHERRIES_MULT = 0.5;
 
 export function spinSlots(rnd = Math.random, currency: OddsCurrency = 'cash'): { symbols: string[]; outcome: MiniOutcome } {
   const wantWin = rnd() < winRateFor(currency);
-  return drawWithOutcome(() => drawSlots(rnd), (r) => r.outcome.mult > 0, wantWin);
+  return drawWithOutcome(() => drawSlots(rnd, currency), (r) => r.outcome.mult > 0, wantWin);
 }
 
-function drawSlots(rnd: () => number): { symbols: string[]; outcome: MiniOutcome } {
+function drawSlots(rnd: () => number, currency: OddsCurrency = "cash"): { symbols: string[]; outcome: MiniOutcome } {
   const reels = [pick(SLOT_SYMBOLS, rnd), pick(SLOT_SYMBOLS, rnd), pick(SLOT_SYMBOLS, rnd)];
   const ids = reels.map((r) => r.id);
   const triple = ids[0] === ids[1] && ids[1] === ids[2];
@@ -46,11 +49,11 @@ function drawSlots(rnd: () => number): { symbols: string[]; outcome: MiniOutcome
   let mult = 0;
   let label = 'Sin premio';
   if (triple) {
-    mult = SLOT_TRIPLE_TABLE[ids[0]];
+    mult = (currency === 'creditos' ? CREDIT_SLOT_TRIPLE_TABLE : SLOT_TRIPLE_TABLE)[ids[0]];
     label = `Tres ${reels[0].emoji} · ${mult}×`;
   } else if (cherries === 2) {
-    mult = SLOT_TWO_CHERRIES_MULT;
-    label = `Dos cerezas · ${SLOT_TWO_CHERRIES_MULT}×`;
+    mult = currency === 'creditos' ? CREDIT_SLOT_TWO_CHERRIES_MULT : SLOT_TWO_CHERRIES_MULT;
+    label = `Dos cerezas · ${mult}×`;
   }
   return { symbols: reels.map((r) => r.emoji), outcome: { mult, label } };
 }

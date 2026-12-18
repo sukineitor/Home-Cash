@@ -228,6 +228,7 @@ export const GARRA_CSS = `.coin-bg-oro,.scratch-bg-oro{background:radial-gradien
     Ko = [
       {
         id: "llavero",
+        creditMultiplier: 1,
         name: "Llavero Estrella",
         category: "Llavero",
         rarity: "comun",
@@ -243,6 +244,7 @@ export const GARRA_CSS = `.coin-bg-oro,.scratch-bg-oro{background:radial-gradien
       },
       {
         id: "pollito",
+        creditMultiplier: 1,
         name: "Pollito Peluche",
         category: "Peluche",
         rarity: "comun",
@@ -257,6 +259,7 @@ export const GARRA_CSS = `.coin-bg-oro,.scratch-bg-oro{background:radial-gradien
       },
       {
         id: "osito",
+        creditMultiplier: 2,
         name: "Osito Miel",
         category: "Osito",
         rarity: "comun",
@@ -272,6 +275,7 @@ export const GARRA_CSS = `.coin-bg-oro,.scratch-bg-oro{background:radial-gradien
       },
       {
         id: "conejito",
+        creditMultiplier: 3,
         name: "Conejito Kawaii",
         category: "Peluche",
         rarity: "poco_comun",
@@ -287,6 +291,7 @@ export const GARRA_CSS = `.coin-bg-oro,.scratch-bg-oro{background:radial-gradien
       },
       {
         id: "capsula",
+        creditMultiplier: 3,
         name: "C\xE1psula Dorada",
         category: "Sorpresa",
         rarity: "raro",
@@ -302,6 +307,7 @@ export const GARRA_CSS = `.coin-bg-oro,.scratch-bg-oro{background:radial-gradien
       },
       {
         id: "panda",
+        creditMultiplier: 5,
         name: "Panda Imperial",
         category: "Peluche",
         rarity: "epico",
@@ -316,6 +322,7 @@ export const GARRA_CSS = `.coin-bg-oro,.scratch-bg-oro{background:radial-gradien
       },
       {
         id: "osito_rey",
+        creditMultiplier: 10,
         name: "Osito Rey 24K",
         category: "Edici\xF3n Oro",
         rarity: "legendario",
@@ -381,7 +388,7 @@ export const GARRA_CSS = `.coin-bg-oro,.scratch-bg-oro{background:radial-gradien
   }
   function Yh(e) {
     let a = Ia[e.targetPrizeId] || Ia.llavero,
-      t = e.won ? payoutFor(e.currency, e.bet, a.multiplier) : 0;
+      t = e.won ? payoutFor(e.currency, e.bet, prizeMult(a, e.currency)) : 0;
     return {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       timestamp: Date.now(),
@@ -390,7 +397,7 @@ export const GARRA_CSS = `.coin-bg-oro,.scratch-bg-oro{background:radial-gradien
       targetPrizeId: e.targetPrizeId,
       prizeName: e.miss ? "Sin premio" : a.name,
       won: e.won,
-      multiplier: e.won ? a.multiplier : 0,
+      multiplier: e.won ? prizeMult(a, e.currency) : 0,
       payout: t,
     };
   }
@@ -2793,8 +2800,8 @@ export const GARRA_CSS = `.coin-bg-oro,.scratch-bg-oro{background:radial-gradien
               dt && m.current)
             ) {
               let y = Ia[dt.item.prizeId],
-                E = payoutFor(v.current, M.current, y.multiplier),
-                De = `${y.name} \xB7 ${ol(y.multiplier)} (+${fmtAmt(v.current, E)})`,
+                E = payoutFor(v.current, M.current, prizeMult(y, v.current)),
+                De = `${y.name} \xB7 ${ol(prizeMult(y, v.current))} (+${fmtAmt(v.current, E)})`,
                 zu = Math.max(105, Math.min(X - 105, dt.item.x * X)),
                 is = Math.max(la + 52, dt.item.y * B - 46);
               (L.save(), (L.font = '700 11px "Plus Jakarta Sans", sans-serif'));
@@ -2885,7 +2892,7 @@ export const GARRA_CSS = `.coin-bg-oro,.scratch-bg-oro{background:radial-gradien
                 }),
                 (0, se.jsx)("span", {
                   className: "font-mono tabular-nums text-amber-200/90",
-                  children: "Premios hasta 15\xD7",
+                  children: "Premios hasta " + Math.max(...Ko.map((k) => prizeMult(k, v.current))) + "\xD7",
                 }),
               ],
             }),
@@ -3067,7 +3074,7 @@ export const GARRA_CSS = `.coin-bg-oro,.scratch-bg-oro{background:radial-gradien
                     ],
                   }),
                   fL.map((g) => {
-                    let s = Math.round(a * g.multiplier),
+                    let s = Math.round(a * prizeMult(g, e)),
                       p = t[g.id] ?? 0,
                       v = g.rarity === "legendario";
                     return (0, I.jsxs)(
@@ -3108,7 +3115,7 @@ export const GARRA_CSS = `.coin-bg-oro,.scratch-bg-oro{background:radial-gradien
                                   }),
                                   (0, I.jsx)("span", {
                                     className: `text-xs font-mono font-extrabold px-1.5 py-0.5 rounded-md bg-black/45 border border-white/10 ${g.textClass}`,
-                                    children: ol(g.multiplier),
+                                    children: ol(prizeMult(g, e)),
                                   }),
                                 ],
                               }),
@@ -3328,7 +3335,7 @@ export const GARRA_CSS = `.coin-bg-oro,.scratch-bg-oro{background:radial-gradien
         ],
       });
     },
-    rL = ({ open: e, onClose: a }) =>
+    rL = ({ open: e, onClose: a, currency: c = "oro" }) =>
       e
         ? (0, I.jsx)("div", {
             className:
@@ -3483,7 +3490,7 @@ export const GARRA_CSS = `.coin-bg-oro,.scratch-bg-oro{background:radial-gradien
                                           }),
                                           (0, I.jsx)("span", {
                                             className: `text-xs font-mono font-extrabold ${t.textClass}`,
-                                            children: ol(t.multiplier),
+                                            children: ol(prizeMult(t, c)),
                                           }),
                                         ],
                                       }),
@@ -4387,7 +4394,7 @@ export const GARRA_CSS = `.coin-bg-oro,.scratch-bg-oro{background:radial-gradien
               ],
             }),
           }),
-        (0, T.jsx)(rL, { open: n, onClose: () => h(!1) }),
+        (0, T.jsx)(rL, { open: n, onClose: () => h(!1), currency: e.currency }),
       ],
     });
   }
@@ -4408,3 +4415,6 @@ function fmtAmt(currency, value) {
   return currency === "oro" ? sa(value) : formatCreditsLabel(value);
 }
 
+function prizeMult(prize, cur) {
+  return cur === "creditos" ? prize.creditMultiplier : prize.multiplier;
+}
