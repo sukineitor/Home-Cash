@@ -208,7 +208,7 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
         targets: [2, 3, 4],
         betOptions: [10, 25, 50, 100],
         oroMultiplier: 2,
-        creditosMultiplier: 2,
+        creditosMultiplier: 3,
         oroSpeed: 1,
         creditosSpeed: 1.65,
         accentText: "text-emerald-300",
@@ -220,7 +220,7 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
         targets: [5, 6, 7],
         betOptions: [25, 50, 100, 150],
         oroMultiplier: 3,
-        creditosMultiplier: 3,
+        creditosMultiplier: 5,
         oroSpeed: 1.4,
         creditosSpeed: 2.25,
         accentText: "text-cyan-300",
@@ -232,7 +232,7 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
         targets: [8, 9, 10],
         betOptions: [50, 100, 150, 250],
         oroMultiplier: 5,
-        creditosMultiplier: 4,
+        creditosMultiplier: 10,
         oroSpeed: 1.85,
         creditosSpeed: 2.95,
         accentText: "text-amber-300",
@@ -289,7 +289,7 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
       d = "miss",
       n = 0;
     return (
-      e.wantWin && f <= WIN_WINDOW[e.levelId]
+      e.wantWin && f === 0
         ? ((d = "win"), (n = e.currency === "creditos" ? Math.floor((e.bet * t) / 10) * 10 : Math.round(e.bet * t)))
         : e.currency === "oro" && f <= MC && ((d = "near"), (n = e.bet)),
       {
@@ -376,9 +376,8 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
       } catch {}
   }
   var CREDIT_BETS = [50, 100, 200, 500, 1000];
-  var WIN_WINDOW = { facil: 30, medio: 20, dificil: 12 };
-  // Créditos: probabilidad de ronda ganable por nivel; 2×·40%, 3×·27%, 4×·20% → RTP ≈ 0.8 en todos.
-  var CREDIT_LEVEL_WIN = { facil: 0.40, medio: 0.27, dificil: 0.20 };
+  // Créditos: probabilidad de ronda ganable por nivel; 3×·27%, 5×·16%, 10×·8% → RTP ≈ 0.8 en todos.
+  var CREDIT_LEVEL_WIN = { facil: 0.27, medio: 0.16, dificil: 0.08 };
   function fmtNum(cur, v) {
     return cur === "creditos" ? formatCredits(v) : Math.floor(v).toLocaleString("es-ES");
   }
@@ -1468,7 +1467,7 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
                         (0, h.jsx)(xo, { className: "w-3 h-3" }),
                         (0, h.jsx)("span", {
                           children:
-                            "Para el reloj dentro de la ventana de acierto \xB7 Reloj oculto al final",
+                            "Para el reloj en el centisegundo exacto \xB7 Reloj oculto al final",
                         }),
                       ],
                     }),
@@ -1616,7 +1615,7 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
                     : (0, h.jsx)("p", {
                         className: "text-[11px] sm:text-xs text-slate-400",
                         children: fl
-                          ? "Para dentro de la ventana para multiplicar \xB7 \xB10.05s recupera tu apuesta"
+                          ? "Para el centisegundo exacto para multiplicar \xB7 \xB10.05s recupera tu apuesta"
                           : "En Cr\xE9ditos no hay reembolso y el reloj acelera y se desvanece",
                       }),
             }),
