@@ -8,6 +8,7 @@ import {
   Crown,
   Dices,
   Disc3,
+  Timer,
   Edit3,
   ExternalLink,
   Globe,
@@ -48,6 +49,7 @@ const DiceBetGameView = lazy(() => import('./components/DiceBetGameView').then((
 const GameView = lazy(() => import('./components/GameView').then((m) => ({ default: m.GameView })));
 const ShopScreen = lazy(() => import('./components/ShopScreen').then((m) => ({ default: m.ShopScreen })));
 const BingoTaiwanesGame = lazy(() => import('./components/bingo/BingoTaiwanesGame').then((m) => ({ default: m.BingoTaiwanesGame })));
+const PrecisionTimeGame = lazy(() => import('./components/precision/PrecisionTimeGame').then((m) => ({ default: m.PrecisionTimeGame })));
 const RuedaImperialGame = lazy(() => import('./components/rueda/RuedaImperialGame').then((m) => ({ default: m.RuedaImperialGame })));
 import { CreditIcon } from './components/CreditIcon';
 import { FriendsScreen } from './components/FriendsScreen';
@@ -1632,6 +1634,7 @@ export default function App() {
           taiwan_bingo: 'Bingo Taiwanés',
           dice: 'Dados de Oro',
           wheel: 'Rueda Imperial',
+          precision_time: 'Precision Time',
           slots: 'Tragamonedas',
           scratch: 'Rasca y Gana',
           coinflip: 'Cara o Cruz',
@@ -1887,6 +1890,7 @@ export default function App() {
     { id: 'bingo', label: 'Bingo Taiwanés', icon: <Target className="h-4.5 w-4.5" /> },
     { id: 'dados', label: 'Dados de Oro', icon: <Dices className="h-4.5 w-4.5" /> },
     { id: 'rueda', label: 'Rueda Imperial', icon: <Disc3 className="h-4.5 w-4.5" /> },
+    { id: 'precision', label: 'Precision Time', icon: <Timer className="h-4.5 w-4.5" /> },
     { id: 'play', label: 'Ludo Gold', icon: <Crown className="h-4.5 w-4.5" /> },
   ];
 
@@ -1926,6 +1930,8 @@ export default function App() {
           img: null,
           alt: 'Bingo Taiwanés',
         };
+      case 'precision_time':
+        return { title: 'CARGANDO PRECISION TIME…', emoji: '⏱️', img: null, alt: 'Precision Time' };
       case 'dice':
         return { title: 'CARGANDO DADOS DE ORO…', emoji: '🎲', img: null, alt: 'Dados de Oro' };
       case 'wheel':
@@ -2588,6 +2594,14 @@ export default function App() {
                     <img src="/game-art/rueda.svg" alt="" className="h-20 w-full rounded-xl object-cover" />
                     <span className="font-display text-sm font-black text-[#ffd166]">Rueda Imperial</span>
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setScreen('precision')}
+                    className="flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-cyan-400/55 bg-gradient-to-b from-[#0b1a2a] to-[#050a14] p-3 text-center cursor-pointer"
+                  >
+                    <Timer className="h-12 w-12 text-cyan-300" />
+                    <span className="font-display text-sm font-black text-cyan-300">Precision Time</span>
+                  </button>
                   {MINI_GAMES.map((g) => (
                     <button
                       key={g.id}
@@ -2618,6 +2632,17 @@ export default function App() {
                   onToast={showToast}
                 />
               ) : null
+            )}
+
+            {screen === 'precision' && (
+              <PrecisionTimeGame
+                user={currentUser}
+                onGoBack={() => setScreen('home')}
+                onGoWallet={() => setScreen('wallet')}
+                onStartRound={(p) => handleStartArcadeRound('precision_time', p)}
+                onSettleRound={(p) => handleSettleArcadeRound('precision_time', p)}
+                onToast={showToast}
+              />
             )}
 
             {screen === 'rueda' && (
@@ -3686,7 +3711,7 @@ export default function App() {
         screen !== 'garra' &&
         screen !== 'bingo' &&
         screen !== 'dados' &&
-        screen !== 'rueda' && (
+        screen !== 'rueda' && screen !== 'precision' && (
           <PromoterChatBubble
             open={promoterChatOpen}
             onToggle={setPromoterChatOpen}

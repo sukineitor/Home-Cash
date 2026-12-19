@@ -499,6 +499,7 @@ export async function adminFetchHouseCommissions(): Promise<HouseCommissionEntry
         'shop',
         'claw',
         'taiwan_bingo',
+        'precision_time',
         'dice',
         'wheel',
         'mines',
@@ -876,6 +877,8 @@ function generateArcadeGameId(gameType: ArcadeGameType): string {
       ? 'CL'
       : gameType === 'taiwan_bingo'
         ? 'TB'
+        : gameType === 'precision_time'
+          ? 'PT'
         : gameType === 'dice'
           ? 'DC'
           : 'WH';

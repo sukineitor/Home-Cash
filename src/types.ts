@@ -5,6 +5,7 @@ export type AppScreen =
   | 'bingo'
   | 'dados'
   | 'rueda'
+  | 'precision'
   | 'more'
   | 'slots'
   | 'scratch'
@@ -24,6 +25,7 @@ export type BetKind = 'free' | 'coins' | 'cash';
 export type ArcadeGameType =
   | 'claw'
   | 'taiwan_bingo'
+  | 'precision_time'
   | 'dice'
   | 'wheel'
   | 'slots'
@@ -273,6 +275,7 @@ export interface HouseCommissionEntry {
     | 'shop'
     | 'claw'
     | 'taiwan_bingo'
+    | 'precision_time'
     | 'dice'
     | 'wheel'
     | 'mines'

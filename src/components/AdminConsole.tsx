@@ -1137,6 +1137,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                     c.entryType === 'match' ||
                     c.entryType === 'claw' ||
                     c.entryType === 'taiwan_bingo' ||
+                    c.entryType === 'precision_time' ||
                     c.entryType === 'dice' ||
                     c.entryType === 'wheel' ||
                     c.entryType === 'mines' ||
@@ -1363,6 +1364,8 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                                       ? 'Garra Gold'
                                       : c.entryType === 'taiwan_bingo'
                                         ? 'Bingo Taiwanés'
+                                        : c.entryType === 'precision_time'
+                                          ? 'Precision Time'
                                         : c.entryType === 'dice'
                                           ? 'Dados de Oro'
                                           : c.entryType === 'wheel'
@@ -1387,6 +1390,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                                     ? 'Venta directa'
                                     : c.entryType === 'claw' ||
                                         c.entryType === 'taiwan_bingo' ||
+                                        c.entryType === 'precision_time' ||
                                         c.entryType === 'dice' ||
                                         c.entryType === 'wheel' ||
                                         c.entryType === 'mines' ||
