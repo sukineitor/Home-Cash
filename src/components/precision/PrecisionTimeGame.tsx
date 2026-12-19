@@ -207,6 +207,7 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
         label: "F\xE1cil",
         targets: [2, 3, 4],
         betOptions: [10, 25, 50, 100],
+        creditosBetOptions: [100, 250, 500, 1000],
         oroMultiplier: 2,
         creditosMultiplier: 3,
         oroSpeed: 1,
@@ -219,6 +220,7 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
         label: "Medio",
         targets: [5, 6, 7],
         betOptions: [25, 50, 100, 150],
+        creditosBetOptions: [250, 500, 1000, 1500],
         oroMultiplier: 3,
         creditosMultiplier: 5,
         oroSpeed: 1.4,
@@ -231,6 +233,7 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
         label: "Dif\xEDcil",
         targets: [8, 9, 10],
         betOptions: [50, 100, 150, 250],
+        creditosBetOptions: [500, 1000, 1500, 2500],
         oroMultiplier: 5,
         creditosMultiplier: 10,
         oroSpeed: 1.85,
@@ -253,7 +256,7 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
       history: [],
     };
   function qs(e, cur) {
-    return cur === "creditos" ? CREDIT_BETS : du[e].betOptions;
+    return cur === "creditos" ? du[e].creditosBetOptions : du[e].betOptions;
   }
   function zs(e, a, cur) {
     let t = qs(e, cur);
@@ -375,7 +378,6 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
         window.localStorage.setItem(gL, JSON.stringify(e));
       } catch {}
   }
-  var CREDIT_BETS = [50, 100, 200, 500, 1000];
   // Créditos: probabilidad de ronda ganable por nivel; 3×·27%, 5×·16%, 10×·8% → RTP ≈ 0.8 en todos.
   var CREDIT_LEVEL_WIN = { facil: 0.27, medio: 0.16, dificil: 0.08 };
   function fmtNum(cur, v) {
@@ -1327,7 +1329,7 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
                     }),
                     (0, h.jsxs)("div", {
                       className: "text-[9px] font-mono text-slate-500",
-                      children: ["M\xEDn. ", RL],
+                      children: ["M\xEDn. ", fmtNum(e.currency, RL)],
                     }),
                   ],
                 }),
@@ -1344,7 +1346,7 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
                         className: `py-1.5 rounded-xl font-mono font-extrabold text-xs border flex items-center justify-center gap-1 transition cursor-pointer disabled:opacity-55 ${F ? (fl ? "bg-amber-400/20 border-amber-300/75 text-amber-200" : "bg-sky-400/20 border-sky-300/75 text-sky-200") : "bg-white/[0.03] border-white/10 text-slate-300 hover:bg-white/[0.07]"}`,
                         children: [
                           (0, h.jsx)(ya, { currency: e.currency, size: 12 }),
-                          (0, h.jsx)("span", { children: v }),
+                          (0, h.jsx)("span", { children: fmtNum(e.currency, v) }),
                         ],
                       },
                       v,
