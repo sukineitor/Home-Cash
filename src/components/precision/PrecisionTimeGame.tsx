@@ -220,7 +220,7 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
         targets: [5, 6, 7],
         betOptions: [25, 50, 100, 150],
         oroMultiplier: 3,
-        creditosMultiplier: 2,
+        creditosMultiplier: 3,
         oroSpeed: 1.4,
         creditosSpeed: 2.25,
         accentText: "text-cyan-300",
@@ -232,7 +232,7 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
         targets: [8, 9, 10],
         betOptions: [50, 100, 150, 250],
         oroMultiplier: 5,
-        creditosMultiplier: 2,
+        creditosMultiplier: 4,
         oroSpeed: 1.85,
         creditosSpeed: 2.95,
         accentText: "text-amber-300",
@@ -377,6 +377,8 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
   }
   var CREDIT_BETS = [50, 100, 200, 500, 1000];
   var WIN_WINDOW = { facil: 30, medio: 20, dificil: 12 };
+  // Créditos: probabilidad de ronda ganable por nivel; 2×·40%, 3×·27%, 4×·20% → RTP ≈ 0.8 en todos.
+  var CREDIT_LEVEL_WIN = { facil: 0.40, medio: 0.27, dificil: 0.20 };
   function fmtNum(cur, v) {
     return cur === "creditos" ? formatCredits(v) : Math.floor(v).toLocaleString("es-ES");
   }
@@ -945,7 +947,7 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
         let pa = R.current === "RESULT" ? vo(F.levelId, tt.current) : tt.current,
           nu = Io(F.levelId, F.currency),
           Do = F.currency === "creditos";
-        let wantWin = Math.random() < winRateFor(F.currency);
+        let wantWin = Math.random() < (F.currency === "creditos" ? CREDIT_LEVEL_WIN[F.levelId] : winRateFor(F.currency));
         pendingStartRef.current = true;
         latestRef.current
           .onStartRound({
