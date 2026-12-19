@@ -1223,6 +1223,15 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
                     }),
                     (0, h.jsx)("button", {
                       type: "button",
+                      onClick: () => latestRef.current.onGoBack(),
+                      title: "Salir del juego",
+                      "aria-label": "Salir del juego",
+                      className:
+                        "h-8 px-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] active:scale-95 border border-white/15 text-slate-200 font-mono font-extrabold text-[11px] flex items-center gap-0.5 transition cursor-pointer whitespace-nowrap",
+                      children: "Salir",
+                    }),
+                    (0, h.jsx)("button", {
+                      type: "button",
                       onClick: () =>
                         a((v) => ({ ...v, soundEnabled: !v.soundEnabled })),
                       "aria-label": e.soundEnabled

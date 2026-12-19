@@ -161,6 +161,22 @@ export default function App() {
   }, []);
   const [screen, setScreen] = useState<AppScreen>('home');
 
+  // Botón atrás del celular/navegador: cada pantalla queda en el historial y
+  // "atrás" vuelve a la pantalla anterior de la app, no a la página de inicio de sesión.
+  useEffect(() => {
+    const onPop = (event: PopStateEvent) => {
+      const next = (event.state as { screen?: AppScreen } | null)?.screen;
+      setScreen(next ?? 'home');
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+  useEffect(() => {
+    const current = (window.history.state as { screen?: AppScreen } | null)?.screen;
+    if (current === screen) return;
+    window.history.pushState({ screen }, '');
+  }, [screen]);
+
   // Firebase Google Auth & Cloud Sync state
   const [authReady, setAuthReady] = useState(false);
   const [fbUser, setFbUser] = useState<FirebaseUser | null>(null);
