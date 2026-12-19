@@ -1,6 +1,5 @@
 // @ts-nocheck
 // Precision Time (Crono Neon): diseño de referencia integrado en Home Cash.
-import { winRateFor } from '../../utils/odds';
 import * as React from 'react';
 import * as jsxRuntime from 'react/jsx-runtime';
 import { formatCredits } from '../../utils/storage';
@@ -292,7 +291,7 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
       d = "miss",
       n = 0;
     return (
-      e.wantWin && f === 0
+      f === 0
         ? ((d = "win"), (n = e.currency === "creditos" ? Math.floor((e.bet * t) / 10) * 10 : Math.round(e.bet * t)))
         : e.currency === "oro" && f <= MC && ((d = "near"), (n = e.bet)),
       {
@@ -378,8 +377,6 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
         window.localStorage.setItem(gL, JSON.stringify(e));
       } catch {}
   }
-  // Créditos: probabilidad de ronda ganable por nivel; 3×·27%, 5×·16%, 10×·8% → RTP ≈ 0.8 en todos.
-  var CREDIT_LEVEL_WIN = { facil: 0.27, medio: 0.16, dificil: 0.08 };
   function fmtNum(cur, v) {
     return cur === "creditos" ? formatCredits(v) : Math.floor(v).toLocaleString("es-ES");
   }
@@ -819,7 +816,6 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
     latestRef.current = props;
     let pendingStartRef = G.useRef(false);
     let roundIdRef = G.useRef(null);
-    let roundWinRef = G.useRef(false);
     let balanceOf = (cur) => (cur === "oro" ? latestRef.current.user.coins : latestRef.current.user.balance);
     let [e, a] = (0, G.useState)(() => ks()),
       [t, l] = (0, G.useState)("IDLE"),
@@ -872,7 +868,6 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
             bet: nu.bet,
             targetSeconds: Do,
             stoppedCenti: pa,
-            wantWin: roundWinRef.current,
           });
         if (m.current) {
           let fe = Math.min(100, (pa / (Do * 100)) * 100);
@@ -948,7 +943,6 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
         let pa = R.current === "RESULT" ? vo(F.levelId, tt.current) : tt.current,
           nu = Io(F.levelId, F.currency),
           Do = F.currency === "creditos";
-        let wantWin = Math.random() < (F.currency === "creditos" ? CREDIT_LEVEL_WIN[F.levelId] : winRateFor(F.currency));
         pendingStartRef.current = true;
         latestRef.current
           .onStartRound({
@@ -960,7 +954,6 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
             pendingStartRef.current = false;
             if (!roundId) return;
             roundIdRef.current = roundId;
-            roundWinRef.current = wantWin;
           ((tt.current = pa),
             (b.current = nu),
             o(pa),
