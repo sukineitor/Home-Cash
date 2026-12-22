@@ -389,7 +389,7 @@
         },
         "entryType": {
           "type": "string",
-          "enum": ["match", "shop", "claw", "taiwan_bingo", "precision_time", "tombola_vip", "clubes_vip", "cara_sello_vip", "hipodromo_vip", "dice", "wheel", "mines", "roulette", "crash"]
+          "enum": ["match", "shop", "claw", "taiwan_bingo", "precision_time", "tombola_vip", "clubes_vip", "cara_sello_vip", "hipodromo_vip", "dragon_tiger_vip", "dice", "wheel", "mines", "roulette", "crash"]
         },
         "mode": {
           "type": "string",
@@ -632,7 +632,7 @@
         },
         "gameType": {
           "type": "string",
-          "enum": ["claw", "taiwan_bingo", "precision_time", "tombola_vip", "clubes_vip", "cara_sello_vip", "hipodromo_vip", "dice", "wheel"]
+          "enum": ["claw", "taiwan_bingo", "precision_time", "tombola_vip", "clubes_vip", "cara_sello_vip", "hipodromo_vip", "dragon_tiger_vip", "dice", "wheel"]
         },
         "betKind": {
           "type": "string",
@@ -682,7 +682,7 @@
         },
         "gameType": {
           "type": "string",
-          "enum": ["claw", "taiwan_bingo", "precision_time", "tombola_vip", "clubes_vip", "cara_sello_vip", "hipodromo_vip", "dice", "wheel"]
+          "enum": ["claw", "taiwan_bingo", "precision_time", "tombola_vip", "clubes_vip", "cara_sello_vip", "hipodromo_vip", "dragon_tiger_vip", "dice", "wheel"]
         },
         "betKind": {
           "type": "string",

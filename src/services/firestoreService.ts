@@ -504,6 +504,7 @@ export async function adminFetchHouseCommissions(): Promise<HouseCommissionEntry
         'clubes_vip',
         'cara_sello_vip',
         'hipodromo_vip',
+        'dragon_tiger_vip',
         'dice',
         'wheel',
         'mines',
@@ -891,6 +892,8 @@ function generateArcadeGameId(gameType: ArcadeGameType): string {
                 ? 'CS'
                 : gameType === 'hipodromo_vip'
                   ? 'HV'
+                  : gameType === 'dragon_tiger_vip'
+                    ? 'DT'
         : gameType === 'dice'
           ? 'DC'
           : 'WH';

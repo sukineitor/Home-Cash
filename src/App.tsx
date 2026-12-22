@@ -25,6 +25,7 @@ import {
   Trophy,
   Coins,
   Flag,
+  Swords,
   User,
   Users,
   Volume2,
@@ -56,6 +57,7 @@ const TombolaVipGame = lazy(() => import('./components/tombola/TombolaVipGame').
 const ClubesVipGame = lazy(() => import('./components/clubes/ClubesVipGame').then((m) => ({ default: m.ClubesVipGame })));
 const CaraSelloVipGame = lazy(() => import('./components/cara/CaraSelloVipGame').then((m) => ({ default: m.CaraSelloVipGame })));
 const HipodromoVipGame = lazy(() => import('./components/hipodromo/HipodromoVipGame').then((m) => ({ default: m.HipodromoVipGame })));
+const DragonTigerVipGame = lazy(() => import('./components/dragon/DragonTigerVipGame').then((m) => ({ default: m.DragonTigerVipGame })));
 const RuedaImperialGame = lazy(() => import('./components/rueda/RuedaImperialGame').then((m) => ({ default: m.RuedaImperialGame })));
 import { CreditIcon } from './components/CreditIcon';
 import { FriendsScreen } from './components/FriendsScreen';
@@ -1661,6 +1663,7 @@ export default function App() {
           clubes_vip: 'Clubes VIP',
           cara_sello_vip: 'Cara y Sello VIP',
           hipodromo_vip: 'Hipódromo VIP',
+          dragon_tiger_vip: 'Dragón vs. Tigre VIP',
           slots: 'Tragamonedas',
           scratch: 'Rasca y Gana',
           coinflip: 'Cara o Cruz',
@@ -1921,6 +1924,7 @@ export default function App() {
     { id: 'clubes', label: 'Clubes VIP', icon: <Trophy className="h-4.5 w-4.5" /> },
     { id: 'cara', label: 'Cara y Sello VIP', icon: <Coins className="h-4.5 w-4.5" /> },
     { id: 'hipodromo', label: 'Hipódromo VIP', icon: <Flag className="h-4.5 w-4.5" /> },
+    { id: 'dragon', label: 'Dragón vs. Tigre VIP', icon: <Swords className="h-4.5 w-4.5" /> },
     { id: 'play', label: 'Ludo Gold', icon: <Crown className="h-4.5 w-4.5" /> },
   ];
 
@@ -1960,6 +1964,8 @@ export default function App() {
           img: null,
           alt: 'Bingo Taiwanés',
         };
+      case 'dragon_tiger_vip':
+        return { title: 'CARGANDO DRAGÓN VS. TIGRE…', emoji: '🐉', img: null, alt: 'Dragón vs. Tigre VIP' };
       case 'hipodromo_vip':
         return { title: 'CARGANDO HIPÓDROMO VIP…', emoji: '🏇', img: null, alt: 'Hipódromo VIP' };
       case 'cara_sello_vip':
@@ -2672,6 +2678,14 @@ export default function App() {
                     <Flag className="h-12 w-12 text-sky-300" />
                     <span className="font-display text-sm font-black text-sky-300">Hipódromo VIP</span>
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setScreen('dragon')}
+                    className="flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-orange-400/55 bg-gradient-to-b from-[#2a0c07] to-[#0d0503] p-3 text-center cursor-pointer"
+                  >
+                    <Swords className="h-12 w-12 text-orange-300" />
+                    <span className="font-display text-sm font-black text-orange-300">Dragón vs. Tigre VIP</span>
+                  </button>
                   {MINI_GAMES.map((g) => (
                     <button
                       key={g.id}
@@ -2711,6 +2725,17 @@ export default function App() {
                 onGoWallet={() => setScreen('wallet')}
                 onStartRound={(p) => handleStartArcadeRound('precision_time', p)}
                 onSettleRound={(p) => handleSettleArcadeRound('precision_time', p)}
+                onToast={showToast}
+              />
+            )}
+
+            {screen === 'dragon' && (
+              <DragonTigerVipGame
+                user={currentUser}
+                onGoBack={() => setScreen('home')}
+                onGoWallet={() => setScreen('wallet')}
+                onStartRound={(p) => handleStartArcadeRound('dragon_tiger_vip', p)}
+                onSettleRound={(p) => handleSettleArcadeRound('dragon_tiger_vip', p)}
                 onToast={showToast}
               />
             )}
@@ -3825,7 +3850,7 @@ export default function App() {
         screen !== 'garra' &&
         screen !== 'bingo' &&
         screen !== 'dados' &&
-        screen !== 'rueda' && screen !== 'precision' && screen !== 'tombola' && screen !== 'clubes' && screen !== 'cara' && screen !== 'hipodromo' && (
+        screen !== 'rueda' && screen !== 'precision' && screen !== 'tombola' && screen !== 'clubes' && screen !== 'cara' && screen !== 'hipodromo' && screen !== 'dragon' && (
           <PromoterChatBubble
             open={promoterChatOpen}
             onToggle={setPromoterChatOpen}
