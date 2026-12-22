@@ -50,6 +50,7 @@ export function HipodromoVipGame(props: HipodromoVipGameProps) {
 
 function mountHipodromo(root, latestRef, apiRef) {
   const $ = (id) => root.querySelector('#' + id);
+  let alive = true;
       const HORSES = [
         { id: 1, name: 'Esmeralda', color: '#22c55e', darkColor: '#15803d', lightColor: '#86efac', coatColor: '#4a3228', maneColor: '#1e1410', badgeText: '#ffffff' },
         { id: 2, name: 'Relámpago', color: '#eab308', darkColor: '#a16207', lightColor: '#fef08a', coatColor: '#9c5a2b', maneColor: '#422006', badgeText: '#1c1917' },
@@ -1158,8 +1159,31 @@ function mountHipodromo(root, latestRef, apiRef) {
     renderUI();
   }
 
+  // Liquida una carrera ya iniciada (si la pantalla se cerró antes de terminar).
+  function settleSnap() {
+    const snap = state.raceSnap;
+    if (!snap || snap.settled) return;
+    snap.settled = true;
+    const totalBet = Object.values(snap.bets).reduce((a, b) => a + b, 0);
+    const winStake = snap.bets[snap.winnerId] || 0;
+    let payout = Math.floor(winStake * snap.oddsMap[snap.winnerId].odds);
+    if (snap.currency === 'creditos') payout = Math.floor(payout / 10) * 10;
+    const won = winStake > 0 && payout > 0;
+    Promise.resolve(latestRef.current.onSettleRound({
+      roundId: snap.roundId,
+      betKind: snap.currency === 'oro' ? 'coins' : 'cash',
+      stakeAmount: totalBet,
+      outcome: won ? 'won' : 'lost',
+      multiplierBps: totalBet > 0 ? Math.round((payout / totalBet) * 100) : 0,
+      payoutAmount: payout,
+      coinReward: 0,
+      summary: 'Hipódromo VIP · #' + snap.winnerId + ' ' + getHorse(snap.winnerId).name + ' · ' + (won ? 'ganó' : 'perdió'),
+    })).catch(() => {});
+  }
+
   function finishRace() {
-    const snap = state.raceSnap; if (!snap) return;
+    const snap = state.raceSnap; if (!snap || snap.settled) return;
+    snap.settled = true;
     const winId = snap.winnerId;
     const winOdds = snap.oddsMap[winId].odds;
     const cur = snap.currency;
@@ -1271,7 +1295,9 @@ function mountHipodromo(root, latestRef, apiRef) {
     const winId = pickWinner(state.oddsMap, backed, cur);
     state.lastBets = { ...map };
     state.winnerId = winId;
-    state.raceSnap = { bets: { ...map }, oddsMap: { ...state.oddsMap }, winnerId: winId, currency: cur, roundId };
+    state.raceSnap = { bets: { ...map }, oddsMap: { ...state.oddsMap }, winnerId: winId, currency: cur, roundId, settled: false };
+    // Si la pantalla se cerró durante la espera, se liquida ya.
+    if (!alive) { settleSnap(); return; }
 
     state.timers.start = setTimeout(() => {
       elOverlayStarting.classList.remove('show');
@@ -1418,6 +1444,9 @@ function mountHipodromo(root, latestRef, apiRef) {
   apiRef.current = { refresh: () => renderUI() };
 
   return () => {
+    alive = false;
+    // Ronda en curso: se liquida antes de cerrar para no perder la apuesta.
+    settleSnap();
     if (state.timers.start) clearTimeout(state.timers.start);
     if (state.timers.reset) clearTimeout(state.timers.reset);
     if (state.timers.toast) clearTimeout(state.timers.toast);
