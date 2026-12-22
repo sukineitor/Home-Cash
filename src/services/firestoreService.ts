@@ -503,6 +503,7 @@ export async function adminFetchHouseCommissions(): Promise<HouseCommissionEntry
         'tombola_vip',
         'clubes_vip',
         'cara_sello_vip',
+        'hipodromo_vip',
         'dice',
         'wheel',
         'mines',
@@ -888,6 +889,8 @@ function generateArcadeGameId(gameType: ArcadeGameType): string {
               ? 'CV'
               : gameType === 'cara_sello_vip'
                 ? 'CS'
+                : gameType === 'hipodromo_vip'
+                  ? 'HV'
         : gameType === 'dice'
           ? 'DC'
           : 'WH';

@@ -1141,6 +1141,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                     c.entryType === 'tombola_vip' ||
                     c.entryType === 'clubes_vip' ||
                     c.entryType === 'cara_sello_vip' ||
+                    c.entryType === 'hipodromo_vip' ||
                     c.entryType === 'dice' ||
                     c.entryType === 'wheel' ||
                     c.entryType === 'mines' ||
@@ -1375,6 +1376,8 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                                               ? 'Clubes VIP'
                                               : c.entryType === 'cara_sello_vip'
                                                 ? 'Cara y Sello VIP'
+                                                : c.entryType === 'hipodromo_vip'
+                                                  ? 'Hipódromo VIP'
                                         : c.entryType === 'dice'
                                           ? 'Dados de Oro'
                                           : c.entryType === 'wheel'
@@ -1403,6 +1406,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                                         c.entryType === 'tombola_vip' ||
                                         c.entryType === 'clubes_vip' ||
                                         c.entryType === 'cara_sello_vip' ||
+                                        c.entryType === 'hipodromo_vip' ||
                                         c.entryType === 'dice' ||
                                         c.entryType === 'wheel' ||
                                         c.entryType === 'mines' ||
