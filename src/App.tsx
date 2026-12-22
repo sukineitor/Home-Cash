@@ -51,6 +51,7 @@ const ShopScreen = lazy(() => import('./components/ShopScreen').then((m) => ({ d
 const BingoTaiwanesGame = lazy(() => import('./components/bingo/BingoTaiwanesGame').then((m) => ({ default: m.BingoTaiwanesGame })));
 const PrecisionTimeGame = lazy(() => import('./components/precision/PrecisionTimeGame').then((m) => ({ default: m.PrecisionTimeGame })));
 const TombolaVipGame = lazy(() => import('./components/tombola/TombolaVipGame').then((m) => ({ default: m.TombolaVipGame })));
+const ClubesVipGame = lazy(() => import('./components/clubes/ClubesVipGame').then((m) => ({ default: m.ClubesVipGame })));
 const RuedaImperialGame = lazy(() => import('./components/rueda/RuedaImperialGame').then((m) => ({ default: m.RuedaImperialGame })));
 import { CreditIcon } from './components/CreditIcon';
 import { FriendsScreen } from './components/FriendsScreen';
@@ -1653,6 +1654,7 @@ export default function App() {
           wheel: 'Rueda Imperial',
           precision_time: 'Precision Time',
           tombola_vip: 'Tómbola VIP',
+          clubes_vip: 'Clubes VIP',
           slots: 'Tragamonedas',
           scratch: 'Rasca y Gana',
           coinflip: 'Cara o Cruz',
@@ -1910,6 +1912,7 @@ export default function App() {
     { id: 'rueda', label: 'Rueda Imperial', icon: <Disc3 className="h-4.5 w-4.5" /> },
     { id: 'precision', label: 'Precision Time', icon: <Timer className="h-4.5 w-4.5" /> },
     { id: 'tombola', label: 'Tómbola VIP', icon: <Disc3 className="h-4.5 w-4.5" /> },
+    { id: 'clubes', label: 'Clubes VIP', icon: <Trophy className="h-4.5 w-4.5" /> },
     { id: 'play', label: 'Ludo Gold', icon: <Crown className="h-4.5 w-4.5" /> },
   ];
 
@@ -1949,6 +1952,8 @@ export default function App() {
           img: null,
           alt: 'Bingo Taiwanés',
         };
+      case 'clubes_vip':
+        return { title: 'CARGANDO CLUBES VIP…', emoji: '🏆', img: null, alt: 'Clubes VIP' };
       case 'tombola_vip':
         return { title: 'CARGANDO TÓMBOLA VIP…', emoji: '🎱', img: null, alt: 'Tómbola VIP' };
       case 'precision_time':
@@ -2631,6 +2636,14 @@ export default function App() {
                     <Disc3 className="h-12 w-12 text-amber-300" />
                     <span className="font-display text-sm font-black text-amber-300">Tómbola VIP</span>
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setScreen('clubes')}
+                    className="flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-emerald-300/55 bg-gradient-to-b from-[#06281f] to-[#04100c] p-3 text-center cursor-pointer"
+                  >
+                    <Trophy className="h-12 w-12 text-emerald-300" />
+                    <span className="font-display text-sm font-black text-emerald-300">Clubes VIP</span>
+                  </button>
                   {MINI_GAMES.map((g) => (
                     <button
                       key={g.id}
@@ -2670,6 +2683,17 @@ export default function App() {
                 onGoWallet={() => setScreen('wallet')}
                 onStartRound={(p) => handleStartArcadeRound('precision_time', p)}
                 onSettleRound={(p) => handleSettleArcadeRound('precision_time', p)}
+                onToast={showToast}
+              />
+            )}
+
+            {screen === 'clubes' && (
+              <ClubesVipGame
+                user={currentUser}
+                onGoBack={() => setScreen('home')}
+                onGoWallet={() => setScreen('wallet')}
+                onStartRound={(p) => handleStartArcadeRound('clubes_vip', p)}
+                onSettleRound={(p) => handleSettleArcadeRound('clubes_vip', p)}
                 onToast={showToast}
               />
             )}
@@ -3751,7 +3775,7 @@ export default function App() {
         screen !== 'garra' &&
         screen !== 'bingo' &&
         screen !== 'dados' &&
-        screen !== 'rueda' && screen !== 'precision' && screen !== 'tombola' && (
+        screen !== 'rueda' && screen !== 'precision' && screen !== 'tombola' && screen !== 'clubes' && (
           <PromoterChatBubble
             open={promoterChatOpen}
             onToggle={setPromoterChatOpen}
