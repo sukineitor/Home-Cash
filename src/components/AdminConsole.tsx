@@ -1138,6 +1138,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                     c.entryType === 'claw' ||
                     c.entryType === 'taiwan_bingo' ||
                     c.entryType === 'precision_time' ||
+                    c.entryType === 'tombola_vip' ||
                     c.entryType === 'dice' ||
                     c.entryType === 'wheel' ||
                     c.entryType === 'mines' ||
@@ -1366,6 +1367,8 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                                         ? 'Bingo Taiwanés'
                                         : c.entryType === 'precision_time'
                                           ? 'Precision Time'
+                                          : c.entryType === 'tombola_vip'
+                                            ? 'Tómbola VIP'
                                         : c.entryType === 'dice'
                                           ? 'Dados de Oro'
                                           : c.entryType === 'wheel'
@@ -1391,6 +1394,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({
                                     : c.entryType === 'claw' ||
                                         c.entryType === 'taiwan_bingo' ||
                                         c.entryType === 'precision_time' ||
+                                        c.entryType === 'tombola_vip' ||
                                         c.entryType === 'dice' ||
                                         c.entryType === 'wheel' ||
                                         c.entryType === 'mines' ||

@@ -500,6 +500,7 @@ export async function adminFetchHouseCommissions(): Promise<HouseCommissionEntry
         'claw',
         'taiwan_bingo',
         'precision_time',
+        'tombola_vip',
         'dice',
         'wheel',
         'mines',
@@ -879,6 +880,8 @@ function generateArcadeGameId(gameType: ArcadeGameType): string {
         ? 'TB'
         : gameType === 'precision_time'
           ? 'PT'
+          : gameType === 'tombola_vip'
+            ? 'TV'
         : gameType === 'dice'
           ? 'DC'
           : 'WH';

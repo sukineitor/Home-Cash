@@ -240,7 +240,7 @@ service cloud.firestore {
           'multiplierBps', 'payoutAmount', 'coinReward', 'summary', 'createdAt', 'updatedAt'
         ])
         && isValidId(data.uid)
-        && data.gameType in ['claw', 'taiwan_bingo', 'precision_time', 'dice', 'wheel', 'slots', 'scratch', 'coinflip', 'fishing', 'chest']
+        && data.gameType in ['claw', 'taiwan_bingo', 'precision_time', 'tombola_vip', 'dice', 'wheel', 'slots', 'scratch', 'coinflip', 'fishing', 'chest']
         && data.betKind in ['coins', 'cash']
         && data.stakeAmount is int
         && (
@@ -320,7 +320,7 @@ service cloud.firestore {
         ])
         && isValidId(data.uid)
         && data.username is string && data.username.size() >= 2 && data.username.size() <= 40
-        && data.gameType in ['claw', 'taiwan_bingo', 'precision_time', 'dice', 'wheel', 'slots', 'scratch', 'coinflip', 'fishing', 'chest']
+        && data.gameType in ['claw', 'taiwan_bingo', 'precision_time', 'tombola_vip', 'dice', 'wheel', 'slots', 'scratch', 'coinflip', 'fishing', 'chest']
         && data.betKind in ['coins', 'cash']
         && data.stakeAmount is int && data.stakeAmount >= 1 && data.stakeAmount <= 100000
         && data.status in ['playing', 'won', 'lost']
@@ -418,7 +418,7 @@ service cloud.firestore {
         && isValidId(data.uid)
         && isValidPlayerId(data.playerId)
         && data.username is string && data.username.size() >= 2 && data.username.size() <= 40
-        && data.entryType in ['match', 'shop', 'claw', 'taiwan_bingo', 'precision_time', 'dice', 'wheel', 'mines', 'roulette', 'crash', 'slots', 'scratch', 'coinflip', 'fishing', 'chest']
+        && data.entryType in ['match', 'shop', 'claw', 'taiwan_bingo', 'precision_time', 'tombola_vip', 'dice', 'wheel', 'mines', 'roulette', 'crash', 'slots', 'scratch', 'coinflip', 'fishing', 'chest']
         && data.mode is string && data.mode.size() >= 1 && data.mode.size() <= 30
         && data.playerCount is int && data.playerCount >= 1 && data.playerCount <= 4
         && data.stakeCents is number && data.stakeCents >= 0

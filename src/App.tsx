@@ -50,6 +50,7 @@ const GameView = lazy(() => import('./components/GameView').then((m) => ({ defau
 const ShopScreen = lazy(() => import('./components/ShopScreen').then((m) => ({ default: m.ShopScreen })));
 const BingoTaiwanesGame = lazy(() => import('./components/bingo/BingoTaiwanesGame').then((m) => ({ default: m.BingoTaiwanesGame })));
 const PrecisionTimeGame = lazy(() => import('./components/precision/PrecisionTimeGame').then((m) => ({ default: m.PrecisionTimeGame })));
+const TombolaVipGame = lazy(() => import('./components/tombola/TombolaVipGame').then((m) => ({ default: m.TombolaVipGame })));
 const RuedaImperialGame = lazy(() => import('./components/rueda/RuedaImperialGame').then((m) => ({ default: m.RuedaImperialGame })));
 import { CreditIcon } from './components/CreditIcon';
 import { FriendsScreen } from './components/FriendsScreen';
@@ -1651,6 +1652,7 @@ export default function App() {
           dice: 'Dados de Oro',
           wheel: 'Rueda Imperial',
           precision_time: 'Precision Time',
+          tombola_vip: 'Tómbola VIP',
           slots: 'Tragamonedas',
           scratch: 'Rasca y Gana',
           coinflip: 'Cara o Cruz',
@@ -1907,6 +1909,7 @@ export default function App() {
     { id: 'dados', label: 'Dados de Oro', icon: <Dices className="h-4.5 w-4.5" /> },
     { id: 'rueda', label: 'Rueda Imperial', icon: <Disc3 className="h-4.5 w-4.5" /> },
     { id: 'precision', label: 'Precision Time', icon: <Timer className="h-4.5 w-4.5" /> },
+    { id: 'tombola', label: 'Tómbola VIP', icon: <Disc3 className="h-4.5 w-4.5" /> },
     { id: 'play', label: 'Ludo Gold', icon: <Crown className="h-4.5 w-4.5" /> },
   ];
 
@@ -1946,6 +1949,8 @@ export default function App() {
           img: null,
           alt: 'Bingo Taiwanés',
         };
+      case 'tombola_vip':
+        return { title: 'CARGANDO TÓMBOLA VIP…', emoji: '🎱', img: null, alt: 'Tómbola VIP' };
       case 'precision_time':
         return { title: 'CARGANDO PRECISION TIME…', emoji: '⏱️', img: null, alt: 'Precision Time' };
       case 'dice':
@@ -2618,6 +2623,14 @@ export default function App() {
                     <Timer className="h-12 w-12 text-cyan-300" />
                     <span className="font-display text-sm font-black text-cyan-300">Precision Time</span>
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setScreen('tombola')}
+                    className="flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-amber-300/55 bg-gradient-to-b from-[#2a2114] to-[#0e0a07] p-3 text-center cursor-pointer"
+                  >
+                    <Disc3 className="h-12 w-12 text-amber-300" />
+                    <span className="font-display text-sm font-black text-amber-300">Tómbola VIP</span>
+                  </button>
                   {MINI_GAMES.map((g) => (
                     <button
                       key={g.id}
@@ -2657,6 +2670,17 @@ export default function App() {
                 onGoWallet={() => setScreen('wallet')}
                 onStartRound={(p) => handleStartArcadeRound('precision_time', p)}
                 onSettleRound={(p) => handleSettleArcadeRound('precision_time', p)}
+                onToast={showToast}
+              />
+            )}
+
+            {screen === 'tombola' && (
+              <TombolaVipGame
+                user={currentUser}
+                onGoBack={() => setScreen('home')}
+                onGoWallet={() => setScreen('wallet')}
+                onStartRound={(p) => handleStartArcadeRound('tombola_vip', p)}
+                onSettleRound={(p) => handleSettleArcadeRound('tombola_vip', p)}
                 onToast={showToast}
               />
             )}
@@ -3727,7 +3751,7 @@ export default function App() {
         screen !== 'garra' &&
         screen !== 'bingo' &&
         screen !== 'dados' &&
-        screen !== 'rueda' && screen !== 'precision' && (
+        screen !== 'rueda' && screen !== 'precision' && screen !== 'tombola' && (
           <PromoterChatBubble
             open={promoterChatOpen}
             onToggle={setPromoterChatOpen}
