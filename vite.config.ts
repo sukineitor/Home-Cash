@@ -9,6 +9,12 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
+      // En la app, Android separa el contenido de las barras del sistema.
+      {
+        name: 'app-viewport',
+        transformIndexHtml: (html: string) =>
+          process.env.APP_BUILD ? html.replace(', viewport-fit=cover', '') : html,
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
@@ -16,7 +22,7 @@ export default defineConfig(() => {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
         closeBundle(error?: Error): void {
-          if (error) {
+          if (error || process.env.APP_BUILD) {
             return;
           }
           const distDir = path.resolve(__dirname, 'dist');
@@ -28,6 +34,19 @@ export default defineConfig(() => {
         },
       },
     ],
+    build: {
+      rolldownOptions: {
+        output: {
+          // Librerías aparte: cambian poco y quedan en caché entre versiones.
+          codeSplitting: {
+            groups: [
+              {name: 'firebase', test: /node_modules[\\/]@?firebase/},
+              {name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/},
+            ],
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

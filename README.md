@@ -45,3 +45,22 @@ Las variables `VITE_FIREBASE_*` y `VITE_ADMIN_EMAIL` se configuran en Netlify: S
 - Conexión a Firestore (amigos en línea, presencia, invitaciones, sincronización de movimientos).
 - Los resultados de juego se generan en el navegador. Antes de cobrar dinero real deben moverse a un servidor.
 - Los tipos de partida antiguos (Mines, Crash, Ruleta) se mantienen solo para mostrar el historial en el panel admin.
+
+## App Android (APK)
+
+La app usa [Capacitor](https://capacitorjs.com): lleva dentro el mismo código de la web, así que los juegos,
+imágenes y sonidos se abren desde el teléfono. Cuentas, saldos y partidas siguen usando Firebase por internet.
+
+**Compilar una versión nueva**
+
+1. Sube `build` (y `version`) en `app-version.json`.
+2. Con Java 21, el SDK de Android (`ANDROID_HOME`, plataforma 36) y `.env.local` completo:
+   `HOMECASH_SIGNING=/ruta/firma.properties scripts/build-apk.sh`
+3. Copia el APK a `public/app/home-cash.apk` y pon el mismo `build` en `public/app/version.json`.
+   Las apps instaladas mostrarán el aviso "Hay una versión nueva".
+
+La firma (`home-cash.jks` y `firma.properties`) **nunca** va al repositorio. Hay que usar siempre la misma: si se
+pierde, los jugadores tendrán que desinstalar la app para poder actualizar.
+
+**Inicio de sesión.** Google no permite su acceso dentro de una app web incrustada. La app abre `/app-login` en el
+navegador del teléfono y recibe la credencial cifrada por un enlace `homecash://` (ver `src/services/appLogin.ts`).

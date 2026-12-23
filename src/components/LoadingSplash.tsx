@@ -1,39 +1,42 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Coins, Crown, Dices, Sparkles } from 'lucide-react';
 import { sound } from '../utils/sound';
 
 interface LoadingSplashProps {
   onFinish: () => void;
+  /** true cuando la sesión ya se resolvió y la app puede mostrarse. */
+  ready: boolean;
 }
 
-const SPLASH_IMAGE = '/assets/home-cash-splash.webp';
+const SPLASH_IMAGE = '/assets/home-cash-splash-m.webp';
 
-export const LoadingSplash: React.FC<LoadingSplashProps> = ({ onFinish }) => {
+export const LoadingSplash: React.FC<LoadingSplashProps> = ({ onFinish, ready }) => {
   const [progress, setProgress] = useState(0);
   const [imgFailed, setImgFailed] = useState(false);
   const [exiting, setExiting] = useState(false);
+  const readyRef = useRef(ready);
+  readyRef.current = ready;
 
   useEffect(() => {
     sound.startBackgroundMusic();
     const start = performance.now();
-    const duration = 2400; // 2.4s smooth loading sequence
+    const minMs = 700; // lo justo para que el logo no parpadee
+    const maxMs = 8000; // con internet muy lento, no bloquear más que esto
     let rafId = 0;
     let exitTimer = 0;
 
     const tick = (now: number) => {
       const elapsed = now - start;
-      const t = Math.min(1, elapsed / duration);
-      const eased = 1 - Math.pow(1 - t, 2.2);
-      const pct = Math.min(100, Math.round(eased * 100));
-      setProgress(pct);
+      const done = (readyRef.current && elapsed >= minMs) || elapsed >= maxMs;
+      setProgress(done ? 100 : Math.round(92 * (1 - Math.exp(-elapsed / 900))));
 
-      if (t < 1) {
+      if (!done) {
         rafId = window.requestAnimationFrame(tick);
       } else {
         setExiting(true);
         exitTimer = window.setTimeout(() => {
           onFinish();
-        }, 380);
+        }, 220);
       }
     };
 

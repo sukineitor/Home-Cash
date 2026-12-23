@@ -34,18 +34,18 @@ import {
   X,
 } from 'lucide-react';
 import {
-  getRedirectResult,
   onAuthStateChanged,
-  signInWithPopup,
-  signInWithRedirect,
   signOut,
   type User as FirebaseUser,
 } from 'firebase/auth';
 import ludoCoverImg from './assets/images/ludo_gold_cover_1797350140789.jpg';
-import { MINI_GAMES, MiniGame } from './components/MiniGames';
+import { MINI_GAMES } from './components/miniGamesList';
 import type { MiniGameId } from './utils/miniOutcomes';
 
 // Vistas pesadas: se descargan solo cuando el jugador las abre (mejora la carga inicial en celulares).
+const MiniGame = lazy(() => import('./components/MiniGames').then((m) => ({ default: m.MiniGame })));
+const FriendsScreen = lazy(() => import('./components/FriendsScreen').then((m) => ({ default: m.FriendsScreen })));
+const PlayLobby = lazy(() => import('./components/PlayLobby').then((m) => ({ default: m.PlayLobby })));
 const AdminConsole = lazy(() => import('./components/AdminConsole').then((m) => ({ default: m.AdminConsole })));
 const GarraGoldGame = lazy(() => import('./components/garra/GarraGoldGame').then((m) => ({ default: m.GarraGoldGame })));
 const DiceBetGameView = lazy(() => import('./components/DiceBetGameView').then((m) => ({ default: m.DiceBetGameView })));
@@ -61,12 +61,12 @@ const DragonTigerVipGame = lazy(() => import('./components/dragon/DragonTigerVip
 const RuedaImperialGame = lazy(() => import('./components/rueda/RuedaImperialGame').then((m) => ({ default: m.RuedaImperialGame })));
 import { CreditIcon } from './components/CreditIcon';
 import { GameCoverCard } from './components/GameCoverCard';
-import { FriendsScreen } from './components/FriendsScreen';
 import { LoadingSplash } from './components/LoadingSplash';
-import { PlayLobby } from './components/PlayLobby';
 import { PromoterChatBubble } from './components/PromoterChatBubble';
 import { Snowfall } from './components/Snowfall';
-import { ADMIN_EMAIL, auth, googleProvider } from './firebase';
+import { ADMIN_EMAIL, auth } from './firebase';
+import { discardGoogleLogin, finishRedirectLogin, loginWithPopup, loginWithRedirect, prepareGoogleLogin } from './services/googleLogin';
+import { isNativeApp } from './utils/native';
 import {
   addCloudMovement,
   cancelWaitingMatchRoom,
@@ -159,6 +159,8 @@ interface ActiveMatch {
   roomId?: string;
   initialRoom?: MatchRoom;
 }
+
+const REDIRECT_FLAG = 'homecash.login.redirect';
 
 // Juegos con pantalla propia que aparecen en "Más juegos" (portadas en public/game-art/covers).
 const VIP_GAMES: { id: AppScreen; title: string; tagline: string; accent: string }[] = [
@@ -298,13 +300,16 @@ export default function App() {
 
   // Subscribe to Firebase Auth readiness & standalone redirect fallback result
   useEffect(() => {
-    getRedirectResult(auth).catch((err) => {
+    if (!isNativeApp && sessionStorage.getItem(REDIRECT_FLAG)) {
+     sessionStorage.removeItem(REDIRECT_FLAG);
+     finishRedirectLogin().catch((err) => {
       const code = (err as { code?: string })?.code || '';
       if (code === 'auth/unauthorized-domain') {
         const host = typeof window !== 'undefined' ? window.location.hostname : '';
         setAuthErr(`El dominio "${host}" aún no está autorizado en Firebase Authentication.`);
       }
-    });
+     });
+    }
 
     const unsub = onAuthStateChanged(auth, async (user) => {
       setFbUser(user);
@@ -339,6 +344,49 @@ export default function App() {
     });
     return unsub;
   }, []);
+
+  // Las páginas de Google solo hacen falta en la pantalla de acceso.
+  useEffect(() => {
+    if (isNativeApp || !authReady) return;
+    if (fbUser) discardGoogleLogin();
+    else prepareGoogleLogin();
+  }, [authReady, fbUser]);
+
+  // App Android: regreso del inicio de sesión, botón atrás y aviso de nueva versión.
+  const [appUpdateUrl, setAppUpdateUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!isNativeApp) return;
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+    void import('./services/nativeApp').then((n) => {
+      if (cancelled) return;
+      stop = n.initNativeApp({
+        onLogin: () => {
+          setAuthErr('');
+          setScreen('home');
+          showToast('👑 ¡Bienvenido a HOME CASH!');
+        },
+        onLoginError: (code) => setAuthErr(`No se pudo iniciar sesión (${code}). Intenta de nuevo.`),
+      });
+      void n.findAppUpdate().then((url) => !cancelled && setAppUpdateUrl(url));
+    });
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Con la app ya en pantalla, adelantar en segundo plano lo que más se usa.
+  useEffect(() => {
+    if (!authReady || !fbUser) return;
+    const t = window.setTimeout(() => {
+      void import('./components/PlayLobby');
+      void import('./components/MiniGames');
+      void import('./components/FriendsScreen');
+    }, 2500);
+    return () => window.clearTimeout(t);
+  }, [authReady, fbUser]);
 
   // Live Firestore listeners once signed in
   useEffect(() => {
@@ -423,11 +471,16 @@ export default function App() {
     const unlock = () => sound.unlockAudio();
     window.addEventListener('pointerdown', unlock, { passive: true });
     window.addEventListener('touchstart', unlock, { passive: true });
+    // En táctil el permiso de audio llega al soltar el dedo, no al apoyarlo.
+    window.addEventListener('pointerup', unlock, { passive: true });
+    window.addEventListener('click', unlock, { passive: true });
     window.addEventListener('keydown', unlock, { passive: true });
     return () => {
       window.removeEventListener('pointerdown', unlock);
       window.removeEventListener('touchstart', unlock);
       window.removeEventListener('keydown', unlock);
+      window.removeEventListener('pointerup', unlock);
+      window.removeEventListener('click', unlock);
     };
   }, []);
 
@@ -503,7 +556,11 @@ export default function App() {
     setAuthErr('');
     setAuthBusy(true);
     try {
-      await signInWithPopup(auth, googleProvider);
+      if (isNativeApp) {
+        await (await import('./services/nativeApp')).startNativeLogin();
+        return;
+      }
+      await loginWithPopup();
       setScreen('home');
       showToast('👑 ¡Bienvenido a HOME CASH!');
     } catch (err) {
@@ -522,7 +579,8 @@ export default function App() {
           msg.includes('popup-blocked'))
       ) {
         try {
-          await signInWithRedirect(auth, googleProvider);
+          sessionStorage.setItem(REDIRECT_FLAG, '1');
+          await loginWithRedirect();
           return;
         } catch (redirErr) {
           const rCode = (redirErr as { code?: string })?.code || '';
@@ -2011,7 +2069,7 @@ export default function App() {
   return (
     <div className="relative min-h-screen">
       <Suspense fallback={null}>
-      {showSplash && <LoadingSplash onFinish={handleSplashFinish} />}
+      {showSplash && <LoadingSplash onFinish={handleSplashFinish} ready={authReady} />}
       {loadingGame && (
         <div className="fixed inset-0 z-[150] flex flex-col items-center justify-center bg-[#020b22]/95 px-4 text-center backdrop-blur-md">
           <div className="relative mb-4 flex h-36 w-36 items-center justify-center overflow-hidden rounded-3xl border-2 border-[#ffd166] bg-gradient-to-b from-[#0d0d3b] to-[#05051a] shadow-2xl animate-pulse">
@@ -2034,6 +2092,14 @@ export default function App() {
           <div className="mt-5 h-3 w-60 overflow-hidden rounded-full border border-[#ffd166]/40 bg-black/50 p-0.5">
             <div className="h-full w-4/5 rounded-full bg-gradient-to-r from-[#d99b1e] via-[#ffd166] to-[#fff1b8] animate-pulse" />
           </div>
+        </div>
+      )}
+      {appUpdateUrl && !activeMatch && (
+        <div className="relative z-[60] flex items-center justify-between gap-3 bg-gradient-to-r from-[#b8760b] to-[#ffd166] px-4 py-2 text-xs font-bold text-[#2a1b00]">
+          <span>Hay una versión nueva de Home Cash.</span>
+          <a href={appUpdateUrl} target="_blank" rel="noreferrer" className="shrink-0 rounded-lg bg-[#2a1b00] px-3 py-1.5 font-black text-[#ffd166]">
+            Actualizar
+          </a>
         </div>
       )}
       <div className="garland-lights" />

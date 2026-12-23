@@ -1,12 +1,18 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
-import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
+import {
+  browserLocalPersistence,
+  browserSessionPersistence,
+  connectAuthEmulator,
+  indexedDBLocalPersistence,
+  initializeAuth,
+} from 'firebase/auth';
+import { connectFirestoreEmulator, doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 
 export const ADMIN_EMAIL = import.meta.env.VITE_ADMIN_EMAIL || '';
 
 // Firebase web config comes from Vite env vars (see .env.example).
 // Create the project in the Firebase console (plan Spark / gratis) and copy the web app config.
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
@@ -19,9 +25,18 @@ export const firebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfi
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
-export const auth = getAuth(app);
-export const googleProvider = new GoogleAuthProvider();
-googleProvider.setCustomParameters({ prompt: 'select_account' });
+// Sin el módulo de ventanas de Google (ver services/googleLogin.ts): en móviles, ese módulo
+// se cargaba en cada arranque y retrasaba saber si ya había una sesión abierta.
+export const auth = initializeAuth(app, {
+  persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
+});
+
+// Solo para pruebas locales con los emuladores de Firebase.
+export const authEmulatorUrl: string = import.meta.env.VITE_AUTH_EMULATOR || '';
+if (authEmulatorUrl) {
+  connectAuthEmulator(auth, authEmulatorUrl, { disableWarnings: true });
+  connectFirestoreEmulator(db, new URL(authEmulatorUrl).hostname, 8080);
+}
 
 export enum OperationType {
   CREATE = 'create',

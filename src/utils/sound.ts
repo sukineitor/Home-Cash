@@ -8,10 +8,10 @@ const MUSIC_VOLUME_KEY = 'ludoNavidad.musicVolume.v1';
 const DEFAULT_MUSIC_VOLUME = 0.28;
 
 const BGM_PLAYLIST: readonly { src: string; title: string }[] = [
-  { src: '/assets/aistudio/Level_Up__f6a58b2f.mp3', title: 'Level Up!' },
-  { src: '/assets/aistudio/Pixel_Power_Up_e30a3600.mp3', title: 'Pixel Power Up' },
-  { src: '/assets/aistudio/Midnight_Spin__1__a325cbb6.mp3', title: 'Midnight Spin II' },
-  { src: '/assets/aistudio/Midnight_Spin_fc3f17ce.mp3', title: 'Midnight Spin' },
+  { src: '/assets/audio/level-up.mp3', title: 'Level Up!' },
+  { src: '/assets/audio/pixel-power-up.mp3', title: 'Pixel Power Up' },
+  { src: '/assets/audio/midnight-spin-2.mp3', title: 'Midnight Spin II' },
+  { src: '/assets/audio/midnight-spin.mp3', title: 'Midnight Spin' },
 ];
 
 type MatchSuspenseId =
@@ -463,7 +463,7 @@ class SoundEngine {
     if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
     if (!this.bgmAudio) {
       const audio = new Audio();
-      audio.preload = 'auto';
+      audio.preload = 'none';
       audio.loop = false;
       audio.volume = this.musicVolume;
       audio.addEventListener('ended', () => {
@@ -498,6 +498,11 @@ class SoundEngine {
     if (this.pageSuspended || this.muted || this.musicMuted || this.musicVolume <= 0) return;
     if (typeof document !== 'undefined' && document.hidden) {
       this.pageSuspended = true;
+      return;
+    }
+    // Sin un toque previo el navegador bloquea la música: no la descargamos hasta entonces.
+    if (typeof navigator !== 'undefined' && navigator.userActivation && !navigator.userActivation.hasBeenActive) {
+      this.bgmPendingUnlock = true;
       return;
     }
     const audio = this.ensureBgmAudio();
