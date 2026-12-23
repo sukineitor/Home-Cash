@@ -18,7 +18,6 @@ export interface GarraGoldGameProps {
     coinReward: number;
     summary: string;
   }) => Promise<unknown>;
-  onGoBack: () => void;
   onGoWallet: () => void;
   onToast: (message: string) => void;
 }
@@ -3938,15 +3937,7 @@ export const GARRA_CSS = `.coin-bg-oro,.scratch-bg-oro{background:radial-gradien
             children: [
               (0, T.jsxs)("div", {
                 className: "flex items-center gap-2.5 min-w-0",
-                children: [(0, T.jsx)("button", {
-                        type: "button",
-                        onClick: () => latestRef.current.onGoBack(),
-                        "aria-label": "Volver",
-                        className: "w-9 h-9 rounded-xl bg-white/[0.06] hover:bg-white/10 border border-white/10 text-slate-200 font-bold flex items-center justify-center cursor-pointer flex-shrink-0",
-                        children: "\u2190",
-                      }),
-                      
-                  (0, T.jsx)(Jh, {
+                children: [(0, T.jsx)(Jh, {
                     className: "w-9 h-9 flex-shrink-0 drop-shadow",
                   }),
                   (0, T.jsxs)("div", {

@@ -12,6 +12,7 @@ export type AppScreen =
   | 'hipodromo'
   | 'dragon'
   | 'more'
+  | 'slotshub'
   | 'slots'
   | 'scratch'
   | 'coinflip'

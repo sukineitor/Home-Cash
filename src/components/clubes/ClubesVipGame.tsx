@@ -19,7 +19,6 @@ export interface ClubesVipGameProps {
     coinReward: number;
     summary: string;
   }) => Promise<unknown>;
-  onGoBack: () => void;
   onGoWallet: () => void;
   onToast: (message: string) => void;
 }
@@ -566,7 +565,7 @@ function mountClubes(root, latestRef, apiRef) {
   const pocketDom = {};
 
   const el = {
-    brandIcon: $('brandIcon'), btnBack: $('btnBack'), btnOro: $('btnOro'), btnCreditos: $('btnCreditos'),
+    brandIcon: $('brandIcon'), btnOro: $('btnOro'), btnCreditos: $('btnCreditos'),
     balanceIcon: $('balanceIcon'), balanceVal: $('balanceVal'), btnCaja: $('btnCaja'),
     btnRules: $('btnRules'), btnMute: $('btnMute'), histList: $('histList'), btnTrend: $('btnTrend'),
     boardWell: $('boardWell'), floodlights: $('floodlights'), pitchGrid: $('pitchGrid'),
@@ -885,7 +884,6 @@ function mountClubes(root, latestRef, apiRef) {
   }
 
   /* ---------------- EVENTOS ---------------- */
-  el.btnBack.addEventListener('click', () => latestRef.current.onGoBack());
   el.btnCaja.addEventListener('click', () => latestRef.current.onGoWallet());
   el.btnOro.addEventListener('click', () => switchCurrency('oro'));
   el.btnCreditos.addEventListener('click', () => switchCurrency('creditos'));

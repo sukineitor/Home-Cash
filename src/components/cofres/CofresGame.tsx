@@ -20,7 +20,6 @@ export interface CofresGameProps {
     coinReward: number;
     summary: string;
   }) => Promise<unknown>;
-  onGoBack: () => void;
   onGoWallet: () => void;
   onToast: (message: string) => void;
 }
@@ -3012,13 +3011,7 @@ export function CofresGame(props: CofresGameProps) {
 					className: "flex items-center justify-between gap-3 mb-4 sm:mb-5",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex items-center gap-3 min-w-0",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							onClick: () => latestRef.current.onGoBack(),
-							className: "h-9 w-9 shrink-0 rounded-xl border border-white/15 bg-white/10 text-white cursor-pointer",
-							"aria-label": "Volver",
-							children: "←"
-						}), /* @__PURE__ */ import_jsx_runtime.jsx(VaultBrandIcon, { className: "w-9 h-9 sm:w-10 sm:h-10 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("h1", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(VaultBrandIcon, { className: "w-9 h-9 sm:w-10 sm:h-10 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("h1", {
 							className: "font-display text-xl sm:text-2xl font-extrabold tracking-tight text-white truncate",
 							children: "Cofres"
 						})]

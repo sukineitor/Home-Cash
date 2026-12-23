@@ -638,10 +638,8 @@ export const DRAGON_CSS = `.dragon-root{--font-display: 'Outfit', system-ui, san
       align-items: center;
       justify-content: center;}@media (max-width: 520px){.dragon-root .guardian-card{aspect-ratio: 3 / 4;}.dragon-root .card-stage{width: 82px; height: 118px;}.dragon-root .corner-rank{font-size: 16px;}}@media (prefers-reduced-motion: reduce){.dragon-root *,.dragon-root *::before,.dragon-root *::after{animation: none !important; transition-duration: 0.01ms !important;}}
 .dragon-root{position:relative;width:100%;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none}
-.dragon-root .exit-btn{height:30px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#e2e8f0;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0}
-.dragon-root .exit-btn:hover{background:rgba(255,255,255,.14);color:#fff}
 .dragon-root .topbar-inner{flex-wrap:wrap;gap:6px}
-@media (max-width:480px){.dragon-root .exit-btn{padding:0 7px}.dragon-root .brand{font-size:14px}}
+@media (max-width:480px){.dragon-root .brand{font-size:14px}}
 `;
 
 export const DRAGON_MARKUP = `
@@ -649,7 +647,6 @@ export const DRAGON_MARKUP = `
     <!-- TOP BAR -->
     <header class="topbar">
       <div class="topbar-inner">
-        <button type="button" id="btnBack" class="exit-btn" aria-label="Salir del juego" title="Salir">Salir</button>
         <div class="brand">Dragón vs. Tigre VIP</div>
 
         <div class="wallet-bar">

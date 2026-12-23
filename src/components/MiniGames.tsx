@@ -2,7 +2,7 @@ import { GameSymbol } from './GameSymbol';
 import { CreditIcon } from './CreditIcon';
 import { GoldIcon } from './GoldIcon';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Flame, RotateCw, Zap } from 'lucide-react';
+import { Flame, RotateCw, Zap } from 'lucide-react';
 import { IMPERIUM_ART } from './imperiumArt';
 import { UserAccount } from '../types';
 import { sound } from '../utils/sound';
@@ -34,7 +34,6 @@ type Currency = 'coins' | 'cash';
 interface MiniGameProps {
   game: MiniGameId;
   user: UserAccount;
-  onGoBack: () => void;
   onGoWallet: () => void;
   onStartRound: (params: { betKind: Currency; stakeAmount: number; summary: string }) => Promise<string | null>;
   onSettleRound: (params: {
@@ -511,7 +510,6 @@ const MiniGuide: React.FC<{ game: MiniGameId; stake: number; currency: Currency 
 export const MiniGame: React.FC<MiniGameProps> = ({
   game,
   user,
-  onGoBack,
   onGoWallet,
   onStartRound,
   onSettleRound,
@@ -1328,7 +1326,6 @@ export const MiniGame: React.FC<MiniGameProps> = ({
         user={user}
         onStartRound={onStartRound}
         onSettleRound={onSettleRound}
-        onGoBack={onGoBack}
         onGoWallet={onGoWallet}
         onToast={onToast}
       />
@@ -1341,7 +1338,6 @@ export const MiniGame: React.FC<MiniGameProps> = ({
         user={user}
         onStartRound={onStartRound}
         onSettleRound={onSettleRound}
-        onGoBack={onGoBack}
         onGoWallet={onGoWallet}
         onToast={onToast}
       />
@@ -1354,14 +1350,6 @@ export const MiniGame: React.FC<MiniGameProps> = ({
 
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onGoBack}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white cursor-pointer"
-            aria-label="Volver"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </button>
           <h2 className="font-display text-xl font-black tracking-wide" style={{ color: def.accent }}>
             {def.emoji} {def.title}
           </h2>

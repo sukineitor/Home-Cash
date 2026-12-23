@@ -18,7 +18,6 @@ export interface BingoTaiwanesGameProps {
     coinReward: number;
     summary: string;
   }) => Promise<unknown>;
-  onGoBack: () => void;
   onGoWallet: () => void;
   onToast: (message: string) => void;
 }
@@ -3424,13 +3423,6 @@ export const BINGO_CSS = `.bingo-bg-oro{background:radial-gradient(68% 48% at 45
               (0, B.jsxs)("div", {
                 className: "flex items-center gap-2 min-w-0",
                 children: [
-                  (0, B.jsx)("button", {
-                    type: "button",
-                    onClick: () => latestRef.current.onGoBack(),
-                    "aria-label": "Volver",
-                    className: "w-8 h-8 flex-shrink-0 rounded-full bg-white/[0.06] border border-white/10 text-slate-200 flex items-center justify-center text-lg leading-none",
-                    children: "\u2190",
-                  }),
                   (0, B.jsx)(Wh, {
                     className:
                       "w-7 h-7 sm:w-8 sm:h-8 flex-shrink-0 drop-shadow",

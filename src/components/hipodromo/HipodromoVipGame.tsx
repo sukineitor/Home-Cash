@@ -19,7 +19,6 @@ export interface HipodromoVipGameProps {
     coinReward: number;
     summary: string;
   }) => Promise<unknown>;
-  onGoBack: () => void;
   onGoWallet: () => void;
   onToast: (message: string) => void;
 }
@@ -942,7 +941,6 @@ function mountHipodromo(root, latestRef, apiRef) {
   const elBalCred = $('bal-cred');
   const elBtnOro = $('btn-oro');
   const elBtnCred = $('btn-cred');
-  const elBtnBack = $('btn-back');
   const elBtnCaja = $('btn-caja');
   const elBeadList = $('bead-list');
   const elStallsGrid = $('stalls-grid');
@@ -1343,7 +1341,6 @@ function mountHipodromo(root, latestRef, apiRef) {
   }
 
   /* ---------------- EVENTOS ---------------- */
-  elBtnBack.addEventListener('click', () => latestRef.current.onGoBack());
   elBtnCaja.addEventListener('click', () => latestRef.current.onGoWallet());
   elBtnOro.addEventListener('click', () => switchCurrency('oro'));
   elBtnCred.addEventListener('click', () => switchCurrency('creditos'));

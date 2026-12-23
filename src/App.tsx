@@ -1,5 +1,7 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Cherry,
+  ArrowLeft,
   Award,
   BookOpen,
   Check,
@@ -61,6 +63,7 @@ const DragonTigerVipGame = lazy(() => import('./components/dragon/DragonTigerVip
 const RuedaImperialGame = lazy(() => import('./components/rueda/RuedaImperialGame').then((m) => ({ default: m.RuedaImperialGame })));
 import { CreditIcon } from './components/CreditIcon';
 import { GoldIcon } from './components/GoldIcon';
+import { SLOT_GAMES } from './components/slotsList';
 import { DownloadAppButton } from './components/DownloadAppButton';
 import { RechargeCelebration } from './components/RechargeCelebration';
 import { watchWebUpdate } from './services/webUpdate';
@@ -178,6 +181,21 @@ const VIP_GAMES: { id: AppScreen; title: string; accent: string }[] = [
   { id: 'dragon', title: 'Dragón vs. Tigre VIP', accent: '#fdba74' },
 ];
 
+// Pantallas sin pestaña propia: a dónde vuelve su botón Salir.
+const EXIT_TO: Partial<Record<AppScreen, AppScreen>> = {
+  play: 'home',
+  garra: 'home',
+  bingo: 'home',
+  dados: 'home',
+  slotshub: 'home',
+  more: 'home',
+  friends: 'home',
+  movements: 'home',
+  shop: 'play',
+  ...Object.fromEntries([...VIP_GAMES, ...MINI_GAMES].map((g) => [g.id, 'more'])),
+  ...Object.fromEntries(SLOT_GAMES.map((g) => [g.screen, 'slotshub'])),
+};
+
 export default function App() {
   const [showSplash, setShowSplash] = useState(true);
   const [db, setDb] = useState<UsersDB>(() => loadDB());
@@ -202,6 +220,10 @@ export default function App() {
     const current = (window.history.state as { screen?: AppScreen } | null)?.screen;
     if (current === screen) return;
     window.history.pushState({ screen }, '');
+  }, [screen]);
+  // Cada pantalla abre desde arriba.
+  useEffect(() => {
+    window.scrollTo(0, 0);
   }, [screen]);
 
   // Firebase Google Auth & Cloud Sync state
@@ -2034,6 +2056,7 @@ export default function App() {
     { id: 'garra', label: 'Garra Gold', icon: <Hand className="h-5.5 w-5.5" /> },
     { id: 'bingo', label: 'Bingo Taiwanés', icon: <Target className="h-5.5 w-5.5" /> },
     { id: 'dados', label: 'Dados de Oro', icon: <Dices className="h-5.5 w-5.5" /> },
+    { id: 'slotshub', label: 'Slots', icon: <Cherry className="h-5.5 w-5.5" /> },
     { id: 'rueda', label: 'Rueda Imperial', icon: <Disc3 className="h-5.5 w-5.5" /> },
     { id: 'precision', label: 'Precision Time', icon: <Timer className="h-5.5 w-5.5" /> },
     { id: 'tombola', label: 'Tómbola VIP', icon: <Disc3 className="h-5.5 w-5.5" /> },
@@ -2064,6 +2087,22 @@ export default function App() {
       (a, b) => b[1].wins - a[1].wins || a[1].played - b[1].played
     );
   }, [directoryUsers]);
+
+  // En la nube los amigos vienen con su uid, necesario para invitarlos a una sala.
+  const ludoFriends: FriendInviteTarget[] = useMemo(() => {
+    if (isCloudMode) {
+      return (friendsSnap?.friends ?? []).map(({ person }) => ({
+        username: person.username,
+        playerId: person.playerId,
+        uid: person.uid,
+      }));
+    }
+    return (currentUser?.friends ?? []).flatMap((name) => {
+      const acc = directoryUsers[name];
+      return acc ? [{ username: name, playerId: acc.playerId }] : [];
+    });
+  }, [isCloudMode, friendsSnap, currentUser?.friends, directoryUsers]);
+  const exitTo = EXIT_TO[screen];
 
   const communityNames = useMemo(() => {
     return Object.keys(directoryUsers);
@@ -2381,12 +2420,26 @@ export default function App() {
           {/* Main Content Container */}
           <div className="mx-auto max-w-[1060px] px-4">
             {/* Cabecera móvil: foto, saldos grandes y música */}
-            <header className="relative mb-4 flex items-center gap-2 lg:hidden">
+            <header
+              className={`mb-4 flex items-center gap-2 lg:hidden ${
+                exitTo ? 'sticky top-0 z-40 -mx-4 bg-[#08083a]/95 px-4 py-2 shadow-lg' : 'relative'
+              }`}
+            >
+              {exitTo && (
+                <button
+                  type="button"
+                  onClick={() => setScreen(exitTo)}
+                  className="flex h-12 w-14 shrink-0 flex-col items-center justify-center rounded-2xl border-2 border-[#ff8a98] bg-gradient-to-b from-[#e0263f] to-[#a00d22] text-white shadow cursor-pointer"
+                >
+                  <ArrowLeft className="h-6 w-6" strokeWidth={3} />
+                  <span className="text-[11px] font-black leading-none">Salir</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setScreen('account')}
                 aria-label={`Mi cuenta: ${effectiveUsername}`}
-                className="hidden h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#ffd166] bg-gradient-to-b from-[#ffe89e] to-[#b8760b] text-[#2a1b00] shadow min-[350px]:flex cursor-pointer"
+                className={`hidden h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#ffd166] bg-gradient-to-b from-[#ffe89e] to-[#b8760b] text-[#2a1b00] shadow cursor-pointer ${exitTo ? '' : 'min-[350px]:flex'}`}
               >
                 {currentUser.photoURL ? (
                   <img src={currentUser.photoURL} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
@@ -2505,6 +2558,17 @@ export default function App() {
               )}
             </header>
 
+            {exitTo && (
+              <button
+                type="button"
+                onClick={() => setScreen(exitTo)}
+                className="mb-4 hidden h-11 items-center gap-2 rounded-2xl border-2 border-[#ff8a98] bg-gradient-to-b from-[#e0263f] to-[#a00d22] px-5 text-base font-black text-white cursor-pointer lg:inline-flex"
+              >
+                <ArrowLeft className="h-5 w-5" strokeWidth={3} />
+                Salir
+              </button>
+            )}
+
             {/* HOME (Clean Ordered Visual 4-Game Gallery, Minimal Buttons) */}
             {screen === 'home' && (
               <div className="mx-auto max-w-[920px] space-y-5">
@@ -2588,6 +2652,26 @@ export default function App() {
                         </span>
                       </div>
                     </button>
+                    {/* Slots */}
+                    <button
+                      type="button"
+                      onClick={() => setScreen('slotshub')}
+                      className="group relative aspect-[4/3] w-full overflow-hidden rounded-[24px] border-2 border-[#f472b6]/60 bg-gradient-to-b from-[#072b4d] via-[#04172b] to-[#020d1a] text-left shadow-[0_14px_32px_rgba(0,0,0,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ffd166] cursor-pointer"
+                    >
+                      <img src="/game-art/covers/slots.webp" alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#020e1c]/95 via-[#020e1c]/20 to-transparent" />
+                      <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 p-4">
+                        <div className="min-w-0">
+                          <div className="font-display text-2xl font-black leading-tight text-white drop-shadow">
+                            SLOTS
+                          </div>
+                        </div>
+                        <span className="shrink-0 rounded-xl bg-[#ffd166] px-4 py-2 text-base font-black text-[#2a1b00] shadow-md transition-transform group-hover:scale-105">
+                          Jugar
+                        </span>
+                      </div>
+                    </button>
+
                     {/* 1. Garra Gold */}
                     <button
                       type="button"
@@ -2652,7 +2736,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setScreen('more')}
-                      className="group relative flex min-h-[120px] w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-[24px] border-2 border-dashed border-[#ffd166]/60 bg-black/30 text-center transition hover:border-[#ffd166] cursor-pointer"
+                      className="group relative flex min-h-[120px] w-full sm:col-span-2 flex-col items-center justify-center gap-2 overflow-hidden rounded-[24px] border-2 border-dashed border-[#ffd166]/60 bg-black/30 text-center transition hover:border-[#ffd166] cursor-pointer"
                     >
                       <span className="text-4xl">🎮</span>
                       <span className="font-display text-2xl font-black text-[#ffd166]">Más juegos</span>
@@ -2699,7 +2783,7 @@ export default function App() {
             {screen === 'play' && (
               <PlayLobby
                 user={currentUser}
-                allUsers={directoryUsers}
+                friendTargets={ludoFriends}
                 isCloudMode={isCloudMode}
                 roomBusy={roomBusy}
                 preselectedInvites={preselectedInvites}
@@ -2715,7 +2799,6 @@ export default function App() {
             {screen === 'garra' && (
               <GarraGoldGame
                 user={currentUser}
-                onGoBack={() => setScreen('home')}
                 onGoWallet={() => setScreen('wallet')}
                 onStartRound={(p) => handleStartArcadeRound('claw', p)}
                 onSettleRound={(p) => handleSettleArcadeRound('claw', p)}
@@ -2727,7 +2810,6 @@ export default function App() {
             {screen === 'bingo' && (
               <BingoTaiwanesGame
                 user={currentUser}
-                onGoBack={() => setScreen('home')}
                 onGoWallet={() => setScreen('wallet')}
                 onStartRound={(p) => handleStartArcadeRound('taiwan_bingo', p)}
                 onSettleRound={(p) => handleSettleArcadeRound('taiwan_bingo', p)}
@@ -2742,28 +2824,32 @@ export default function App() {
                 username={effectiveUsername}
                 communityNames={communityNames}
                 isCloudMode={isCloudMode}
-                onGoBack={() => setScreen('home')}
-                onGoWallet={() => setScreen('wallet')}
                 onStartRound={(p) => handleStartArcadeRound('dice', p)}
                 onSettleRound={(p) => handleSettleArcadeRound('dice', p)}
                 onToast={showToast}
               />
             )}
 
-            {/* RUEDA IMPERIAL */}
+            {/* SECCIÓN SLOTS */}
+            {screen === 'slotshub' && (
+              <div className="mx-auto max-w-[520px] space-y-3">
+                <h2 className="text-center font-display text-2xl font-black text-[#ffd166]">Slots</h2>
+                <div className="grid grid-cols-2 gap-3">
+                  {SLOT_GAMES.map((g) => (
+                    <GameCoverCard key={g.screen} cover={g.cover} title={g.title} accent={g.accent} onClick={() => setScreen(g.screen)} />
+                  ))}
+                  <div className="flex aspect-[4/3.4] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-white/25 bg-black/25 text-center text-white/70">
+                    <span className="text-4xl">🎰</span>
+                    <span className="px-3 text-sm font-black">Más slots muy pronto</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* MÁS JUEGOS */}
             {screen === 'more' && (
               <div className="mx-auto max-w-[520px] space-y-3">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setScreen('home')}
-                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white cursor-pointer"
-                    aria-label="Volver"
-                  >
-                    ←
-                  </button>
-                  <h2 className="font-display text-xl font-black tracking-wide text-[#ffd166]">Más juegos</h2>
-                </div>
+                <h2 className="text-center font-display text-2xl font-black text-[#ffd166]">Más juegos</h2>
                 <div className="grid grid-cols-2 gap-3">
                   {VIP_GAMES.map((g) => (
                     <GameCoverCard
@@ -2774,7 +2860,7 @@ export default function App() {
                       onClick={() => setScreen(g.id)}
                     />
                   ))}
-                  {MINI_GAMES.map((g) => (
+                  {MINI_GAMES.filter((g) => !SLOT_GAMES.some((x) => x.screen === g.id)).map((g) => (
                     <GameCoverCard
                       key={g.id}
                       cover={g.id}
@@ -2793,7 +2879,6 @@ export default function App() {
                   key={g.id}
                   game={g.id as MiniGameId}
                   user={currentUser}
-                  onGoBack={() => setScreen('more')}
                   onGoWallet={() => setScreen('wallet')}
                   onStartRound={(p) => handleStartArcadeRound(g.id, p)}
                   onSettleRound={(p) => handleSettleArcadeRound(g.id, p)}
@@ -2805,7 +2890,6 @@ export default function App() {
             {screen === 'precision' && (
               <PrecisionTimeGame
                 user={currentUser}
-                onGoBack={() => setScreen('home')}
                 onGoWallet={() => setScreen('wallet')}
                 onStartRound={(p) => handleStartArcadeRound('precision_time', p)}
                 onSettleRound={(p) => handleSettleArcadeRound('precision_time', p)}
@@ -2816,7 +2900,6 @@ export default function App() {
             {screen === 'dragon' && (
               <DragonTigerVipGame
                 user={currentUser}
-                onGoBack={() => setScreen('home')}
                 onGoWallet={() => setScreen('wallet')}
                 onStartRound={(p) => handleStartArcadeRound('dragon_tiger_vip', p)}
                 onSettleRound={(p) => handleSettleArcadeRound('dragon_tiger_vip', p)}
@@ -2827,7 +2910,6 @@ export default function App() {
             {screen === 'hipodromo' && (
               <HipodromoVipGame
                 user={currentUser}
-                onGoBack={() => setScreen('home')}
                 onGoWallet={() => setScreen('wallet')}
                 onStartRound={(p) => handleStartArcadeRound('hipodromo_vip', p)}
                 onSettleRound={(p) => handleSettleArcadeRound('hipodromo_vip', p)}
@@ -2838,7 +2920,6 @@ export default function App() {
             {screen === 'cara' && (
               <CaraSelloVipGame
                 user={currentUser}
-                onGoBack={() => setScreen('home')}
                 onGoWallet={() => setScreen('wallet')}
                 onStartRound={(p) => handleStartArcadeRound('cara_sello_vip', p)}
                 onSettleRound={(p) => handleSettleArcadeRound('cara_sello_vip', p)}
@@ -2849,7 +2930,6 @@ export default function App() {
             {screen === 'clubes' && (
               <ClubesVipGame
                 user={currentUser}
-                onGoBack={() => setScreen('home')}
                 onGoWallet={() => setScreen('wallet')}
                 onStartRound={(p) => handleStartArcadeRound('clubes_vip', p)}
                 onSettleRound={(p) => handleSettleArcadeRound('clubes_vip', p)}
@@ -2860,7 +2940,6 @@ export default function App() {
             {screen === 'tombola' && (
               <TombolaVipGame
                 user={currentUser}
-                onGoBack={() => setScreen('home')}
                 onGoWallet={() => setScreen('wallet')}
                 onStartRound={(p) => handleStartArcadeRound('tombola_vip', p)}
                 onSettleRound={(p) => handleSettleArcadeRound('tombola_vip', p)}
@@ -2871,7 +2950,6 @@ export default function App() {
             {screen === 'rueda' && (
               <RuedaImperialGame
                 user={currentUser}
-                onGoBack={() => setScreen('home')}
                 onGoWallet={() => setScreen('wallet')}
                 onStartRound={(p) => handleStartArcadeRound('wheel', p)}
                 onSettleRound={(p) => handleSettleArcadeRound('wheel', p)}
@@ -2883,7 +2961,6 @@ export default function App() {
             {screen === 'shop' && (
               <ShopScreen
                 user={currentUser}
-                onGoBack={() => setScreen('play')}
                 onBuyItem={handleBuyItem}
                 onEquipItem={handleEquipItem}
               />
@@ -3941,10 +4018,8 @@ export default function App() {
       {currentUser &&
         !activeMatch &&
         !showAdminConsole &&
-        screen !== 'garra' &&
-        screen !== 'bingo' &&
-        screen !== 'dados' &&
-        screen !== 'rueda' && screen !== 'precision' && screen !== 'tombola' && screen !== 'clubes' && screen !== 'cara' && screen !== 'hipodromo' && screen !== 'dragon' && (
+        // Dentro de un juego taparía los botones.
+        (!exitTo || screen === 'more' || screen === 'slotshub') && (
           <PromoterChatBubble
             open={promoterChatOpen}
             onToggle={setPromoterChatOpen}

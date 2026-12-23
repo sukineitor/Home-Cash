@@ -17,7 +17,6 @@ export interface PrecisionTimeGameProps {
     coinReward: number;
     summary: string;
   }) => Promise<unknown>;
-  onGoBack: () => void;
   onGoWallet: () => void;
   onToast: (message: string) => void;
 }
@@ -1095,16 +1094,9 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
               : "bg-slate-600",
       HL = f ? Math.max(4, Math.min(96, 50 + (f.diffCenti / 25) * 46)) : 50;
     return (0, h.jsxs)("div", {
-      className: `h-[100dvh] min-h-[580px] w-full flex flex-col items-center justify-center p-2 sm:p-4 overflow-y-auto text-slate-100 select-none transition-colors duration-500 ${fl ? "crono-bg" : "crono-bg-creditos"}`,
+      className: `h-[100dvh] min-h-[580px] w-full flex flex-col items-center justify-start p-2 sm:p-4 overflow-y-auto text-slate-100 select-none transition-colors duration-500 ${fl ? "crono-bg" : "crono-bg-creditos"}`,
       children: [
         (0, h.jsx)("style", { children: PRECISION_CSS }),
-        (0, h.jsx)("button", {
-          type: "button",
-          onClick: () => latestRef.current.onGoBack(),
-          "aria-label": "Volver",
-          className: "fixed top-3 left-3 z-[60] w-9 h-9 rounded-xl bg-black/60 border border-white/15 text-slate-100 flex items-center justify-center text-lg leading-none",
-          children: "\u2190",
-        }),
         (0, h.jsx)(TL, { burstKey: p, outcome: i }),
         A &&
           (0, h.jsx)(
@@ -1220,15 +1212,6 @@ export const PRECISION_CSS = `.crono-bg{background:radial-gradient(68% 52% at 50
                         (0, h.jsx)(Lo, { className: "w-3 h-3 stroke-[2.8]" }),
                         (0, h.jsx)("span", { children: "Caja" }),
                       ],
-                    }),
-                    (0, h.jsx)("button", {
-                      type: "button",
-                      onClick: () => latestRef.current.onGoBack(),
-                      title: "Salir del juego",
-                      "aria-label": "Salir del juego",
-                      className:
-                        "h-8 px-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] active:scale-95 border border-white/15 text-slate-200 font-mono font-extrabold text-[11px] flex items-center gap-0.5 transition cursor-pointer whitespace-nowrap",
-                      children: "Salir",
                     }),
                     (0, h.jsx)("button", {
                       type: "button",

@@ -19,7 +19,6 @@ export interface TombolaVipGameProps {
     coinReward: number;
     summary: string;
   }) => Promise<unknown>;
-  onGoBack: () => void;
   onGoWallet: () => void;
   onToast: (message: string) => void;
 }
@@ -946,7 +945,7 @@ function mountTombola(root, latestRef, apiRef) {
 
   const el = {
     brandLogo: $('brandLogo'),
-    btnBack: $('btnBack'),
+    
     btnOro: $('btnOro'),
     btnCreditos: $('btnCreditos'),
     balanceIcon: $('balanceIcon'),
@@ -1344,7 +1343,6 @@ function mountTombola(root, latestRef, apiRef) {
   }
 
   /* ---------------- EVENTOS ---------------- */
-  el.btnBack.addEventListener('click', () => latestRef.current.onGoBack());
   el.btnCaja.addEventListener('click', () => latestRef.current.onGoWallet());
   el.btnOro.addEventListener('click', () => switchCurrency('oro'));
   el.btnCreditos.addEventListener('click', () => switchCurrency('creditos'));

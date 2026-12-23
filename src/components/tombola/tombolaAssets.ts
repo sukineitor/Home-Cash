@@ -506,12 +506,11 @@ export const TOMBOLA_CSS = `.tombola-root{--font-display: "Outfit", system-ui, -
       }.tombola-root .bead-pop{animation: beadPop 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;}@media (min-width: 640px){.tombola-root .topbar{padding: 10px 20px;}.tombola-root .brand-title{font-size: 18px;}.tombola-root .top-controls{gap: 10px;}.tombola-root .stage{padding: 12px 20px;}.tombola-root .table-rail{padding: 12px; border-radius: 28px;}.tombola-root .bead-label{display: inline;}.tombola-root .felt{padding: 12px; gap: 10px;}.tombola-root .color-grid{gap: 10px;}.tombola-root .color-cell{padding: 12px; border-radius: 16px;}.tombola-root .cell-head{font-size: 13px;}.tombola-root .color-sub{font-size: 12px;}.tombola-root .num-grid{gap: 8px;}.tombola-root .num-cell{padding: 8px;}.tombola-root .num-mult{font-size: 11px;}.tombola-root .num-color-hint{font-size: 10px;}.tombola-root .dock{padding: 10px 20px;}.tombola-root .dock-inner{flex-direction: row; align-items: center; justify-content: space-between;}.tombola-root .wager-box{align-items: flex-start; padding-left: 12px; border-left: 1px solid rgba(255, 255, 255, 0.1);}.tombola-root .draw-btn{flex: 0 0 auto; min-width: 172px; font-size: 16px;}}
 .tombola-root{position:relative;width:100%;height:100dvh;overflow:hidden;color:#f5f2eb;font-family:var(--font-sans);user-select:none;-webkit-user-select:none}
 .tombola-root .app{height:100dvh}
-.tombola-root .exit-btn{height:30px;padding:0 9px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#e2e8f0;font-family:var(--font-sans);font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0}
-.tombola-root .exit-btn:hover{background:rgba(255,255,255,.14);color:#fff}
 .tombola-root .caja-btn{height:30px;padding:0 9px;border-radius:9px;border:1px solid rgba(52,211,153,.45);background:rgba(16,185,129,.16);color:#6ee7b7;font-family:var(--font-mono);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
 .tombola-root .caja-btn:hover{background:rgba(16,185,129,.28)}
 .tombola-root .brand{min-width:0}
-@media (max-width:420px){.tombola-root .brand-title{font-size:14px}.tombola-root .exit-btn{padding:0 7px}}
+@media (max-width:480px){.tombola-root .top-controls{flex-wrap:wrap;justify-content:center}.tombola-root .topbar{flex-wrap:wrap;height:auto;justify-content:center;gap:8px}.tombola-root .brand{width:100%;justify-content:center}}
+@media (max-width:420px){.tombola-root .brand-title{font-size:14px}}
 `;
 
 export const TOMBOLA_MARKUP = `
@@ -520,7 +519,6 @@ export const TOMBOLA_MARKUP = `
       <!-- TOP BAR -->
       <header class="topbar">
         <div class="brand">
-          <button id="btnBack" type="button" class="exit-btn" aria-label="Salir del juego" title="Salir">Salir</button>
           <div id="brandLogo"></div>
           <span class="brand-title">Tómbola VIP</span>
         </div>

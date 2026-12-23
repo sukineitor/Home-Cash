@@ -673,12 +673,10 @@ export const CARA_CSS = `.cara-root{--font-display: 'Outfit', system-ui, -apple-
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;}}
 .cara-root{position:relative;width:100%;height:100dvh;overflow:hidden;color:#f5f2eb;font-family:var(--font-sans);user-select:none;-webkit-user-select:none}
-.cara-root .exit-btn{height:30px;padding:0 9px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#e2e8f0;font-family:var(--font-sans);font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0}
-.cara-root .exit-btn:hover{background:rgba(255,255,255,.14);color:#fff}
 .cara-root .caja-btn{height:30px;padding:0 9px;border-radius:9px;border:1px solid rgba(52,211,153,.45);background:rgba(16,185,129,.16);color:#6ee7b7;font-family:var(--font-mono);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
 .cara-root .caja-btn:hover{background:rgba(16,185,129,.28)}
 .cara-root header{flex-wrap:wrap;gap:6px}
-@media (max-width:480px){.cara-root .brand-title{font-size:14px}.cara-root .exit-btn{padding:0 7px}.cara-root .wallet-cluster{gap:6px}}
+@media (max-width:480px){.cara-root .brand-title{font-size:14px}.cara-root .wallet-cluster{gap:6px}}
 `;
 
 export const CARA_MARKUP = `
@@ -697,7 +695,6 @@ export const CARA_MARKUP = `
 
     <!-- HEADER -->
     <header>
-      <button type="button" id="btn-back" class="exit-btn" aria-label="Salir del juego" title="Salir">Salir</button>
       <div class="brand">
         <div class="brand-badge"><div class="brand-badge-inner">C·S</div></div>
         <h1 class="brand-title">Cara y Sello VIP</h1>

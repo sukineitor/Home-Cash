@@ -19,7 +19,6 @@ export interface CaraSelloVipGameProps {
     coinReward: number;
     summary: string;
   }) => Promise<unknown>;
-  onGoBack: () => void;
   onGoWallet: () => void;
   onToast: (message: string) => void;
 }
@@ -554,7 +553,6 @@ function mountCara(root, latestRef, apiRef) {
   const elBalCred = $('bal-creditos');
   const elBtnOro = $('btn-mode-oro');
   const elBtnCred = $('btn-mode-creditos');
-  const elBtnBack = $('btn-back');
   const elBtnCaja = $('btn-caja');
   const elMetaBet = $('meta-total-bet');
   const elMetaStreakWrap = $('meta-streak-wrap');
@@ -963,7 +961,6 @@ function mountCara(root, latestRef, apiRef) {
   /* ---------------- BEADS / TENDENCIA / REGLAS ---------------- */
 
   /* ---------------- EVENTOS ---------------- */
-  elBtnBack.addEventListener('click', () => latestRef.current.onGoBack());
   elBtnCaja.addEventListener('click', () => latestRef.current.onGoWallet());
   elBtnOro.addEventListener('click', () => switchCurrency('oro'));
   elBtnCred.addEventListener('click', () => switchCurrency('creditos'));

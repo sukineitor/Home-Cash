@@ -485,12 +485,10 @@ export const HIPODROMO_CSS = `.hipodromo-root{--font-display: 'Outfit', system-u
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }@keyframes raysSpin{ from { transform: rotate(0deg); } to { transform: rotate(360deg); } }@keyframes beadPop{ 0% { opacity: 0; transform: scale(0.5); } 70% { opacity: 1; transform: scale(1.14); } 100% { opacity: 1; transform: scale(1); } }@media (min-width: 640px){.hipodromo-root header{padding: 12px 18px 4px;}.hipodromo-root .brand-title{font-size: 18px;}.hipodromo-root .wallet-label{display: inline;}.hipodromo-root .wallet-btn{padding: 7px 12px; font-size: 13px;}.hipodromo-root .brass-frame{padding: 8px;}.hipodromo-root .hist-bead{width: 28px; height: 28px; font-size: 12px;}.hipodromo-root .start-ribbon{font-size: 30px;}.hipodromo-root .bang-pill{font-size: 32px;}.hipodromo-root .commentary-ticker{font-size: 12px;}.hipodromo-root .felt-table{padding: 10px;}.hipodromo-root .stalls-grid{gap: 8px;}.hipodromo-root .stall-num{width: 24px; height: 24px; font-size: 14px;}.hipodromo-root .stall-odds{font-size: 16px;}.hipodromo-root .stall-name{display: inline;}.hipodromo-root .stall-horse-art{width: 58px; height: 58px;}.hipodromo-root .wager-pot{display: inline;}.hipodromo-root .chip-md{width: 46px; height: 46px; font-size: 12px;}.hipodromo-root .console-bar{flex-direction: row; padding: 10px 16px;}.hipodromo-root .controls-right{width: auto; justify-content: flex-end;}.hipodromo-root .btn-launch{flex: initial; min-width: 184px; height: 46px; font-size: 15px;}}@media (min-width: 768px){.hipodromo-root .aux-text{display: inline;}}
 .hipodromo-root{position:relative;width:100%;height:100dvh;overflow:hidden;color:#f5f2eb;font-family:var(--font-sans);user-select:none;-webkit-user-select:none}
-.hipodromo-root .exit-btn{height:30px;padding:0 9px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#e2e8f0;font-family:var(--font-sans);font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0}
-.hipodromo-root .exit-btn:hover{background:rgba(255,255,255,.14);color:#fff}
 .hipodromo-root .caja-btn{height:30px;padding:0 9px;border-radius:9px;border:1px solid rgba(52,211,153,.45);background:rgba(16,185,129,.16);color:#6ee7b7;font-family:var(--font-mono);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
 .hipodromo-root .caja-btn:hover{background:rgba(16,185,129,.28)}
 .hipodromo-root header{flex-wrap:wrap;gap:6px}
-@media (max-width:480px){.hipodromo-root .brand-title{font-size:14px}.hipodromo-root .exit-btn{padding:0 7px}.hipodromo-root .wallet-cluster{gap:6px}}
+@media (max-width:480px){.hipodromo-root .brand-title{font-size:14px}.hipodromo-root .wallet-cluster{gap:6px}}
 `;
 
 export const HIPODROMO_MARKUP = `
@@ -498,7 +496,6 @@ export const HIPODROMO_MARKUP = `
 
     <!-- HEADER -->
     <header>
-      <button type="button" id="btn-back" class="exit-btn" aria-label="Salir del juego" title="Salir">Salir</button>
       <div class="brand">
         <div class="brand-icon"><div class="brand-icon-inner">🏆</div></div>
         <h1 class="brand-title">Hipódromo VIP</h1>

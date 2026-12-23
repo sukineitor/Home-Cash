@@ -670,12 +670,11 @@ export const CLUBES_CSS = `.clubes-root{--font-display: "Outfit", system-ui, -ap
       }@media (min-width: 640px){.clubes-root .topbar{padding: 8px 20px;}.clubes-root .brand-title{font-size: 18px;}.clubes-root .balance-val{font-size: 14px;}.clubes-root .stage{padding: 12px 20px;}.clubes-root .board-frame{padding: 12px; border-radius: 28px;}.clubes-root .clasp-top,.clubes-root .clasp-bot{width: 144px;}.clubes-root .hist-label{display: inline;}.clubes-root .trend-btn-label{display: inline;}.clubes-root .board-well{gap: 6px; padding: 8px;}.clubes-root .track-tile{border-radius: 12px;}.clubes-root .bet-pocket{padding: 8px;}.clubes-root .pocket-name{font-size: 12px;}.clubes-root .pocket-mult{font-size: 12px; padding: 2px 6px;}.clubes-root .pocket-crest svg{width: 46px; height: 46px;}.clubes-root .dock{padding: 9px 20px;}.clubes-root .dock-inner{flex-direction: row; align-items: center; justify-content: space-between;}.clubes-root .wager-box{align-items: flex-start; padding-left: 12px; border-left: 1px solid rgba(255,255,255,0.1);}.clubes-root .sec-btn,.clubes-root .draw-btn{height: 44px;}.clubes-root .draw-btn{flex: 0 0 auto; min-width: 172px; font-size: 16px;}.clubes-root .reveal-shield{width: 176px; height: 176px;}.clubes-root .victory-rays{width: 400px; height: 400px;}}
 .clubes-root{position:relative;width:100%;height:100dvh;overflow:hidden;color:#f5f2eb;font-family:var(--font-sans);user-select:none;-webkit-user-select:none}
 .clubes-root .app{height:100dvh}
-.clubes-root .exit-btn{height:30px;padding:0 9px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#e2e8f0;font-family:var(--font-sans);font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0}
-.clubes-root .exit-btn:hover{background:rgba(255,255,255,.14);color:#fff}
 .clubes-root .caja-btn{height:30px;padding:0 9px;border-radius:9px;border:1px solid rgba(52,211,153,.45);background:rgba(16,185,129,.16);color:#6ee7b7;font-family:var(--font-mono);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
 .clubes-root .caja-btn:hover{background:rgba(16,185,129,.28)}
 .clubes-root .brand{min-width:0}
-@media (max-width:420px){.clubes-root .brand-title{font-size:14px}.clubes-root .exit-btn{padding:0 7px}}
+@media (max-width:480px){.clubes-root .top-controls{flex-wrap:wrap;justify-content:center}.clubes-root .topbar{flex-wrap:wrap;height:auto;justify-content:center;gap:8px}.clubes-root .brand{width:100%;justify-content:center}}
+@media (max-width:420px){.clubes-root .brand-title{font-size:14px}}
 `;
 
 export const CLUBES_MARKUP = `
@@ -684,7 +683,6 @@ export const CLUBES_MARKUP = `
       <!-- TOP BAR -->
       <header class="topbar">
         <div class="brand">
-          <button id="btnBack" type="button" class="exit-btn" aria-label="Salir del juego" title="Salir">Salir</button>
           <span id="brandIcon"></span>
           <span class="brand-title">Clubes VIP</span>
         </div>

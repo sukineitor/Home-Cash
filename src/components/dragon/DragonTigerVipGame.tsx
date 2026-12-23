@@ -19,7 +19,6 @@ export interface DragonTigerVipGameProps {
     coinReward: number;
     summary: string;
   }) => Promise<unknown>;
-  onGoBack: () => void;
   onGoWallet: () => void;
   onToast: (message: string) => void;
 }
@@ -1301,8 +1300,6 @@ function mountDragon(root, latestRef, apiRef) {
   }
 
   /* ---------------- EVENTOS ---------------- */
-  const elBtnBack = $('btnBack');
-  elBtnBack.addEventListener('click', () => latestRef.current.onGoBack());
   el.btnReload.addEventListener('click', () => latestRef.current.onGoWallet());
   el.btnOro.addEventListener('click', () => switchCurrency('oro'));
   el.btnCreditos.addEventListener('click', () => switchCurrency('creditos'));
