@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { GoldIcon } from './GoldIcon';
 import { ArrowLeft, Check, Dices, LayoutGrid, Palette } from 'lucide-react';
 import {
   BoardThemeId,
@@ -258,7 +259,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                         onClick={() => onBuyItem('board', item.id, 'coins')}
                         className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl bg-gradient-to-b from-[#ffe08a] to-[#d99b1e] px-2 text-xs font-extrabold text-[#3a2600] shadow-[0_3px_0_#9a6b10] active:translate-y-0.5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                       >
-                        <span>🪙 {item.coinPrice.toLocaleString('es-PE')}</span>
+                        <span className="inline-flex items-center gap-1"><GoldIcon className="h-6 w-6" />{item.coinPrice.toLocaleString('es-PE')}</span>
                       </button>
                       <button
                         type="button"
@@ -266,7 +267,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                         onClick={() => onBuyItem('board', item.id, 'cash')}
                         className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-white/20 bg-white/10 px-2 text-xs font-bold text-white hover:bg-white/15 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                       >
-                        <CreditIcon className="h-5 w-5" />
+                        <CreditIcon className="h-6 w-6" />
                         <span>{formatCreditsLabel(item.cashPriceCents)}</span>
                       </button>
                     </div>
@@ -370,7 +371,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                         onClick={() => onBuyItem('piece', item.id, 'coins')}
                         className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl bg-gradient-to-b from-[#ffe08a] to-[#d99b1e] px-2 text-xs font-extrabold text-[#3a2600] shadow-[0_3px_0_#9a6b10] active:translate-y-0.5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                       >
-                        <span>🪙 {item.coinPrice.toLocaleString('es-PE')}</span>
+                        <span className="inline-flex items-center gap-1"><GoldIcon className="h-6 w-6" />{item.coinPrice.toLocaleString('es-PE')}</span>
                       </button>
                       <button
                         type="button"
@@ -378,7 +379,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                         onClick={() => onBuyItem('piece', item.id, 'cash')}
                         className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-white/20 bg-white/10 px-2 text-xs font-bold text-white hover:bg-white/15 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                       >
-                        <CreditIcon className="h-5 w-5" />
+                        <CreditIcon className="h-6 w-6" />
                         <span>{formatCreditsLabel(item.cashPriceCents)}</span>
                       </button>
                     </div>
@@ -455,7 +456,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                         onClick={() => onBuyItem('dice', item.id, 'coins')}
                         className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl bg-gradient-to-b from-[#ffe08a] to-[#d99b1e] px-2 text-xs font-extrabold text-[#3a2600] shadow-[0_3px_0_#9a6b10] active:translate-y-0.5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                       >
-                        <span>🪙 {item.coinPrice.toLocaleString('es-PE')}</span>
+                        <span className="inline-flex items-center gap-1"><GoldIcon className="h-6 w-6" />{item.coinPrice.toLocaleString('es-PE')}</span>
                       </button>
                       <button
                         type="button"
@@ -463,7 +464,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                         onClick={() => onBuyItem('dice', item.id, 'cash')}
                         className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-white/20 bg-white/10 px-2 text-xs font-bold text-white hover:bg-white/15 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                       >
-                        <CreditIcon className="h-5 w-5" />
+                        <CreditIcon className="h-6 w-6" />
                         <span>{formatCreditsLabel(item.cashPriceCents)}</span>
                       </button>
                     </div>

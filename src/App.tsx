@@ -60,8 +60,10 @@ const HipodromoVipGame = lazy(() => import('./components/hipodromo/HipodromoVipG
 const DragonTigerVipGame = lazy(() => import('./components/dragon/DragonTigerVipGame').then((m) => ({ default: m.DragonTigerVipGame })));
 const RuedaImperialGame = lazy(() => import('./components/rueda/RuedaImperialGame').then((m) => ({ default: m.RuedaImperialGame })));
 import { CreditIcon } from './components/CreditIcon';
+import { GoldIcon } from './components/GoldIcon';
 import { DownloadAppButton } from './components/DownloadAppButton';
 import { RechargeCelebration } from './components/RechargeCelebration';
+import { watchWebUpdate } from './services/webUpdate';
 import { confirmRecharges, pendingRecharges, type RechargeNotice } from './utils/rechargeNotice';
 import { GameCoverCard } from './components/GameCoverCard';
 import { LoadingSplash } from './components/LoadingSplash';
@@ -166,14 +168,14 @@ interface ActiveMatch {
 const REDIRECT_FLAG = 'homecash.login.redirect';
 
 // Juegos con pantalla propia que aparecen en "Más juegos" (portadas en public/game-art/covers).
-const VIP_GAMES: { id: AppScreen; title: string; tagline: string; accent: string }[] = [
-  { id: 'rueda', title: 'Rueda Imperial', tagline: 'Gira y multiplica', accent: '#ffd166' },
-  { id: 'precision', title: 'Precision Time', tagline: 'Detén el tiempo exacto', accent: '#67e8f9' },
-  { id: 'tombola', title: 'Tómbola VIP', tagline: 'Saca tu bola ganadora', accent: '#fcd34d' },
-  { id: 'clubes', title: 'Clubes VIP', tagline: 'Apuesta por tu club', accent: '#6ee7b7' },
-  { id: 'cara', title: 'Cara y Sello VIP', tagline: 'Duelo de monedas', accent: '#c4b5fd' },
-  { id: 'hipodromo', title: 'Hipódromo VIP', tagline: 'Carrera de caballos', accent: '#7dd3fc' },
-  { id: 'dragon', title: 'Dragón vs. Tigre VIP', tagline: 'La carta más alta gana', accent: '#fdba74' },
+const VIP_GAMES: { id: AppScreen; title: string; accent: string }[] = [
+  { id: 'rueda', title: 'Rueda Imperial', accent: '#ffd166' },
+  { id: 'precision', title: 'Precision Time', accent: '#67e8f9' },
+  { id: 'tombola', title: 'Tómbola VIP', accent: '#fcd34d' },
+  { id: 'clubes', title: 'Clubes VIP', accent: '#6ee7b7' },
+  { id: 'cara', title: 'Cara y Sello VIP', accent: '#c4b5fd' },
+  { id: 'hipodromo', title: 'Hipódromo VIP', accent: '#7dd3fc' },
+  { id: 'dragon', title: 'Dragón vs. Tigre VIP', accent: '#fdba74' },
 ];
 
 export default function App() {
@@ -388,6 +390,15 @@ export default function App() {
   useEffect(() => {
     setRechargeNotice(fbUser ? pendingRecharges(fbUser.uid, cloudMovs) : null);
   }, [fbUser, cloudMovs]);
+  // Versión nueva de la web: se recarga sola, pero solo en Inicio y sin nada en curso.
+  const [webUpdateReady, setWebUpdateReady] = useState(false);
+  useEffect(() => (isNativeApp ? undefined : watchWebUpdate(() => setWebUpdateReady(true))), []);
+  const canReloadNow =
+    screen === 'home' && !activeMatch && !waitingRoom && !roundInPlay && !loadingGame && !showAdminConsole && !showNotebook;
+  useEffect(() => {
+    if (webUpdateReady && canReloadNow) window.location.reload();
+  }, [webUpdateReady, canReloadNow]);
+
   const handleConfirmRecharge = () => {
     if (fbUser && rechargeNotice) confirmRecharges(fbUser.uid, rechargeNotice);
     setRechargeNotice(null);
@@ -2303,8 +2314,8 @@ export default function App() {
               </div>
               <div className="flex items-center justify-between border-t border-white/10 pt-2">
                 <span>Monedas</span>
-                <span className="font-extrabold text-[#ffd166] tabular-nums">
-                  🪙 {formatCoins(currentUser.coins)}
+                <span className="inline-flex items-center gap-1.5 font-extrabold text-[#ffd166] tabular-nums">
+                  <GoldIcon className="h-6 w-6" /> {formatCoins(currentUser.coins)}
                 </span>
               </div>
               <div className="space-y-2 border-t border-white/10 pt-2">
@@ -2369,62 +2380,62 @@ export default function App() {
 
           {/* Main Content Container */}
           <div className="mx-auto max-w-[1060px] px-4">
-            {/* Mobile Top Header (Clean Single-Row Wallet & Brand) */}
-            <header className="relative mb-4 flex flex-wrap items-center justify-between gap-2 lg:hidden">
-              <div className="flex shrink-0 items-center gap-2">
-                <span className="hidden h-11 w-11 shrink-0 min-[400px]:flex items-center justify-center rounded-xl bg-gradient-to-b from-[#ffe89e] to-[#b8760b] text-[#2a1b00] shadow">
+            {/* Cabecera móvil: foto, saldos grandes y música */}
+            <header className="relative mb-4 flex items-center gap-2 lg:hidden">
+              <button
+                type="button"
+                onClick={() => setScreen('account')}
+                aria-label={`Mi cuenta: ${effectiveUsername}`}
+                className="hidden h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#ffd166] bg-gradient-to-b from-[#ffe89e] to-[#b8760b] text-[#2a1b00] shadow min-[350px]:flex cursor-pointer"
+              >
+                {currentUser.photoURL ? (
+                  <img src={currentUser.photoURL} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+                ) : (
                   <Crown className="h-7 w-7" />
-                </span>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1 font-display text-sm font-black tracking-wide text-[#ffd166] leading-none">
-                    <span className="truncate">HOME CASH</span>
-                    <span className="hidden shrink-0 rounded bg-[#ffd166] min-[480px]:inline px-1 py-0.5 text-[8px] font-black text-[#2a1b00]">
-                      GOLD
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleCopyId(currentUser.playerId)}
-                    className="mt-0.5 inline-flex items-center gap-1 whitespace-nowrap font-mono text-[10px] font-bold text-[#bfe0cd] cursor-pointer"
-                  >
-                    <span>{currentUser.playerId}</span>
-                    <Copy className="h-4.5 w-4.5 shrink-0" />
-                  </button>
-                </div>
-              </div>
-              <div className="ml-auto flex shrink-0 items-center gap-1.5">
+                )}
+              </button>
+              {[
+                {
+                  id: 'oro',
+                  name: 'Monedas de Oro',
+                  text: formatCoins(currentUser.coins),
+                  icon: <GoldIcon className="h-8 w-8 min-[400px]:h-10 min-[400px]:w-10" />,
+                  style: 'border-[#ffd166]/70 bg-[#0b0b3b] text-[#ffd166]',
+                },
+                {
+                  id: 'creditos',
+                  name: 'Créditos',
+                  text: formatCredits(currentUser.balance),
+                  icon: <CreditIcon className="h-8 w-8 min-[400px]:h-10 min-[400px]:w-10" />,
+                  style: 'border-[#7dd3fc]/70 bg-[#06263f] text-white',
+                },
+              ].map((w) => (
                 <button
+                  key={w.id}
                   type="button"
-                  onClick={() => setAudioMenuOpen((v) => !v)}
-                  aria-label="Control de música y volumen"
-                  className={`flex h-10 w-10 items-center justify-center rounded-full border cursor-pointer ${
-                    menuMusicMuted || sfxMuted || musicVolume <= 0
-                      ? 'border-white/15 bg-white/10 text-white/45'
-                      : 'border-[#ffd166]/60 bg-[#0b0b3b] text-[#ffd166]'
+                  onClick={() => setScreen('wallet')}
+                  aria-label={`${w.name}: ${w.text}`}
+                  className={`flex h-12 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border-2 pl-1 pr-2 font-black tabular-nums shadow-lg cursor-pointer ${w.style} ${
+                    w.text.length > 9 ? 'text-[11px]' : w.text.length > 7 ? 'text-sm' : 'text-base min-[400px]:text-xl'
                   }`}
                 >
-                  <Music className="h-5 w-5" />
+                  {w.icon}
+                  <span>{w.text}</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setScreen('wallet')}
-                  className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#ffd166]/60 bg-[#0b0b3b] min-h-10 px-2.5 text-sm font-extrabold text-[#ffd166] tabular-nums cursor-pointer"
-                >
-                  <span className="text-lg leading-none">🪙</span>
-                  <span>{formatCoins(currentUser.coins)}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setScreen('wallet')}
-                  className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#ffd166] min-h-10 px-2.5 text-sm font-extrabold text-[#3a2600] tabular-nums cursor-pointer"
-                >
-                  <CreditIcon className="h-6 w-6" />
-                  <span>{formatCredits(currentUser.balance)}</span>
-                </button>
-              </div>
+              ))}
+              <button
+                type="button"
+                onClick={() => setAudioMenuOpen((v) => !v)}
+                aria-label="Control de música y volumen"
+                className={`flex h-12 w-10 shrink-0 items-center justify-center rounded-full cursor-pointer ${
+                  menuMusicMuted || sfxMuted || musicVolume <= 0 ? 'text-white/45' : 'text-[#ffd166]'
+                }`}
+              >
+                <Music className="h-7 w-7" />
+              </button>
 
               {audioMenuOpen && (
-                <div className="absolute right-0 top-11 z-40 w-64 rounded-2xl border border-[#ffd166]/45 bg-[#060622]/95 p-3 shadow-2xl backdrop-blur-md space-y-2.5">
+                <div className="absolute right-0 top-14 z-40 w-64 rounded-2xl border border-[#ffd166]/45 bg-[#060622]/95 p-3 shadow-2xl backdrop-blur-md space-y-2.5">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-black text-[#ffd166]">Música y Volumen</span>
                     <button
@@ -2498,8 +2509,8 @@ export default function App() {
             {screen === 'home' && (
               <div className="mx-auto max-w-[920px] space-y-5">
                 {/* Compact Player Greeting Strip */}
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-[#ffd166]/35 bg-gradient-to-r from-[#0d0d3b]/95 via-[#070726]/95 to-[#05051a]/95 px-4 py-3 shadow-lg">
-                  <div className="flex min-w-0 basis-full items-center gap-3 sm:flex-1 sm:basis-auto">
+                <div className="hidden items-center justify-between gap-3 rounded-[22px] border border-[#ffd166]/35 bg-gradient-to-r from-[#0d0d3b]/95 lg:flex via-[#070726]/95 to-[#05051a]/95 px-4 py-3 shadow-lg">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
                     {currentUser.photoURL ? (
                       <img
                         src={currentUser.photoURL}
@@ -2527,7 +2538,7 @@ export default function App() {
                     href="https://chat.whatsapp.com/K2vKoHi5NYtHbUDI2yt68B"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center flex-1 justify-center sm:flex-none gap-1.5 rounded-xl border border-[#25d366]/50 bg-[#25d366]/15 px-3 py-2 text-xs font-bold text-white no-underline cursor-pointer"
+                    className="flex items-center gap-1.5 rounded-xl border border-[#25d366]/50 bg-[#25d366]/15 px-3 py-2 text-xs font-bold text-white no-underline cursor-pointer"
                   >
                     <span className="font-black text-[#5ee69a]">W</span>
                     <span>Comunidad</span>
@@ -2535,7 +2546,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setShowNotebook(true)}
-                    className="inline-flex flex-1 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-black/35 px-3 py-2 sm:flex-none text-xs font-bold text-[#bfe0cd] hover:bg-black/55 hover:text-white cursor-pointer"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-white/15 bg-black/35 px-3 py-2 text-xs font-bold text-[#bfe0cd] hover:bg-black/55 hover:text-white cursor-pointer"
                   >
                     <BookOpen className="h-4.5 w-4.5 text-[#ffd166]" />
                     <span>Guía</span>
@@ -2550,9 +2561,6 @@ export default function App() {
                     <h2 className="font-display text-sm font-black tracking-wide text-[#ffd166] uppercase">
                       Salas de Juego
                     </h2>
-                    <span className="text-[11px] font-bold text-[#bfe0cd]">
-                      Toca una portada para entrar
-                    </span>
                   </div>
 
                   <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -2569,16 +2577,13 @@ export default function App() {
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030313]/95 via-[#030313]/30 to-transparent" />
-                      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4">
+                      <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 p-4">
                         <div className="min-w-0">
-                          <div className="font-display text-lg font-black tracking-wide text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] sm:text-xl">
+                          <div className="font-display text-2xl font-black leading-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
                             LUDO GOLD
                           </div>
-                          <div className="mt-0.5 text-xs font-bold text-[#ffe89e] drop-shadow">
-                            Mesas 2–4 jugadores · Tienda incluida
-                          </div>
                         </div>
-                        <span className="shrink-0 rounded-xl bg-[#ffd166] px-3 py-1.5 text-xs font-black text-[#2a1b00] shadow-md transition-transform group-hover:scale-105">
+                        <span className="shrink-0 rounded-xl bg-[#ffd166] px-4 py-2 text-base font-black text-[#2a1b00] shadow-md transition-transform group-hover:scale-105">
                           Jugar
                         </span>
                       </div>
@@ -2591,16 +2596,13 @@ export default function App() {
                     >
                       <img src="/game-art/covers/garra.webp" alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#020e1c]/95 via-[#020e1c]/20 to-transparent" />
-                      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4">
+                      <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 p-4">
                         <div className="min-w-0">
-                          <div className="font-display text-lg font-black tracking-wide text-white drop-shadow sm:text-xl">
+                          <div className="font-display text-2xl font-black leading-tight text-white drop-shadow">
                             GARRA GOLD
                           </div>
-                          <div className="mt-0.5 text-xs font-bold text-[#93c5fd]">
-                            Oro o Créditos · Premios hasta 8×
-                          </div>
                         </div>
-                        <span className="shrink-0 rounded-xl bg-[#ffd166] px-3 py-1.5 text-xs font-black text-[#2a1b00] shadow-md transition-transform group-hover:scale-105">
+                        <span className="shrink-0 rounded-xl bg-[#ffd166] px-4 py-2 text-base font-black text-[#2a1b00] shadow-md transition-transform group-hover:scale-105">
                           Jugar
                         </span>
                       </div>
@@ -2614,16 +2616,13 @@ export default function App() {
                     >
                       <img src="/game-art/covers/bingo.webp" alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1f040a]/95 via-[#1f040a]/20 to-transparent" />
-                      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4">
+                      <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 p-4">
                         <div className="min-w-0">
-                          <div className="font-display text-lg font-black tracking-wide text-white drop-shadow sm:text-xl">
+                          <div className="font-display text-2xl font-black leading-tight text-white drop-shadow">
                             BINGO TAIWANÉS
                           </div>
-                          <div className="mt-0.5 text-xs font-bold text-[#ffe89e]">
-                            Perla del Oriente · 4 Bolitas y Frutas
-                          </div>
                         </div>
-                        <span className="shrink-0 rounded-xl bg-[#ffd166] px-3 py-1.5 text-xs font-black text-[#2a1b00] shadow-md transition-transform group-hover:scale-105">
+                        <span className="shrink-0 rounded-xl bg-[#ffd166] px-4 py-2 text-base font-black text-[#2a1b00] shadow-md transition-transform group-hover:scale-105">
                           Jugar
                         </span>
                       </div>
@@ -2637,16 +2636,13 @@ export default function App() {
                     >
                       <img src="/game-art/covers/dados.webp" alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030313]/95 via-[#030313]/20 to-transparent" />
-                      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4">
+                      <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 p-4">
                         <div className="min-w-0">
-                          <div className="font-display text-lg font-black tracking-wide text-white drop-shadow sm:text-xl">
+                          <div className="font-display text-2xl font-black leading-tight text-white drop-shadow">
                             DADOS DE ORO
                           </div>
-                          <div className="mt-0.5 text-xs font-bold text-[#ffe89e]">
-                            Mayor, Menor, Par, 7 o Dobles · 5×
-                          </div>
                         </div>
-                        <span className="shrink-0 rounded-xl bg-[#ffd166] px-3 py-1.5 text-xs font-black text-[#2a1b00] shadow-md transition-transform group-hover:scale-105">
+                        <span className="shrink-0 rounded-xl bg-[#ffd166] px-4 py-2 text-base font-black text-[#2a1b00] shadow-md transition-transform group-hover:scale-105">
                           Jugar
                         </span>
                       </div>
@@ -2659,18 +2655,17 @@ export default function App() {
                       className="group relative flex min-h-[120px] w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-[24px] border-2 border-dashed border-[#ffd166]/60 bg-black/30 text-center transition hover:border-[#ffd166] cursor-pointer"
                     >
                       <span className="text-4xl">🎮</span>
-                      <span className="font-display text-lg font-black tracking-wide text-[#ffd166]">Más juegos</span>
-                      <span className="text-[11px] font-bold text-[#bfe0cd]">Slots, rasca, pesca, cofres y más</span>
+                      <span className="font-display text-2xl font-black text-[#ffd166]">Más juegos</span>
                     </button>
                   </div>
                 </section>
 
                 {/* Minimal Utility Strip (No Cluttered Extra Buttons) */}
-                <div className="grid grid-cols-3 gap-2.5">
+                <div className="grid gap-2.5 lg:grid-cols-3">
                   <button
                     type="button"
                     onClick={() => setScreen('wallet')}
-                    className="flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-[#ffd166]/40 bg-black/35 px-3 text-xs font-extrabold text-[#ffd166] hover:bg-black/55 cursor-pointer"
+                    className="hidden min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-[#ffd166]/40 bg-black/35 px-3 text-xs font-extrabold text-[#ffd166] hover:bg-black/55 cursor-pointer lg:flex"
                   >
                     <Wallet className="h-5 w-5" />
                     <span>Caja</span>
@@ -2678,9 +2673,9 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setScreen('friends')}
-                    className="flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-white/15 bg-black/35 px-3 text-xs font-extrabold text-white hover:bg-black/55 cursor-pointer"
+                    className="flex min-h-[56px] items-center justify-center gap-2 rounded-2xl border border-white/15 bg-black/35 px-3 text-base font-extrabold text-white hover:bg-black/55 cursor-pointer"
                   >
-                    <Users className="h-5 w-5 text-[#bfe0cd]" />
+                    <Users className="h-7 w-7 text-[#bfe0cd]" />
                     <span>Amigos</span>
                     {friendsSnap && friendsSnap.incoming.length > 0 && (
                       <span className="rounded-full bg-[#e0263f] px-1.5 text-[10px] font-black text-white">
@@ -2691,7 +2686,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setScreen('rank')}
-                    className="flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-white/15 bg-black/35 px-3 text-xs font-extrabold text-white hover:bg-black/55 cursor-pointer"
+                    className="hidden min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-white/15 bg-black/35 px-3 text-xs font-extrabold text-white hover:bg-black/55 cursor-pointer lg:flex"
                   >
                     <Trophy className="h-5 w-5 text-[#ffd166]" />
                     <span>Ranking</span>
@@ -2775,7 +2770,6 @@ export default function App() {
                       key={g.id}
                       cover={g.id}
                       title={g.title}
-                      tagline={g.tagline}
                       accent={g.accent}
                       onClick={() => setScreen(g.id)}
                     />
@@ -2785,7 +2779,6 @@ export default function App() {
                       key={g.id}
                       cover={g.id}
                       title={g.title}
-                      tagline={g.tagline}
                       accent={g.accent}
                       onClick={() => setScreen(g.id)}
                     />
@@ -3338,12 +3331,12 @@ export default function App() {
                       <div className="space-y-3 rounded-[22px] border border-[#ffd166]/35 bg-gradient-to-b from-[#1b1f4f]/95 to-[#0a0c24]/95 p-4 shadow-xl lg:col-span-2">
                         <div className="grid grid-cols-2 gap-2">
                           <div className="rounded-2xl border border-[#ffd166]/40 bg-black/30 p-3">
-                            <div className="text-[11px] font-bold text-[#bfe0cd]">Oro (se gana jugando)</div>
-                            <div className="mt-0.5 text-xl font-black text-[#ffd166]">🪙 {formatCoins(currentUser.coins)}</div>
+                            <div className="text-[11px] font-bold text-[#bfe0cd]">Oro</div>
+                            <div className="mt-1 flex items-center gap-2 text-xl font-black text-[#ffd166]"><GoldIcon className="h-9 w-9" />{formatCoins(currentUser.coins)}</div>
                           </div>
                           <div className="rounded-2xl border border-[#7dd3fc]/40 bg-black/30 p-3">
-                            <div className="text-[11px] font-bold text-[#bfe0cd]">Créditos (con admin)</div>
-                            <div className="mt-0.5 text-xl font-black text-[#7dd3fc]">{formatCreditsLabel(currentUser.balance)}</div>
+                            <div className="text-[11px] font-bold text-[#bfe0cd]">Créditos</div>
+                            <div className="mt-1 flex items-center gap-2 text-xl font-black text-[#7dd3fc]"><CreditIcon className="h-9 w-9" />{formatCredits(currentUser.balance)}</div>
                           </div>
                         </div>
                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -3538,6 +3531,16 @@ export default function App() {
                           </span>
                           <span className="text-xs font-bold text-[#5ee69a]">Unirme</span>
                         </a>
+                        <button
+                          type="button"
+                          onClick={() => setShowNotebook(true)}
+                          className="flex w-full items-center gap-3 rounded-[20px] border border-[#ffd166]/40 bg-[#ffd166]/10 p-4 text-left cursor-pointer"
+                        >
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#ffd166] text-[#2a1b00]">
+                            <BookOpen className="h-6 w-6" />
+                          </span>
+                          <span className="text-sm font-black text-white">Guía y novedades</span>
+                        </button>
                         <div className="rounded-[20px] border border-white/15 bg-white/[0.08] p-4 backdrop-blur-sm">
                           <div className="flex items-center justify-between gap-2">
                             <div className="text-xs">

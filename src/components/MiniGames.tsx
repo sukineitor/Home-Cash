@@ -1,4 +1,6 @@
 import { GameSymbol } from './GameSymbol';
+import { CreditIcon } from './CreditIcon';
+import { GoldIcon } from './GoldIcon';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Flame, RotateCw, Zap } from 'lucide-react';
 import { IMPERIUM_ART } from './imperiumArt';
@@ -1369,16 +1371,18 @@ export const MiniGame: React.FC<MiniGameProps> = ({
             type="button"
             onClick={() => setShowGuide((v) => !v)}
             aria-expanded={showGuide}
-            className="rounded-xl border border-white/15 bg-black/30 px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
+            aria-label="Cómo se juega"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-black/30 text-xl font-black text-[#ffd166] cursor-pointer"
           >
-            ❔ Cómo se juega
+            ?
           </button>
           <button
             type="button"
             onClick={onGoWallet}
-            className="rounded-xl border border-white/15 bg-black/30 px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
+            className="rounded-xl border border-white/15 bg-black/30 px-3 py-1 text-base font-black text-white cursor-pointer hidden items-center gap-1.5 lg:inline-flex"
           >
-          {currency === 'coins' ? `🪙 ${formatCoins(user.coins)}` : `💠 ${formatCreditsLabel(user.balance)}`}
+            {currency === 'coins' ? <GoldIcon className="h-7 w-7" /> : <CreditIcon className="h-7 w-7" />}
+            {currency === 'coins' ? formatCoins(user.coins) : formatCreditsLabel(user.balance)}
           </button>
         </div>
       </div>
@@ -1388,8 +1392,8 @@ export const MiniGame: React.FC<MiniGameProps> = ({
       <div className="grid grid-cols-2 gap-2 rounded-2xl bg-black/30 p-1.5">
         {(
           [
-            { id: 'coins', label: '🪙 Oro' },
-            { id: 'cash', label: '💠 Créditos' },
+            { id: 'coins', label: 'Oro', icon: <GoldIcon className="h-7 w-7" /> },
+            { id: 'cash', label: 'Créditos', icon: <CreditIcon className="h-7 w-7" /> },
           ] as const
         ).map((opt) => (
           <button
@@ -1403,7 +1407,7 @@ export const MiniGame: React.FC<MiniGameProps> = ({
                 : 'text-white/70'
             }`}
           >
-            {opt.label}
+            <span className="inline-flex items-center justify-center gap-2">{opt.icon}{opt.label}</span>
           </button>
         ))}
       </div>

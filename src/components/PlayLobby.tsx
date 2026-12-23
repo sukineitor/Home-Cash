@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { GoldIcon } from './GoldIcon';
 import {
   Bot,
   Check,
@@ -426,13 +427,13 @@ export const PlayLobby: React.FC<PlayLobbyProps> = ({
                 { id: 'free', icon: <span className="text-base leading-none">🎲</span>, label: 'Libre' },
                 {
                   id: 'coins',
-                  icon: <span className="text-base leading-none">🪙</span>,
+                  icon: <GoldIcon className="h-7 w-7" />,
                   label: `${coinStake}`,
                 },
                 {
                   id: 'cash',
                   icon: creditsAllowed ? (
-                    <CreditIcon className="h-5 w-5" />
+                    <CreditIcon className="h-7 w-7" />
                   ) : (
                     <Lock className="h-5 w-5 text-white/60" />
                   ),
@@ -498,7 +499,7 @@ export const PlayLobby: React.FC<PlayLobbyProps> = ({
                       `🪙 ${v}`
                     ) : (
                       <>
-                        <CreditIcon className="h-5 w-5" />
+                        <CreditIcon className="h-7 w-7" />
                         <span>{formatCredits(v)}</span>
                       </>
                     )}
@@ -555,11 +556,11 @@ export const PlayLobby: React.FC<PlayLobbyProps> = ({
               {betKind === 'coins' ? (
                 <>
                   <Trophy className="h-5 w-5" />
-                  <span>🪙 {coinPrize}</span>
+                  <span className="inline-flex items-center gap-1"><GoldIcon className="h-7 w-7" />{coinPrize}</span>
                 </>
               ) : (
                 <>
-                  <CreditIcon className="h-5 w-5" />
+                  <CreditIcon className="h-7 w-7" />
                   <span>{formatCreditsLabel(cashPrize)}</span>
                 </>
               )}

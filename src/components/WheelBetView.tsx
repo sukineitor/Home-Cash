@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Coins, Disc3, Sparkles, Wallet } from 'lucide-react';
+import { GoldIcon } from './GoldIcon';
+import { ArrowLeft, Disc3, Sparkles, Wallet } from 'lucide-react';
 import { UserAccount } from '../types';
 import {
   CloudLiveBetDoc,
@@ -434,13 +435,13 @@ export const WheelBetView: React.FC<WheelBetViewProps> = ({
         <button
           type="button"
           onClick={onGoWallet}
-          className="inline-flex items-center gap-3 rounded-xl border border-white/15 bg-black/40 px-3 py-1.5 text-xs font-black tabular-nums cursor-pointer"
+          className="hidden items-center gap-3 rounded-xl border border-white/15 bg-black/40 lg:inline-flex px-3 py-1.5 text-base font-black tabular-nums cursor-pointer"
         >
           <span className="inline-flex items-center gap-1 text-[#ffd166]">
-            🪙 {formatCoins(user.coins)}
+            <GoldIcon className="h-7 w-7" /> {formatCoins(user.coins)}
           </span>
           <span className="inline-flex items-center gap-1 text-[#5ee69a]">
-            <CreditIcon className="h-4 w-4" />
+            <CreditIcon className="h-7 w-7" />
             {formatCreditsLabel(user.balance)}
           </span>
           <Wallet className="h-3.5 w-3.5 text-white/60" />
@@ -624,8 +625,7 @@ export const WheelBetView: React.FC<WheelBetViewProps> = ({
                     : 'bg-white/5 text-[#bfe0cd] hover:bg-white/10'
                 }`}
               >
-                <Coins className="h-4 w-4" />
-                <span>Oro ({formatCoins(user.coins)} 🪙)</span>
+                <GoldIcon className="h-7 w-7" /><span className="text-base">Oro</span>
               </button>
               <button
                 type="button"
@@ -637,8 +637,8 @@ export const WheelBetView: React.FC<WheelBetViewProps> = ({
                     : 'bg-white/5 text-[#bfe0cd] hover:bg-white/10'
                 }`}
               >
-                <CreditIcon className="h-4 w-4" />
-                <span>Créditos ({formatCreditsLabel(user.balance)})</span>
+                <CreditIcon className="h-7 w-7" />
+                <span className="text-base">Créditos</span>
               </button>
             </div>
 
@@ -660,7 +660,7 @@ export const WheelBetView: React.FC<WheelBetViewProps> = ({
                     }`}
                   >
                     {betKind === 'coins' ? (
-                      <span>🪙 {v}</span>
+                      <span className="inline-flex items-center gap-1"><GoldIcon className="h-5 w-5" />{v}</span>
                     ) : (
                       <span>{formatCredits(v)} Cr</span>
                     )}

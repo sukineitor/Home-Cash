@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { GoldIcon } from './GoldIcon';
 import { CheckCircle2 } from 'lucide-react';
 import type { RechargeNotice } from '../utils/rechargeNotice';
 import { formatCoins, formatCredits } from '../utils/storage';
@@ -68,7 +69,7 @@ export const RechargeCelebration: React.FC<RechargeCelebrationProps> = ({ notice
           )}
           {hasCoins && (
             <div className="mt-4 flex items-center justify-center gap-3">
-              <span className="text-5xl leading-none">🪙</span>
+              <GoldIcon className="h-14 w-14" />
               <div className="text-left">
                 <div className="text-5xl font-black leading-none text-white tabular-nums">+{formatCoins(notice.coins)}</div>
                 <div className="mt-1 text-lg font-black text-[#ffd166]">Monedas de Oro</div>
