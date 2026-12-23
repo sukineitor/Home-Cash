@@ -2268,7 +2268,7 @@ export default function App() {
         </div>
       ) : !activeMatch ? (
         /* APP SHELL */
-        <div className="relative z-10 min-h-screen pb-28 pt-5 lg:pb-10 lg:pl-[248px]">
+        <div className={`relative z-10 min-h-screen pt-5 lg:pb-10 lg:pl-[248px] ${!exitTo || screen === 'more' || screen === 'slotshub' ? 'pb-48' : 'pb-28'}`}>
           {/* Desktop Sidebar (Clean Two-Section Organization) */}
           <aside className="fixed bottom-4 left-4 top-5 z-20 hidden w-[216px] flex-col rounded-[24px] border-2 border-[#ffd166]/80 bg-[#04041e]/95 p-3.5 backdrop-blur-md lg:flex">
             <div className="mb-3 flex items-center gap-2.5 border-b border-white/15 px-1.5 pb-3">

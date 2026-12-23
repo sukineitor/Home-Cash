@@ -5,12 +5,10 @@ import {
   Check,
   Copy,
   ExternalLink,
-  MessageCircle,
   Smartphone,
-  User,
   X,
 } from 'lucide-react';
-import promoterAvatarImg from '../assets/images/promoter_avatar_icon_1797248844504.jpg';
+import { DonCash } from './DonCash';
 import { PromoterConfig } from '../types';
 import { formatCreditsLabel } from '../utils/storage';
 
@@ -56,30 +54,19 @@ export const PromoterChatBubble: React.FC<PromoterChatBubbleProps> = ({
 
   return (
     <>
-      {/* Floating Promoter Character Avatar Trigger (no "Promotor" text badge) */}
+      {/* Don Cash: se toca para hablar con el promotor */}
       {!open && (
         <button
           type="button"
           onClick={() => onToggle(true)}
-          aria-label="Pasos y ayuda del promotor"
-          className="fixed bottom-20 right-3 z-30 flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#ffd166] bg-gradient-to-b from-[#17174f] to-[#080824] p-0.5 shadow-[0_10px_28px_rgba(0,0,0,0.48)] transition-transform hover:scale-105 active:scale-95 lg:bottom-5 lg:right-5 cursor-pointer"
+          aria-label="Hablar con el promotor"
+          className="fixed bottom-[76px] right-2 z-30 h-[112px] w-[112px] cursor-pointer select-none transition-transform active:scale-95 lg:bottom-5 lg:right-5 lg:h-[136px] lg:w-[136px]"
         >
-          <span className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#0d0d3b] text-[#ffd166]">
-            <User className="h-6 w-6" />
-            <img
-              src={promoterAvatarImg}
-              alt="Asistente Promotor"
-              referrerPolicy="no-referrer"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-          </span>
           <span
             aria-hidden="true"
-            className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-[#080824] bg-[#22c55e] shadow"
+            className="absolute inset-x-[11%] bottom-0 aspect-square rounded-full border-[3px] border-[#ffd166] bg-[radial-gradient(circle_at_50%_35%,#3f7bff,#1b2f9c_55%,#0a1250)] shadow-[0_8px_22px_rgba(0,0,0,0.5)]"
           />
+          <DonCash className="absolute inset-0 h-full w-full object-contain object-bottom pb-[5%]" />
         </button>
       )}
 
@@ -89,18 +76,7 @@ export const PromoterChatBubble: React.FC<PromoterChatBubbleProps> = ({
           {/* Clean White Header */}
           <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3">
             <div className="flex min-w-0 items-center gap-2.5">
-              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#1616a3]/40 bg-[#1616a3] text-white shadow-sm">
-                <MessageCircle className="h-5 w-5" />
-                <img
-                  src={promoterAvatarImg}
-                  alt={promoter.promoterName}
-                  referrerPolicy="no-referrer"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-              </div>
+              <DonCash className="-my-2 h-16 w-16 shrink-0 object-contain" />
               <div className="min-w-0">
                 <div className="truncate text-xs font-extrabold text-slate-900">
                   {promoter.promoterName}
