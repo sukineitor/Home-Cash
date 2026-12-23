@@ -7,7 +7,8 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
+        // Después de super: antes usaría el tema de arranque y mostraría la barra de título.
+        EdgeToEdge.enable(this);
     }
 }
