@@ -673,7 +673,7 @@ export const CLUBES_CSS = `.clubes-root{--font-display: "Outfit", system-ui, -ap
 .clubes-root .caja-btn{height:30px;padding:0 9px;border-radius:9px;border:1px solid rgba(52,211,153,.45);background:rgba(16,185,129,.16);color:#6ee7b7;font-family:var(--font-mono);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
 .clubes-root .caja-btn:hover{background:rgba(16,185,129,.28)}
 .clubes-root .brand{min-width:0}
-@media (max-width:480px){.clubes-root .top-controls{flex-wrap:wrap;justify-content:center}.clubes-root .topbar{flex-wrap:wrap;height:auto;justify-content:center;gap:8px}.clubes-root .brand{width:100%;justify-content:center}}
+@media (max-width:480px){.clubes-root .top-controls{width:100%;flex-wrap:wrap;justify-content:center}.clubes-root .topbar{flex-wrap:wrap;height:auto;justify-content:center;gap:8px}.clubes-root .brand{width:100%;justify-content:center}}
 @media (max-width:420px){.clubes-root .brand-title{font-size:14px}}
 `;
 

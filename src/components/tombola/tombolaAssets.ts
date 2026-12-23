@@ -509,7 +509,7 @@ export const TOMBOLA_CSS = `.tombola-root{--font-display: "Outfit", system-ui, -
 .tombola-root .caja-btn{height:30px;padding:0 9px;border-radius:9px;border:1px solid rgba(52,211,153,.45);background:rgba(16,185,129,.16);color:#6ee7b7;font-family:var(--font-mono);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
 .tombola-root .caja-btn:hover{background:rgba(16,185,129,.28)}
 .tombola-root .brand{min-width:0}
-@media (max-width:480px){.tombola-root .top-controls{flex-wrap:wrap;justify-content:center}.tombola-root .topbar{flex-wrap:wrap;height:auto;justify-content:center;gap:8px}.tombola-root .brand{width:100%;justify-content:center}}
+@media (max-width:480px){.tombola-root .top-controls{width:100%;flex-wrap:wrap;justify-content:center}.tombola-root .topbar{flex-wrap:wrap;height:auto;justify-content:center;gap:8px}.tombola-root .brand{width:100%;justify-content:center}}
 @media (max-width:420px){.tombola-root .brand-title{font-size:14px}}
 `;
 
