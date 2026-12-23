@@ -60,6 +60,9 @@ const HipodromoVipGame = lazy(() => import('./components/hipodromo/HipodromoVipG
 const DragonTigerVipGame = lazy(() => import('./components/dragon/DragonTigerVipGame').then((m) => ({ default: m.DragonTigerVipGame })));
 const RuedaImperialGame = lazy(() => import('./components/rueda/RuedaImperialGame').then((m) => ({ default: m.RuedaImperialGame })));
 import { CreditIcon } from './components/CreditIcon';
+import { DownloadAppButton } from './components/DownloadAppButton';
+import { RechargeCelebration } from './components/RechargeCelebration';
+import { confirmRecharges, pendingRecharges, type RechargeNotice } from './utils/rechargeNotice';
 import { GameCoverCard } from './components/GameCoverCard';
 import { LoadingSplash } from './components/LoadingSplash';
 import { PromoterChatBubble } from './components/PromoterChatBubble';
@@ -366,9 +369,9 @@ export default function App() {
           setScreen('home');
           showToast('👑 ¡Bienvenido a HOME CASH!');
         },
+        onUpdate: setAppUpdateUrl,
         onLoginError: (code) => setAuthErr(`No se pudo iniciar sesión (${code}). Intenta de nuevo.`),
       });
-      void n.findAppUpdate().then((url) => !cancelled && setAppUpdateUrl(url));
     });
     return () => {
       cancelled = true;
@@ -376,6 +379,19 @@ export default function App() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Aviso grande cuando el promotor acredita una recarga. Espera a que termine la ronda en
+  // curso para no tapar la jugada, y no se repite una vez que el jugador lo confirma.
+  const [roundInPlay, setRoundInPlay] = useState(false);
+  useEffect(() => setRoundInPlay(false), [screen]);
+  const [rechargeNotice, setRechargeNotice] = useState<RechargeNotice | null>(null);
+  useEffect(() => {
+    setRechargeNotice(fbUser ? pendingRecharges(fbUser.uid, cloudMovs) : null);
+  }, [fbUser, cloudMovs]);
+  const handleConfirmRecharge = () => {
+    if (fbUser && rechargeNotice) confirmRecharges(fbUser.uid, rechargeNotice);
+    setRechargeNotice(null);
+  };
 
   // Con la app ya en pantalla, adelantar en segundo plano lo que más se usa.
   useEffect(() => {
@@ -1655,7 +1671,7 @@ export default function App() {
     }
   };
 
-  const handleStartArcadeRound = useCallback(
+  const startArcadeRound = useCallback(
     async (
       gameType: ArcadeGameType,
       params: { betKind: 'coins' | 'cash'; stakeAmount: number; summary: string }
@@ -1706,7 +1722,7 @@ export default function App() {
     [currentUser, isCloudMode, fbUser, effectiveUsername, sessionUser, updateDB]
   );
 
-  const handleSettleArcadeRound = useCallback(
+  const settleArcadeRound = useCallback(
     async (
       gameType: ArcadeGameType,
       params: {
@@ -1898,6 +1914,25 @@ export default function App() {
     [currentUser, isCloudMode, fbUser, effectiveUsername, sessionUser, updateDB]
   );
 
+  const handleStartArcadeRound = async (...args: Parameters<typeof startArcadeRound>) => {
+    setRoundInPlay(true);
+    try {
+      const id = await startArcadeRound(...args);
+      if (!id) setRoundInPlay(false);
+      return id;
+    } catch (err) {
+      setRoundInPlay(false);
+      throw err;
+    }
+  };
+  const handleSettleArcadeRound = async (...args: Parameters<typeof settleArcadeRound>) => {
+    try {
+      await settleArcadeRound(...args);
+    } finally {
+      setRoundInPlay(false);
+    }
+  };
+
   const handleClaimMission = useCallback(
     async (missionId: string, rewardCoins: number, title: string) => {
       if (!currentUser) return;
@@ -1984,33 +2019,33 @@ export default function App() {
   }, [currentUser?.playerId, currentUser?.dailyMissions?.day, isCloudMode, fbUser, sessionUser]);
 
   const sidebarGamesNav: { id: AppScreen; label: string; icon: React.ReactNode }[] = [
-    { id: 'home', label: 'Inicio', icon: <Home className="h-4.5 w-4.5" /> },
-    { id: 'garra', label: 'Garra Gold', icon: <Hand className="h-4.5 w-4.5" /> },
-    { id: 'bingo', label: 'Bingo Taiwanés', icon: <Target className="h-4.5 w-4.5" /> },
-    { id: 'dados', label: 'Dados de Oro', icon: <Dices className="h-4.5 w-4.5" /> },
-    { id: 'rueda', label: 'Rueda Imperial', icon: <Disc3 className="h-4.5 w-4.5" /> },
-    { id: 'precision', label: 'Precision Time', icon: <Timer className="h-4.5 w-4.5" /> },
-    { id: 'tombola', label: 'Tómbola VIP', icon: <Disc3 className="h-4.5 w-4.5" /> },
-    { id: 'clubes', label: 'Clubes VIP', icon: <Trophy className="h-4.5 w-4.5" /> },
-    { id: 'cara', label: 'Cara y Sello VIP', icon: <Coins className="h-4.5 w-4.5" /> },
-    { id: 'hipodromo', label: 'Hipódromo VIP', icon: <Flag className="h-4.5 w-4.5" /> },
-    { id: 'dragon', label: 'Dragón vs. Tigre VIP', icon: <Swords className="h-4.5 w-4.5" /> },
-    { id: 'play', label: 'Ludo Gold', icon: <Crown className="h-4.5 w-4.5" /> },
+    { id: 'home', label: 'Inicio', icon: <Home className="h-5.5 w-5.5" /> },
+    { id: 'garra', label: 'Garra Gold', icon: <Hand className="h-5.5 w-5.5" /> },
+    { id: 'bingo', label: 'Bingo Taiwanés', icon: <Target className="h-5.5 w-5.5" /> },
+    { id: 'dados', label: 'Dados de Oro', icon: <Dices className="h-5.5 w-5.5" /> },
+    { id: 'rueda', label: 'Rueda Imperial', icon: <Disc3 className="h-5.5 w-5.5" /> },
+    { id: 'precision', label: 'Precision Time', icon: <Timer className="h-5.5 w-5.5" /> },
+    { id: 'tombola', label: 'Tómbola VIP', icon: <Disc3 className="h-5.5 w-5.5" /> },
+    { id: 'clubes', label: 'Clubes VIP', icon: <Trophy className="h-5.5 w-5.5" /> },
+    { id: 'cara', label: 'Cara y Sello VIP', icon: <Coins className="h-5.5 w-5.5" /> },
+    { id: 'hipodromo', label: 'Hipódromo VIP', icon: <Flag className="h-5.5 w-5.5" /> },
+    { id: 'dragon', label: 'Dragón vs. Tigre VIP', icon: <Swords className="h-5.5 w-5.5" /> },
+    { id: 'play', label: 'Ludo Gold', icon: <Crown className="h-5.5 w-5.5" /> },
   ];
 
   const sidebarClubNav: { id: AppScreen; label: string; icon: React.ReactNode }[] = [
-    { id: 'wallet', label: 'Billetera', icon: <Wallet className="h-4.5 w-4.5" /> },
-    { id: 'friends', label: 'Amigos', icon: <Users className="h-4.5 w-4.5" /> },
-    { id: 'rank', label: 'Ranking', icon: <Trophy className="h-4.5 w-4.5" /> },
-    { id: 'movements', label: 'Movimientos', icon: <ClipboardList className="h-4.5 w-4.5" /> },
-    { id: 'account', label: 'Cuenta', icon: <User className="h-4.5 w-4.5" /> },
+    { id: 'wallet', label: 'Billetera', icon: <Wallet className="h-5.5 w-5.5" /> },
+    { id: 'friends', label: 'Amigos', icon: <Users className="h-5.5 w-5.5" /> },
+    { id: 'rank', label: 'Ranking', icon: <Trophy className="h-5.5 w-5.5" /> },
+    { id: 'movements', label: 'Movimientos', icon: <ClipboardList className="h-5.5 w-5.5" /> },
+    { id: 'account', label: 'Cuenta', icon: <User className="h-5.5 w-5.5" /> },
   ];
 
   const mobileBottomNav: { id: AppScreen; label: string; icon: React.ReactNode }[] = [
-    { id: 'home', label: 'Inicio', icon: <Home className="h-5 w-5" /> },
-    { id: 'wallet', label: 'Caja', icon: <Wallet className="h-5 w-5" /> },
-    { id: 'rank', label: 'Top', icon: <Trophy className="h-5 w-5" /> },
-    { id: 'account', label: 'Cuenta', icon: <User className="h-5 w-5" /> },
+    { id: 'home', label: 'Inicio', icon: <Home className="h-7 w-7" /> },
+    { id: 'wallet', label: 'Caja', icon: <Wallet className="h-7 w-7" /> },
+    { id: 'rank', label: 'Top', icon: <Trophy className="h-7 w-7" /> },
+    { id: 'account', label: 'Cuenta', icon: <User className="h-7 w-7" /> },
   ];
 
   const rankedUsers = useMemo(() => {
@@ -2094,13 +2129,36 @@ export default function App() {
           </div>
         </div>
       )}
-      {appUpdateUrl && !activeMatch && (
-        <div className="relative z-[60] flex items-center justify-between gap-3 bg-gradient-to-r from-[#b8760b] to-[#ffd166] px-4 py-2 text-xs font-bold text-[#2a1b00]">
-          <span>Hay una versión nueva de Home Cash.</span>
-          <a href={appUpdateUrl} target="_blank" rel="noreferrer" className="shrink-0 rounded-lg bg-[#2a1b00] px-3 py-1.5 font-black text-[#ffd166]">
-            Actualizar
-          </a>
+      {appUpdateUrl && !activeMatch && !roundInPlay && !showSplash && (
+        <div className="fixed inset-0 z-[95] flex items-center justify-center bg-[#02061a]/85 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="version-titulo">
+          <div className="w-full max-w-[380px] rounded-[28px] border-2 border-[#ffd166] bg-gradient-to-b from-[#14206e] to-[#05061f] p-6 text-center shadow-2xl">
+            <img src="/icons/icon-192.png" alt="" className="mx-auto h-20 w-20 rounded-2xl" />
+            <h2 id="version-titulo" className="mt-4 font-display text-2xl font-black text-[#ffd166]">Nueva versión disponible</h2>
+            <p className="mt-2 text-sm font-semibold text-[#bfe0cd]">
+              Descárgala y ábrela para instalarla encima de la actual. No pierdes tu cuenta ni tu saldo.
+            </p>
+            <a
+              href={appUpdateUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-5 flex min-h-[54px] w-full items-center justify-center rounded-2xl bg-gradient-to-b from-[#ffe89e] via-[#ffd166] to-[#d99b1e] text-lg font-black text-[#2a1b00] no-underline"
+            >
+              Actualizar ahora
+            </a>
+            <button type="button" onClick={() => setAppUpdateUrl(null)} className="mt-2 min-h-[44px] w-full text-sm font-bold text-white/70 cursor-pointer">
+              Más tarde
+            </button>
+          </div>
         </div>
+      )}
+      {rechargeNotice && currentUser && !activeMatch && !roundInPlay && !loadingGame && !showSplash && !showAdminConsole && (
+        <RechargeCelebration
+          key={rechargeNotice.ids.join()}
+          notice={rechargeNotice}
+          balance={currentUser.balance}
+          coins={currentUser.coins}
+          onConfirm={handleConfirmRecharge}
+        />
       )}
       <div className="garland-lights" />
       {!showAdminConsole && !activeMatch && <Snowfall zClass="z-[2]" />}
@@ -2153,12 +2211,13 @@ export default function App() {
                 <span>{authBusy ? 'Conectando…' : 'Continuar con Google'}</span>
               </button>
             </div>
+            <DownloadAppButton className="mt-5" />
             {authErr && <p className="mt-3 text-xs font-medium text-[#ff8a8a]">{authErr}</p>}
           </div>
         </div>
       ) : !activeMatch ? (
         /* APP SHELL */
-        <div className="relative z-10 min-h-screen pb-24 pt-5 lg:pb-10 lg:pl-[248px]">
+        <div className="relative z-10 min-h-screen pb-28 pt-5 lg:pb-10 lg:pl-[248px]">
           {/* Desktop Sidebar (Clean Two-Section Organization) */}
           <aside className="fixed bottom-4 left-4 top-5 z-20 hidden w-[216px] flex-col rounded-[24px] border-2 border-[#ffd166]/80 bg-[#04041e]/95 p-3.5 backdrop-blur-md lg:flex">
             <div className="mb-3 flex items-center gap-2.5 border-b border-white/15 px-1.5 pb-3">
@@ -2175,7 +2234,7 @@ export default function App() {
                   className="mt-0.5 inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[#bfe0cd] hover:text-[#ffd166] cursor-pointer"
                 >
                   <span>{currentUser.playerId}</span>
-                  <Copy className="h-2.5 w-2.5" />
+                  <Copy className="h-3.5 w-3.5" />
                 </button>
               </div>
             </div>
@@ -2238,7 +2297,7 @@ export default function App() {
               <div className="flex items-center justify-between">
                 <span>Créditos</span>
                 <span className="flex items-center gap-1 text-sm font-extrabold text-[#ffd166] tabular-nums">
-                  <CreditIcon className="h-4 w-4" />
+                  <CreditIcon className="h-5 w-5" />
                   <span>{formatCredits(currentUser.balance)}</span>
                 </span>
               </div>
@@ -2259,7 +2318,7 @@ export default function App() {
                         : 'border-[#ffd166]/45 bg-[#ffd166]/15 text-[#ffd166]'
                     }`}
                   >
-                    <Music className="h-3.5 w-3.5" />
+                    <Music className="h-4.5 w-4.5" />
                     <span>Música</span>
                   </button>
                   <button
@@ -2271,7 +2330,7 @@ export default function App() {
                         : 'border-[#5ee69a]/40 bg-[#5ee69a]/15 text-[#5ee69a]'
                     }`}
                   >
-                    {sfxMuted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+                    {sfxMuted ? <VolumeX className="h-4.5 w-4.5" /> : <Volume2 className="h-4.5 w-4.5" />}
                     <span>Audio</span>
                   </button>
                 </div>
@@ -2289,7 +2348,7 @@ export default function App() {
                         title="Cambiar canción aleatoria"
                         className="flex h-5 w-5 items-center justify-center rounded bg-white/10 text-[#ffd166] hover:bg-white/20 cursor-pointer"
                       >
-                        <SkipForward className="h-3 w-3" />
+                        <SkipForward className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
@@ -2311,15 +2370,15 @@ export default function App() {
           {/* Main Content Container */}
           <div className="mx-auto max-w-[1060px] px-4">
             {/* Mobile Top Header (Clean Single-Row Wallet & Brand) */}
-            <header className="relative mb-4 flex items-center justify-between gap-2 lg:hidden">
-              <div className="flex min-w-0 items-center gap-2">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-b from-[#ffe89e] to-[#b8760b] text-[#2a1b00] shadow">
-                  <Crown className="h-4.5 w-4.5" />
+            <header className="relative mb-4 flex flex-wrap items-center justify-between gap-2 lg:hidden">
+              <div className="flex shrink-0 items-center gap-2">
+                <span className="hidden h-11 w-11 shrink-0 min-[400px]:flex items-center justify-center rounded-xl bg-gradient-to-b from-[#ffe89e] to-[#b8760b] text-[#2a1b00] shadow">
+                  <Crown className="h-7 w-7" />
                 </span>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1 font-display text-sm font-black tracking-wide text-[#ffd166] leading-none">
                     <span className="truncate">HOME CASH</span>
-                    <span className="shrink-0 rounded bg-[#ffd166] px-1 py-0.5 text-[8px] font-black text-[#2a1b00]">
+                    <span className="hidden shrink-0 rounded bg-[#ffd166] min-[480px]:inline px-1 py-0.5 text-[8px] font-black text-[#2a1b00]">
                       GOLD
                     </span>
                   </div>
@@ -2329,36 +2388,37 @@ export default function App() {
                     className="mt-0.5 inline-flex items-center gap-1 whitespace-nowrap font-mono text-[10px] font-bold text-[#bfe0cd] cursor-pointer"
                   >
                     <span>{currentUser.playerId}</span>
-                    <Copy className="h-2.5 w-2.5 shrink-0" />
+                    <Copy className="h-4.5 w-4.5 shrink-0" />
                   </button>
                 </div>
               </div>
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="ml-auto flex shrink-0 items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setAudioMenuOpen((v) => !v)}
                   aria-label="Control de música y volumen"
-                  className={`flex h-8 w-8 items-center justify-center rounded-full border cursor-pointer ${
+                  className={`flex h-10 w-10 items-center justify-center rounded-full border cursor-pointer ${
                     menuMusicMuted || sfxMuted || musicVolume <= 0
                       ? 'border-white/15 bg-white/10 text-white/45'
                       : 'border-[#ffd166]/60 bg-[#0b0b3b] text-[#ffd166]'
                   }`}
                 >
-                  <Music className="h-3.5 w-3.5" />
+                  <Music className="h-5 w-5" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setScreen('wallet')}
-                  className="whitespace-nowrap rounded-full border border-[#ffd166]/60 bg-[#0b0b3b] px-2.5 py-1 text-[11px] font-extrabold text-[#ffd166] tabular-nums cursor-pointer"
+                  className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[#ffd166]/60 bg-[#0b0b3b] min-h-10 px-2.5 text-sm font-extrabold text-[#ffd166] tabular-nums cursor-pointer"
                 >
-                  🪙 {formatCoins(currentUser.coins)}
+                  <span className="text-lg leading-none">🪙</span>
+                  <span>{formatCoins(currentUser.coins)}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setScreen('wallet')}
-                  className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#ffd166] px-2.5 py-1 text-[11px] font-extrabold text-[#3a2600] tabular-nums cursor-pointer"
+                  className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#ffd166] min-h-10 px-2.5 text-sm font-extrabold text-[#3a2600] tabular-nums cursor-pointer"
                 >
-                  <CreditIcon className="h-3.5 w-3.5" />
+                  <CreditIcon className="h-6 w-6" />
                   <span>{formatCredits(currentUser.balance)}</span>
                 </button>
               </div>
@@ -2406,7 +2466,7 @@ export default function App() {
                           : 'border-[#ffd166]/45 bg-[#ffd166]/15 text-[#ffd166]'
                       }`}
                     >
-                      <Music className="h-3.5 w-3.5" />
+                      <Music className="h-4.5 w-4.5" />
                       <span>{menuMusicMuted ? 'Off' : 'On'}</span>
                     </button>
                     <button
@@ -2418,7 +2478,7 @@ export default function App() {
                           : 'border-[#5ee69a]/40 bg-[#5ee69a]/15 text-[#5ee69a]'
                       }`}
                     >
-                      {sfxMuted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+                      {sfxMuted ? <VolumeX className="h-4.5 w-4.5" /> : <Volume2 className="h-4.5 w-4.5" />}
                       <span>SFX</span>
                     </button>
                     <button
@@ -2426,7 +2486,7 @@ export default function App() {
                       onClick={handleNextMusicTrack}
                       className="flex items-center justify-center gap-1 rounded-xl border border-white/15 bg-white/10 py-1.5 text-[11px] font-bold text-[#ffd166] hover:bg-white/20 cursor-pointer"
                     >
-                      <SkipForward className="h-3.5 w-3.5" />
+                      <SkipForward className="h-4.5 w-4.5" />
                       <span>Otra</span>
                     </button>
                   </div>
@@ -2438,8 +2498,8 @@ export default function App() {
             {screen === 'home' && (
               <div className="mx-auto max-w-[920px] space-y-5">
                 {/* Compact Player Greeting Strip */}
-                <div className="flex items-center justify-between gap-3 rounded-[22px] border border-[#ffd166]/35 bg-gradient-to-r from-[#0d0d3b]/95 via-[#070726]/95 to-[#05051a]/95 px-4 py-3 shadow-lg">
-                  <div className="flex min-w-0 items-center gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-[#ffd166]/35 bg-gradient-to-r from-[#0d0d3b]/95 via-[#070726]/95 to-[#05051a]/95 px-4 py-3 shadow-lg">
+                  <div className="flex min-w-0 basis-full items-center gap-3 sm:flex-1 sm:basis-auto">
                     {currentUser.photoURL ? (
                       <img
                         src={currentUser.photoURL}
@@ -2467,7 +2527,7 @@ export default function App() {
                     href="https://chat.whatsapp.com/K2vKoHi5NYtHbUDI2yt68B"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 rounded-xl border border-[#25d366]/50 bg-[#25d366]/15 px-3 py-2 text-xs font-bold text-white no-underline cursor-pointer"
+                    className="flex items-center flex-1 justify-center sm:flex-none gap-1.5 rounded-xl border border-[#25d366]/50 bg-[#25d366]/15 px-3 py-2 text-xs font-bold text-white no-underline cursor-pointer"
                   >
                     <span className="font-black text-[#5ee69a]">W</span>
                     <span>Comunidad</span>
@@ -2475,12 +2535,14 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setShowNotebook(true)}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-white/15 bg-black/35 px-3 py-1.5 text-xs font-bold text-[#bfe0cd] hover:bg-black/55 hover:text-white cursor-pointer"
+                    className="inline-flex flex-1 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-black/35 px-3 py-2 sm:flex-none text-xs font-bold text-[#bfe0cd] hover:bg-black/55 hover:text-white cursor-pointer"
                   >
-                    <BookOpen className="h-3.5 w-3.5 text-[#ffd166]" />
+                    <BookOpen className="h-4.5 w-4.5 text-[#ffd166]" />
                     <span>Guía</span>
                   </button>
                 </div>
+
+                <DownloadAppButton />
 
                 {/* Ordered 5-Game Visual Showcase (Zero Decimals, Integer-Only) */}
                 <section className="space-y-3">
@@ -2610,7 +2672,7 @@ export default function App() {
                     onClick={() => setScreen('wallet')}
                     className="flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-[#ffd166]/40 bg-black/35 px-3 text-xs font-extrabold text-[#ffd166] hover:bg-black/55 cursor-pointer"
                   >
-                    <Wallet className="h-4 w-4" />
+                    <Wallet className="h-5 w-5" />
                     <span>Caja</span>
                   </button>
                   <button
@@ -2618,7 +2680,7 @@ export default function App() {
                     onClick={() => setScreen('friends')}
                     className="flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-white/15 bg-black/35 px-3 text-xs font-extrabold text-white hover:bg-black/55 cursor-pointer"
                   >
-                    <Users className="h-4 w-4 text-[#bfe0cd]" />
+                    <Users className="h-5 w-5 text-[#bfe0cd]" />
                     <span>Amigos</span>
                     {friendsSnap && friendsSnap.incoming.length > 0 && (
                       <span className="rounded-full bg-[#e0263f] px-1.5 text-[10px] font-black text-white">
@@ -2631,7 +2693,7 @@ export default function App() {
                     onClick={() => setScreen('rank')}
                     className="flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-white/15 bg-black/35 px-3 text-xs font-extrabold text-white hover:bg-black/55 cursor-pointer"
                   >
-                    <Trophy className="h-4 w-4 text-[#ffd166]" />
+                    <Trophy className="h-5 w-5 text-[#ffd166]" />
                     <span>Ranking</span>
                   </button>
                 </div>
@@ -2901,7 +2963,7 @@ export default function App() {
                         className="inline-flex items-center gap-1 rounded-full bg-black/35 px-2.5 py-0.5 font-mono text-[11px] font-bold text-white cursor-pointer"
                       >
                         <span>{currentUser.playerId}</span>
-                        <Copy className="h-3 w-3 text-[#ffd166]" />
+                        <Copy className="h-4 w-4 text-[#ffd166]" />
                       </button>
                     </div>
 
@@ -2936,7 +2998,7 @@ export default function App() {
                         onClick={() => handleCopyText('Yape', promoterConfig.yapeNumber)}
                         className="inline-flex items-center gap-1 rounded-lg bg-[#ffd166] px-2.5 py-1.5 text-[11px] font-extrabold text-[#2a1b00] cursor-pointer"
                       >
-                        <Copy className="h-3 w-3" />
+                        <Copy className="h-4 w-4" />
                         <span>Copiar</span>
                       </button>
                     </div>
@@ -2950,7 +3012,7 @@ export default function App() {
                       className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] text-xs font-extrabold text-[#050529] shadow-[0_4px_0_#151580] active:translate-y-0.5"
                     >
                       <span>Enviar captura por WhatsApp</span>
-                      <ExternalLink className="h-4 w-4" />
+                      <ExternalLink className="h-5 w-5" />
                     </a>
 
                     <button
@@ -2961,7 +3023,7 @@ export default function App() {
                       }}
                       className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 text-xs font-bold text-white hover:bg-white/15 cursor-pointer"
                     >
-                      <MessageCircle className="h-4 w-4 text-[#ffd166]" />
+                      <MessageCircle className="h-5 w-5 text-[#ffd166]" />
                       <span>Ver burbuja del Promotor ({promoterConfig.promoterPhone})</span>
                     </button>
                   </div>
@@ -2988,7 +3050,7 @@ export default function App() {
                       className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] text-xs font-extrabold text-[#050529] shadow-[0_4px_0_#151580] active:translate-y-0.5"
                     >
                       <span>Solicitar retiro por WhatsApp</span>
-                      <ExternalLink className="h-4 w-4" />
+                      <ExternalLink className="h-5 w-5" />
                     </a>
                     <button
                       type="button"
@@ -2998,7 +3060,7 @@ export default function App() {
                       }}
                       className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 text-xs font-bold text-white hover:bg-white/15 cursor-pointer"
                     >
-                      <MessageCircle className="h-4 w-4 text-[#ffd166]" />
+                      <MessageCircle className="h-5 w-5 text-[#ffd166]" />
                       <span>Ver contacto del Promotor</span>
                     </button>
                   </div>
@@ -3014,7 +3076,7 @@ export default function App() {
                   <div className="rounded-2xl border border-white/15 bg-white/[0.08] p-3.5">
                     <div className="text-xs text-[#bfe0cd]">Ganado</div>
                     <div className="mt-1 flex items-center gap-1.5 text-xl font-extrabold text-[#5ee69a] tabular-nums">
-                      <CreditIcon className="h-4 w-4" />
+                      <CreditIcon className="h-5 w-5" />
                       <span>
                         {formatCreditsLabel(
                           currentUser.movs
@@ -3027,7 +3089,7 @@ export default function App() {
                   <div className="rounded-2xl border border-white/15 bg-white/[0.08] p-3.5">
                     <div className="text-xs text-[#bfe0cd]">Perdido</div>
                     <div className="mt-1 flex items-center gap-1.5 text-xl font-extrabold text-[#ff8a8a] tabular-nums">
-                      <CreditIcon className="h-4 w-4" />
+                      <CreditIcon className="h-5 w-5" />
                       <span>
                         {formatCreditsLabel(
                           currentUser.movs
@@ -3040,7 +3102,7 @@ export default function App() {
                   <div className="rounded-2xl border border-white/15 bg-white/[0.08] p-3.5">
                     <div className="text-xs text-[#bfe0cd]">Recargado</div>
                     <div className="mt-1 flex items-center gap-1.5 text-xl font-extrabold text-white tabular-nums">
-                      <CreditIcon className="h-4 w-4" />
+                      <CreditIcon className="h-5 w-5" />
                       <span>
                         {formatCreditsLabel(
                           currentUser.movs
@@ -3053,7 +3115,7 @@ export default function App() {
                   <div className="rounded-2xl border border-white/15 bg-white/[0.08] p-3.5">
                     <div className="text-xs text-[#bfe0cd]">Retirado</div>
                     <div className="mt-1 flex items-center gap-1.5 text-xl font-extrabold text-white tabular-nums">
-                      <CreditIcon className="h-4 w-4" />
+                      <CreditIcon className="h-5 w-5" />
                       <span>
                         {formatCreditsLabel(
                           currentUser.movs
@@ -3237,11 +3299,11 @@ export default function App() {
                   <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-white/15 bg-black/35 p-1">
                     {(
                       [
-                        { id: 'perfil', label: 'Perfil', icon: <User className="h-4 w-4" />, badge: 0 },
+                        { id: 'perfil', label: 'Perfil', icon: <User className="h-5 w-5" />, badge: 0 },
                         {
                           id: 'logros',
                           label: 'Misiones',
-                          icon: <Award className="h-4 w-4" />,
+                          icon: <Award className="h-5 w-5" />,
                           badge: claimableCount,
                         },
                       ] as const
@@ -3350,7 +3412,7 @@ export default function App() {
                                 aria-label="Editar nombre"
                                 className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-[#ffd166] hover:bg-white/20 cursor-pointer"
                               >
-                                <Edit3 className="h-3.5 w-3.5" />
+                                <Edit3 className="h-4.5 w-4.5" />
                               </button>
                             </div>
 
@@ -3361,7 +3423,7 @@ export default function App() {
                             >
                               <span className="text-[#bfe0cd]">Ref:</span>
                               <span>{currentUser.playerId}</span>
-                              <Copy className="h-3 w-3" />
+                              <Copy className="h-4 w-4" />
                             </button>
                           </div>
                         </div>
@@ -3377,7 +3439,7 @@ export default function App() {
                                 </span>
                               ) : (
                                 <span className="inline-flex items-center gap-1 rounded-full bg-[#ffd166]/15 px-2 py-0.5 font-extrabold text-[#ffd166]">
-                                  <CreditIcon className="h-3 w-3" />
+                                  <CreditIcon className="h-4 w-4" />
                                   <span>{formatCreditsLabel(APP_CFG.nameChangeCostCents)}</span>
                                 </span>
                               )}
@@ -3397,7 +3459,7 @@ export default function App() {
                                 onClick={handleChangeUsername}
                                 className="flex min-h-[38px] items-center gap-1 rounded-xl bg-gradient-to-b from-[#34d399] to-[#151580] px-3 text-xs font-black text-white disabled:opacity-50 cursor-pointer"
                               >
-                                <Check className="h-3.5 w-3.5" />
+                                <Check className="h-4.5 w-4.5" />
                                 <span>Guardar</span>
                               </button>
                             </div>
@@ -3435,7 +3497,7 @@ export default function App() {
                             <div className="rounded-xl bg-black/30 p-2.5">
                               <div className="text-[10px] text-[#bfe0cd]">Ganancias totales</div>
                               <div className="mt-0.5 flex items-center gap-1 text-sm font-black text-[#5ee69a] tabular-nums">
-                                <CreditIcon className="h-3.5 w-3.5" />
+                                <CreditIcon className="h-4.5 w-4.5" />
                                 <span>{formatCreditsLabel(totalCreditsWon)}</span>
                               </div>
                             </div>
@@ -3491,7 +3553,7 @@ export default function App() {
                               onClick={() => setShowPauseMenu((v) => !v)}
                               className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold text-[#ffd166] hover:bg-white/20 cursor-pointer"
                             >
-                              <PauseCircle className="h-3.5 w-3.5" />
+                              <PauseCircle className="h-4.5 w-4.5" />
                               <span>{showPauseMenu ? 'Ocultar' : 'Pausar'}</span>
                             </button>
                           </div>
@@ -3517,7 +3579,7 @@ export default function App() {
                             onClick={() => setShowAdminConsole(true)}
                             className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl border border-white/20 bg-black/45 text-xs font-bold text-[#ffd166] hover:bg-black/65 cursor-pointer"
                           >
-                            <ShieldCheck className="h-4 w-4" />
+                            <ShieldCheck className="h-5 w-5" />
                             <span>Panel Admin (Promotor)</span>
                           </button>
                         )}
@@ -3584,7 +3646,7 @@ export default function App() {
                               </span>
                               {claimed ? (
                                 <span className="inline-flex items-center gap-1 rounded-xl bg-[#5ee69a]/15 px-2.5 py-1 text-[11px] font-black text-[#5ee69a]">
-                                  <Check className="h-3.5 w-3.5" />
+                                  <Check className="h-4.5 w-4.5" />
                                   Reclamada
                                 </span>
                               ) : unlocked ? (
@@ -3614,7 +3676,7 @@ export default function App() {
           </div>
 
           {/* Mobile Bottom Navigation (Compact 5-tab bar) */}
-          <nav className="fixed bottom-0 left-0 right-0 z-20 flex h-14 items-center justify-around border-t border-[#ffd166]/60 bg-[#04041e]/95 backdrop-blur-md lg:hidden">
+          <nav className="fixed bottom-0 left-0 right-0 z-20 flex h-[68px] items-center justify-around border-t border-[#ffd166]/60 bg-[#04041e]/95 backdrop-blur-md lg:hidden">
             {mobileBottomNav.map((item) => {
               const active = screen === item.id;
               return (
@@ -3622,7 +3684,7 @@ export default function App() {
                   key={item.id}
                   type="button"
                   onClick={() => setScreen(item.id)}
-                  className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-semibold cursor-pointer ${
+                  className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-xs font-bold cursor-pointer ${
                     active ? 'text-[#ffd166]' : 'text-[#bfe0cd]'
                   }`}
                 >
@@ -3706,7 +3768,7 @@ export default function App() {
                   onClick={() => handleCopyText('Código de sala', waitingRoom.roomCode)}
                   className="inline-flex items-center gap-1 rounded-xl bg-[#ffd166] px-2.5 py-1 text-[11px] font-black text-[#2a1b00] cursor-pointer"
                 >
-                  <Copy className="h-3 w-3" />
+                  <Copy className="h-4 w-4" />
                   <span>Copiar</span>
                 </button>
               </div>
@@ -3726,7 +3788,7 @@ export default function App() {
                       <span>{seat ? seat.avatar : '⏳'}</span>
                       <span>{seat ? seat.name : `Esperando jugador ${idx + 1}...`}</span>
                     </span>
-                    {!seat && <Loader2 className="h-3.5 w-3.5 animate-spin text-[#ffd166]" />}
+                    {!seat && <Loader2 className="h-4.5 w-4.5 animate-spin text-[#ffd166]" />}
                   </div>
                 );
               })}
@@ -3745,7 +3807,7 @@ export default function App() {
 
       {/* Toast */}
       {toastMsg && (
-        <div className="fixed bottom-20 left-1/2 z-[60] max-w-[90vw] -translate-x-1/2 rounded-2xl border-2 border-[#ffd166] bg-[#0b0b2e] px-4 py-2.5 text-sm font-semibold text-white shadow-2xl">
+        <div className="fixed bottom-24 left-1/2 z-[100] max-w-[90vw] -translate-x-1/2 rounded-2xl border-2 border-[#ffd166] bg-[#0b0b2e] px-4 py-2.5 text-sm font-semibold text-white shadow-2xl">
           {toastMsg}
         </div>
       )}

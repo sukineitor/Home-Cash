@@ -311,10 +311,10 @@ export const PlayLobby: React.FC<PlayLobbyProps> = ({
         <div className="grid grid-cols-4 gap-2">
           {(
             [
-              { id: 'online', label: 'En línea', icon: <Globe className="h-4 w-4" /> },
-              { id: 'friends', label: 'Amigos', icon: <Users className="h-4 w-4" /> },
-              { id: 'bots', label: 'IA', icon: <Bot className="h-4 w-4" /> },
-              { id: 'local', label: 'Local', icon: <Smartphone className="h-4 w-4" /> },
+              { id: 'online', label: 'En línea', icon: <Globe className="h-5 w-5" /> },
+              { id: 'friends', label: 'Amigos', icon: <Users className="h-5 w-5" /> },
+              { id: 'bots', label: 'IA', icon: <Bot className="h-5 w-5" /> },
+              { id: 'local', label: 'Local', icon: <Smartphone className="h-5 w-5" /> },
             ] as const
           ).map((op) => {
             const active = opponentMode === op.id;
@@ -370,7 +370,7 @@ export const PlayLobby: React.FC<PlayLobbyProps> = ({
                 onClick={onGoFriends}
                 className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/25 py-2 text-xs font-bold text-[#ffd166] cursor-pointer"
               >
-                <UserPlus className="h-4 w-4" />
+                <UserPlus className="h-5 w-5" />
                 <span>+ Agregar amigos</span>
               </button>
             ) : (
@@ -388,7 +388,7 @@ export const PlayLobby: React.FC<PlayLobbyProps> = ({
                           : 'bg-white/10 text-white hover:bg-white/20'
                       }`}
                     >
-                      {selected && <Check className="h-3 w-3" />}
+                      {selected && <Check className="h-4 w-4" />}
                       <span>{f.username}</span>
                     </button>
                   );
@@ -399,7 +399,7 @@ export const PlayLobby: React.FC<PlayLobbyProps> = ({
                   aria-label="Ir a amigos"
                   className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-[#ffd166] cursor-pointer"
                 >
-                  <UserPlus className="h-3.5 w-3.5" />
+                  <UserPlus className="h-4.5 w-4.5" />
                 </button>
               </div>
             )}
@@ -434,7 +434,7 @@ export const PlayLobby: React.FC<PlayLobbyProps> = ({
                   icon: creditsAllowed ? (
                     <CreditIcon className="h-5 w-5" />
                   ) : (
-                    <Lock className="h-4 w-4 text-white/60" />
+                    <Lock className="h-5 w-5 text-white/60" />
                   ),
                   label: creditsAllowed ? formatCreditsLabel(cashStake) : 'Solo Real',
                 },
@@ -498,7 +498,7 @@ export const PlayLobby: React.FC<PlayLobbyProps> = ({
                       `🪙 ${v}`
                     ) : (
                       <>
-                        <CreditIcon className="h-4 w-4" />
+                        <CreditIcon className="h-5 w-5" />
                         <span>{formatCredits(v)}</span>
                       </>
                     )}
@@ -523,7 +523,7 @@ export const PlayLobby: React.FC<PlayLobbyProps> = ({
         >
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#ffd166]/20 text-[#ffd166]">
-              <Palette className="h-4 w-4" />
+              <Palette className="h-5 w-5" />
             </span>
             <div className="min-w-0 truncate text-xs font-bold text-white">
               {equippedBoardName} · {equippedPieceName} · {equippedDiceName}
@@ -554,12 +554,12 @@ export const PlayLobby: React.FC<PlayLobbyProps> = ({
             <span className="inline-flex items-center gap-1 rounded-full bg-black/15 px-3 py-1 text-sm font-black tabular-nums">
               {betKind === 'coins' ? (
                 <>
-                  <Trophy className="h-4 w-4" />
+                  <Trophy className="h-5 w-5" />
                   <span>🪙 {coinPrize}</span>
                 </>
               ) : (
                 <>
-                  <CreditIcon className="h-4 w-4" />
+                  <CreditIcon className="h-5 w-5" />
                   <span>{formatCreditsLabel(cashPrize)}</span>
                 </>
               )}

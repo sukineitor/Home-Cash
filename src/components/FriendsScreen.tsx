@@ -89,7 +89,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
           onClick={handleCopy}
           className="flex items-center gap-2 rounded-xl border border-[#ffd166]/60 bg-black/35 px-3 py-1.5 text-left transition-transform active:scale-95 cursor-pointer"
         >
-          <Users className="h-4 w-4 text-[#ffd166]" />
+          <Users className="h-5 w-5 text-[#ffd166]" />
           <span className="font-mono text-xs font-extrabold tracking-wide text-[#ffd166] sm:text-sm">
             {user.playerId}
           </span>
@@ -100,9 +100,9 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
             </span>
           )}
           {copied ? (
-            <Check className="h-3.5 w-3.5 text-[#5ee69a]" />
+            <Check className="h-4.5 w-4.5 text-[#5ee69a]" />
           ) : (
-            <Copy className="h-3.5 w-3.5 text-[#bfe0cd]" />
+            <Copy className="h-4.5 w-4.5 text-[#bfe0cd]" />
           )}
         </button>
 
@@ -115,7 +115,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
               : 'bg-gradient-to-b from-[#ffe08a] to-[#d99b1e] text-[#3a2600] shadow-[0_3px_0_#9a6b10] active:translate-y-0.5'
           }`}
         >
-          <UserPlus className="h-4 w-4" />
+          <UserPlus className="h-5 w-5" />
           <span>{showAddForm ? 'Cerrar' : '+ ID'}</span>
         </button>
       </div>
@@ -141,7 +141,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
               aria-label="Agregar amigo"
               className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-xl bg-gradient-to-b from-[#ffe08a] to-[#d99b1e] px-3.5 text-xs font-extrabold text-[#3a2600] shadow-[0_3px_0_#9a6b10] active:translate-y-0.5 cursor-pointer"
             >
-              <UserPlus className="h-4 w-4" />
+              <UserPlus className="h-5 w-5" />
             </button>
           </div>
           {feedback && (
@@ -174,7 +174,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                   aria-label={`Aceptar a ${req.from.username}`}
                   className="inline-flex h-8 items-center gap-1 rounded-xl bg-gradient-to-b from-[#7dffb0] to-[#2aa864] px-2.5 text-[11px] font-bold text-[#06310f] cursor-pointer"
                 >
-                  <Check className="h-3.5 w-3.5" />
+                  <Check className="h-4.5 w-4.5" />
                 </button>
                 <button
                   type="button"
@@ -220,7 +220,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
         {/* Friends List */}
         <div className="rounded-[18px] border border-white/15 bg-white/[0.08] p-3.5 backdrop-blur-sm">
           <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#ffd166]">
-            <Users className="h-3.5 w-3.5" />
+            <Users className="h-4.5 w-4.5" />
             <span>Amigos ({friendsList.length})</span>
           </h3>
 
@@ -263,7 +263,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                     title="Invitar a mesa"
                     className="inline-flex h-8 items-center gap-1 rounded-xl bg-gradient-to-b from-[#1d1d7a] to-[#0f0f51] px-2.5 text-[11px] font-bold text-white shadow-[0_2px_0_#0a0a3a] active:translate-y-0.5 cursor-pointer"
                   >
-                    <Send className="h-3.5 w-3.5" />
+                    <Send className="h-4.5 w-4.5" />
                   </button>
                   <button
                     type="button"
@@ -273,7 +273,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                     aria-label={`Quitar a ${fname}`}
                     className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-[#ff8a8a] hover:bg-white/15 cursor-pointer"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-4.5 w-4.5" />
                   </button>
                 </div>
               ))}
@@ -313,7 +313,7 @@ export const FriendsScreen: React.FC<FriendsScreenProps> = ({
                     aria-label={`Agregar a ${fname}`}
                     className="inline-flex h-8 items-center gap-1 rounded-xl border border-[#ffd166]/50 bg-[#ffd166]/15 px-2.5 text-[11px] font-bold text-[#ffd166] hover:bg-[#ffd166]/25 cursor-pointer"
                   >
-                    <UserPlus className="h-3.5 w-3.5" />
+                    <UserPlus className="h-4.5 w-4.5" />
                   </button>
                 </div>
               ))

@@ -62,7 +62,7 @@ export const PromoterChatBubble: React.FC<PromoterChatBubbleProps> = ({
           type="button"
           onClick={() => onToggle(true)}
           aria-label="Pasos y ayuda del promotor"
-          className="fixed bottom-16 right-3 z-30 flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#ffd166] bg-gradient-to-b from-[#17174f] to-[#080824] p-0.5 shadow-[0_10px_28px_rgba(0,0,0,0.48)] transition-transform hover:scale-105 active:scale-95 lg:bottom-5 lg:right-5 cursor-pointer"
+          className="fixed bottom-20 right-3 z-30 flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#ffd166] bg-gradient-to-b from-[#17174f] to-[#080824] p-0.5 shadow-[0_10px_28px_rgba(0,0,0,0.48)] transition-transform hover:scale-105 active:scale-95 lg:bottom-5 lg:right-5 cursor-pointer"
         >
           <span className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#0d0d3b] text-[#ffd166]">
             <User className="h-6 w-6" />
@@ -85,12 +85,12 @@ export const PromoterChatBubble: React.FC<PromoterChatBubbleProps> = ({
 
       {/* White High-Contrast Promoter Chat Bubble Modal */}
       {open && (
-        <div className="fixed bottom-16 right-3 z-50 flex max-h-[82vh] w-[calc(100vw-24px)] max-w-[360px] flex-col overflow-hidden rounded-[24px] border border-slate-200 bg-white text-slate-900 shadow-[0_24px_60px_rgba(0,0,0,0.45)] lg:bottom-5 lg:right-5">
+        <div className="fixed bottom-20 right-3 z-50 flex max-h-[82vh] w-[calc(100vw-24px)] max-w-[360px] flex-col overflow-hidden rounded-[24px] border border-slate-200 bg-white text-slate-900 shadow-[0_24px_60px_rgba(0,0,0,0.45)] lg:bottom-5 lg:right-5">
           {/* Clean White Header */}
           <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3">
             <div className="flex min-w-0 items-center gap-2.5">
               <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#1616a3]/40 bg-[#1616a3] text-white shadow-sm">
-                <MessageCircle className="h-4 w-4" />
+                <MessageCircle className="h-5 w-5" />
                 <img
                   src={promoterAvatarImg}
                   alt={promoter.promoterName}
@@ -131,7 +131,7 @@ export const PromoterChatBubble: React.FC<PromoterChatBubbleProps> = ({
               <div className="mt-3 space-y-2 rounded-xl border border-slate-200 bg-white p-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
-                    <Smartphone className="h-3.5 w-3.5 text-purple-600" />
+                    <Smartphone className="h-4.5 w-4.5 text-purple-600" />
                     <span>Yape ({promoter.yapeHolder})</span>
                   </span>
                   <button
@@ -145,9 +145,9 @@ export const PromoterChatBubble: React.FC<PromoterChatBubbleProps> = ({
                   >
                     <span>{promoter.yapeNumber}</span>
                     {copiedYape ? (
-                      <Check className="h-3 w-3 text-emerald-600" />
+                      <Check className="h-4 w-4 text-emerald-600" />
                     ) : (
-                      <Copy className="h-3 w-3 text-slate-600" />
+                      <Copy className="h-4 w-4 text-slate-600" />
                     )}
                   </button>
                 </div>
@@ -165,9 +165,9 @@ export const PromoterChatBubble: React.FC<PromoterChatBubbleProps> = ({
                   >
                     <span>{playerId}</span>
                     {copiedId ? (
-                      <Check className="h-3 w-3 text-emerald-600" />
+                      <Check className="h-4 w-4 text-emerald-600" />
                     ) : (
-                      <Copy className="h-3 w-3 text-amber-700" />
+                      <Copy className="h-4 w-4 text-amber-700" />
                     )}
                   </button>
                 </div>
@@ -198,10 +198,10 @@ export const PromoterChatBubble: React.FC<PromoterChatBubbleProps> = ({
                 }`}
               >
                 <span className="flex items-center gap-2">
-                  <ArrowDownLeft className="h-4 w-4" />
+                  <ArrowDownLeft className="h-5 w-5" />
                   <span>Enviar captura por WhatsApp</span>
                 </span>
-                <ExternalLink className="h-3.5 w-3.5" />
+                <ExternalLink className="h-4.5 w-4.5" />
               </a>
 
               <a
@@ -216,10 +216,10 @@ export const PromoterChatBubble: React.FC<PromoterChatBubbleProps> = ({
                 }`}
               >
                 <span className="flex items-center gap-2">
-                  <ArrowUpRight className="h-4 w-4" />
+                  <ArrowUpRight className="h-5 w-5" />
                   <span>Solicitar retiro por WhatsApp</span>
                 </span>
-                <ExternalLink className="h-3.5 w-3.5" />
+                <ExternalLink className="h-4.5 w-4.5" />
               </a>
             </div>
           </div>

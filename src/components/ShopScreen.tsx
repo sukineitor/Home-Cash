@@ -113,7 +113,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
               className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20 cursor-pointer"
               aria-label="Volver a Ludo"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-5 w-5" />
             </button>
           )}
           <div>
@@ -140,9 +140,9 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
       <div className="grid grid-cols-3 gap-1 rounded-2xl border border-white/15 bg-black/30 p-1">
         {(
           [
-            { id: 'board', label: 'Tableros', icon: <LayoutGrid className="h-3.5 w-3.5 shrink-0" /> },
-            { id: 'piece', label: 'Fichas', icon: <Palette className="h-3.5 w-3.5 shrink-0" /> },
-            { id: 'dice', label: 'Dados', icon: <Dices className="h-3.5 w-3.5 shrink-0" /> },
+            { id: 'board', label: 'Tableros', icon: <LayoutGrid className="h-4.5 w-4.5 shrink-0" /> },
+            { id: 'piece', label: 'Fichas', icon: <Palette className="h-4.5 w-4.5 shrink-0" /> },
+            { id: 'dice', label: 'Dados', icon: <Dices className="h-4.5 w-4.5 shrink-0" /> },
           ] as const
         ).map((t) => {
           const active = tab === t.id;
@@ -230,7 +230,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                     <h3 className="truncate text-xs font-bold text-white sm:text-sm">{item.name}</h3>
                     {equipped && (
                       <span className="inline-flex shrink-0 items-center justify-center rounded-full bg-[#ffd166] p-1 text-[#3a2600]">
-                        <Check className="h-3 w-3" />
+                        <Check className="h-4 w-4" />
                       </span>
                     )}
                   </div>
@@ -266,7 +266,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                         onClick={() => onBuyItem('board', item.id, 'cash')}
                         className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-white/20 bg-white/10 px-2 text-xs font-bold text-white hover:bg-white/15 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                       >
-                        <CreditIcon className="h-4 w-4" />
+                        <CreditIcon className="h-5 w-5" />
                         <span>{formatCreditsLabel(item.cashPriceCents)}</span>
                       </button>
                     </div>
@@ -342,7 +342,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                     <h3 className="truncate text-xs font-bold text-white sm:text-sm">{item.name}</h3>
                     {equipped && (
                       <span className="inline-flex shrink-0 items-center justify-center rounded-full bg-[#ffd166] p-1 text-[#3a2600]">
-                        <Check className="h-3 w-3" />
+                        <Check className="h-4 w-4" />
                       </span>
                     )}
                   </div>
@@ -378,7 +378,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                         onClick={() => onBuyItem('piece', item.id, 'cash')}
                         className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-white/20 bg-white/10 px-2 text-xs font-bold text-white hover:bg-white/15 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                       >
-                        <CreditIcon className="h-4 w-4" />
+                        <CreditIcon className="h-5 w-5" />
                         <span>{formatCreditsLabel(item.cashPriceCents)}</span>
                       </button>
                     </div>
@@ -427,7 +427,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                     <h3 className="truncate text-xs font-bold text-white sm:text-sm">{item.name}</h3>
                     {equipped && (
                       <span className="inline-flex shrink-0 items-center justify-center rounded-full bg-[#ffd166] p-1 text-[#3a2600]">
-                        <Check className="h-3 w-3" />
+                        <Check className="h-4 w-4" />
                       </span>
                     )}
                   </div>
@@ -463,7 +463,7 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
                         onClick={() => onBuyItem('dice', item.id, 'cash')}
                         className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl border border-white/20 bg-white/10 px-2 text-xs font-bold text-white hover:bg-white/15 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                       >
-                        <CreditIcon className="h-4 w-4" />
+                        <CreditIcon className="h-5 w-5" />
                         <span>{formatCreditsLabel(item.cashPriceCents)}</span>
                       </button>
                     </div>

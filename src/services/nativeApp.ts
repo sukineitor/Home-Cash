@@ -8,7 +8,11 @@ export async function startNativeLogin(): Promise<void> {
 }
 
 /** Escucha el regreso del navegador y el botón "atrás" del teléfono. */
-export function initNativeApp(handlers: { onLogin: () => void; onLoginError: (code: string) => void }): () => void {
+export function initNativeApp(handlers: {
+  onLogin: () => void;
+  onLoginError: (code: string) => void;
+  onUpdate: (url: string) => void;
+}): () => void {
   let lastUrl = '';
   const handleUrl = async (url: string) => {
     if (!url.startsWith('homecash://login') || url === lastUrl) return;
@@ -25,7 +29,18 @@ export function initNativeApp(handlers: { onLogin: () => void; onLoginError: (co
       handlers.onLoginError((err as { code?: string })?.code || 'sin detalle');
     }
   };
+  let lastCheck = 0;
+  const checkUpdate = async () => {
+    if (Date.now() - lastCheck < 30 * 60 * 1000) return;
+    lastCheck = Date.now();
+    const url = await findAppUpdate();
+    if (url) handlers.onUpdate(url);
+  };
+  void checkUpdate();
   const subs = [
+    CapApp.addListener('appStateChange', ({ isActive }) => {
+      if (isActive) void checkUpdate();
+    }),
     CapApp.addListener('appUrlOpen', ({ url }) => void handleUrl(url)),
     CapApp.addListener('backButton', ({ canGoBack }) => {
       if (canGoBack) window.history.back();
@@ -37,7 +52,7 @@ export function initNativeApp(handlers: { onLogin: () => void; onLoginError: (co
 }
 
 /** Devuelve la dirección de descarga si hay una versión más nueva de la app. */
-export async function findAppUpdate(): Promise<string | null> {
+async function findAppUpdate(): Promise<string | null> {
   try {
     const [info, res] = await Promise.all([
       CapApp.getInfo(),
