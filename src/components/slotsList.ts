@@ -13,4 +13,5 @@ export interface SlotGameDef {
 // Todas registran sus jugadas con el tipo 'slots', así que no hace falta cambiar las reglas de Firestore.
 export const SLOT_GAMES: SlotGameDef[] = [
   { screen: 'slots', title: 'Imperium Slots', cover: 'slots', accent: '#f472b6' },
+  { screen: 'diamond', title: 'Diamond Spin VIP', cover: 'diamond', accent: '#7dd3fc' },
 ];

@@ -14,6 +14,7 @@ export type AppScreen =
   | 'more'
   | 'slotshub'
   | 'slots'
+  | 'diamond'
   | 'scratch'
   | 'coinflip'
   | 'fishing'

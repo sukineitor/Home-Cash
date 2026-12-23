@@ -60,6 +60,7 @@ const ClubesVipGame = lazy(() => import('./components/clubes/ClubesVipGame').the
 const CaraSelloVipGame = lazy(() => import('./components/cara/CaraSelloVipGame').then((m) => ({ default: m.CaraSelloVipGame })));
 const HipodromoVipGame = lazy(() => import('./components/hipodromo/HipodromoVipGame').then((m) => ({ default: m.HipodromoVipGame })));
 const DragonTigerVipGame = lazy(() => import('./components/dragon/DragonTigerVipGame').then((m) => ({ default: m.DragonTigerVipGame })));
+const DiamondSpinGame = lazy(() => import('./components/diamond/DiamondSpinGame').then((m) => ({ default: m.DiamondSpinGame })));
 const RuedaImperialGame = lazy(() => import('./components/rueda/RuedaImperialGame').then((m) => ({ default: m.RuedaImperialGame })));
 import { CreditIcon } from './components/CreditIcon';
 import { GoldIcon } from './components/GoldIcon';
@@ -2826,6 +2827,15 @@ export default function App() {
                 isCloudMode={isCloudMode}
                 onStartRound={(p) => handleStartArcadeRound('dice', p)}
                 onSettleRound={(p) => handleSettleArcadeRound('dice', p)}
+                onToast={showToast}
+              />
+            )}
+
+            {screen === 'diamond' && (
+              <DiamondSpinGame
+                user={currentUser}
+                onStartRound={(p) => handleStartArcadeRound('slots', p)}
+                onSettleRound={(p) => handleSettleArcadeRound('slots', p)}
                 onToast={showToast}
               />
             )}
