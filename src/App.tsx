@@ -60,6 +60,7 @@ const HipodromoVipGame = lazy(() => import('./components/hipodromo/HipodromoVipG
 const DragonTigerVipGame = lazy(() => import('./components/dragon/DragonTigerVipGame').then((m) => ({ default: m.DragonTigerVipGame })));
 const RuedaImperialGame = lazy(() => import('./components/rueda/RuedaImperialGame').then((m) => ({ default: m.RuedaImperialGame })));
 import { CreditIcon } from './components/CreditIcon';
+import { GameCoverCard } from './components/GameCoverCard';
 import { FriendsScreen } from './components/FriendsScreen';
 import { LoadingSplash } from './components/LoadingSplash';
 import { PlayLobby } from './components/PlayLobby';
@@ -158,6 +159,17 @@ interface ActiveMatch {
   roomId?: string;
   initialRoom?: MatchRoom;
 }
+
+// Juegos con pantalla propia que aparecen en "Más juegos" (portadas en public/game-art/covers).
+const VIP_GAMES: { id: AppScreen; title: string; tagline: string; accent: string }[] = [
+  { id: 'rueda', title: 'Rueda Imperial', tagline: 'Gira y multiplica', accent: '#ffd166' },
+  { id: 'precision', title: 'Precision Time', tagline: 'Detén el tiempo exacto', accent: '#67e8f9' },
+  { id: 'tombola', title: 'Tómbola VIP', tagline: 'Saca tu bola ganadora', accent: '#fcd34d' },
+  { id: 'clubes', title: 'Clubes VIP', tagline: 'Apuesta por tu club', accent: '#6ee7b7' },
+  { id: 'cara', title: 'Cara y Sello VIP', tagline: 'Duelo de monedas', accent: '#c4b5fd' },
+  { id: 'hipodromo', title: 'Hipódromo VIP', tagline: 'Carrera de caballos', accent: '#7dd3fc' },
+  { id: 'dragon', title: 'Dragón vs. Tigre VIP', tagline: 'La carta más alta gana', accent: '#fdba74' },
+];
 
 export default function App() {
   const [showSplash, setShowSplash] = useState(true);
@@ -1956,33 +1968,33 @@ export default function App() {
   const loadingGameMeta = useMemo(() => {
     switch (loadingGame) {
       case 'claw':
-        return { title: 'CARGANDO GARRA GOLD…', emoji: '🪝', img: null, alt: 'Garra Gold' };
+        return { title: 'CARGANDO GARRA GOLD…', emoji: '🪝', img: '/game-art/covers/garra-sm.webp', alt: 'Garra Gold' };
       case 'taiwan_bingo':
         return {
           title: 'CARGANDO BINGO TAIWANÉS…',
           emoji: '🍒',
-          img: null,
+          img: '/game-art/covers/bingo-sm.webp',
           alt: 'Bingo Taiwanés',
         };
       case 'dragon_tiger_vip':
-        return { title: 'CARGANDO DRAGÓN VS. TIGRE…', emoji: '🐉', img: null, alt: 'Dragón vs. Tigre VIP' };
+        return { title: 'CARGANDO DRAGÓN VS. TIGRE…', emoji: '🐉', img: '/game-art/covers/dragon-sm.webp', alt: 'Dragón vs. Tigre VIP' };
       case 'hipodromo_vip':
-        return { title: 'CARGANDO HIPÓDROMO VIP…', emoji: '🏇', img: null, alt: 'Hipódromo VIP' };
+        return { title: 'CARGANDO HIPÓDROMO VIP…', emoji: '🏇', img: '/game-art/covers/hipodromo-sm.webp', alt: 'Hipódromo VIP' };
       case 'cara_sello_vip':
-        return { title: 'CARGANDO CARA Y SELLO VIP…', emoji: '🪙', img: null, alt: 'Cara y Sello VIP' };
+        return { title: 'CARGANDO CARA Y SELLO VIP…', emoji: '🪙', img: '/game-art/covers/cara-sm.webp', alt: 'Cara y Sello VIP' };
       case 'clubes_vip':
-        return { title: 'CARGANDO CLUBES VIP…', emoji: '🏆', img: null, alt: 'Clubes VIP' };
+        return { title: 'CARGANDO CLUBES VIP…', emoji: '🏆', img: '/game-art/covers/clubes-sm.webp', alt: 'Clubes VIP' };
       case 'tombola_vip':
-        return { title: 'CARGANDO TÓMBOLA VIP…', emoji: '🎱', img: null, alt: 'Tómbola VIP' };
+        return { title: 'CARGANDO TÓMBOLA VIP…', emoji: '🎱', img: '/game-art/covers/tombola-sm.webp', alt: 'Tómbola VIP' };
       case 'precision_time':
-        return { title: 'CARGANDO PRECISION TIME…', emoji: '⏱️', img: null, alt: 'Precision Time' };
+        return { title: 'CARGANDO PRECISION TIME…', emoji: '⏱️', img: '/game-art/covers/precision-sm.webp', alt: 'Precision Time' };
       case 'dice':
-        return { title: 'CARGANDO DADOS DE ORO…', emoji: '🎲', img: null, alt: 'Dados de Oro' };
+        return { title: 'CARGANDO DADOS DE ORO…', emoji: '🎲', img: '/game-art/covers/dados-sm.webp', alt: 'Dados de Oro' };
       case 'wheel':
         return {
           title: 'CARGANDO RUEDA IMPERIAL…',
           emoji: '🎡',
-          img: null,
+          img: '/game-art/covers/rueda-sm.webp',
           alt: 'Rueda Imperial',
         };
       case 'ludo':
@@ -2449,7 +2461,7 @@ export default function App() {
                       onClick={handleOpenClaw}
                       className="group relative aspect-[4/3] w-full overflow-hidden rounded-[24px] border-2 border-[#38bdf8]/55 bg-gradient-to-b from-[#072b4d] via-[#04172b] to-[#020d1a] text-left shadow-[0_14px_32px_rgba(0,0,0,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ffd166] cursor-pointer"
                     >
-                      <img src="/game-art/garra.svg" alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                      <img src="/game-art/covers/garra.webp" alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#020e1c]/95 via-[#020e1c]/20 to-transparent" />
                       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4">
                         <div className="min-w-0">
@@ -2472,7 +2484,7 @@ export default function App() {
                       onClick={handleOpenTaiwanBingo}
                       className="group relative aspect-[4/3] w-full overflow-hidden rounded-[24px] border-2 border-[#f43f5e]/55 bg-gradient-to-b from-[#6d0b1d] via-[#340611] to-[#1a0309] text-left shadow-[0_14px_32px_rgba(0,0,0,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ffd166] cursor-pointer"
                     >
-                      <img src="/game-art/bingo.svg" alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                      <img src="/game-art/covers/bingo.webp" alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1f040a]/95 via-[#1f040a]/20 to-transparent" />
                       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4">
                         <div className="min-w-0">
@@ -2495,7 +2507,7 @@ export default function App() {
                       onClick={handleOpenDice}
                       className="group relative aspect-[4/3] w-full overflow-hidden rounded-[24px] border-2 border-[#ffd166]/55 bg-gradient-to-b from-[#13134e] via-[#070726] to-[#040414] text-left shadow-[0_14px_32px_rgba(0,0,0,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ffd166] cursor-pointer"
                     >
-                      <img src="/game-art/dados.svg" alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                      <img src="/game-art/covers/dados.webp" alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030313]/95 via-[#030313]/20 to-transparent" />
                       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4">
                         <div className="min-w-0">
@@ -2630,74 +2642,25 @@ export default function App() {
                   <h2 className="font-display text-xl font-black tracking-wide text-[#ffd166]">Más juegos</h2>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setScreen('rueda')}
-                    className="flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-[#ffd166]/50 bg-gradient-to-b from-[#1f1f3d] to-[#0b0b1f] p-3 text-center cursor-pointer"
-                  >
-                    <img src="/game-art/rueda.svg" alt="" className="h-20 w-full rounded-xl object-cover" />
-                    <span className="font-display text-sm font-black text-[#ffd166]">Rueda Imperial</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setScreen('precision')}
-                    className="flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-cyan-400/55 bg-gradient-to-b from-[#0b1a2a] to-[#050a14] p-3 text-center cursor-pointer"
-                  >
-                    <Timer className="h-12 w-12 text-cyan-300" />
-                    <span className="font-display text-sm font-black text-cyan-300">Precision Time</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setScreen('tombola')}
-                    className="flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-amber-300/55 bg-gradient-to-b from-[#2a2114] to-[#0e0a07] p-3 text-center cursor-pointer"
-                  >
-                    <Disc3 className="h-12 w-12 text-amber-300" />
-                    <span className="font-display text-sm font-black text-amber-300">Tómbola VIP</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setScreen('clubes')}
-                    className="flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-emerald-300/55 bg-gradient-to-b from-[#06281f] to-[#04100c] p-3 text-center cursor-pointer"
-                  >
-                    <Trophy className="h-12 w-12 text-emerald-300" />
-                    <span className="font-display text-sm font-black text-emerald-300">Clubes VIP</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setScreen('cara')}
-                    className="flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-violet-300/55 bg-gradient-to-b from-[#1d1636] to-[#0a0716] p-3 text-center cursor-pointer"
-                  >
-                    <Coins className="h-12 w-12 text-violet-300" />
-                    <span className="font-display text-sm font-black text-violet-300">Cara y Sello VIP</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setScreen('hipodromo')}
-                    className="flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-sky-300/55 bg-gradient-to-b from-[#0c2233] to-[#050d16] p-3 text-center cursor-pointer"
-                  >
-                    <Flag className="h-12 w-12 text-sky-300" />
-                    <span className="font-display text-sm font-black text-sky-300">Hipódromo VIP</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setScreen('dragon')}
-                    className="flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-orange-400/55 bg-gradient-to-b from-[#2a0c07] to-[#0d0503] p-3 text-center cursor-pointer"
-                  >
-                    <Swords className="h-12 w-12 text-orange-300" />
-                    <span className="font-display text-sm font-black text-orange-300">Dragón vs. Tigre VIP</span>
-                  </button>
-                  {MINI_GAMES.map((g) => (
-                    <button
+                  {VIP_GAMES.map((g) => (
+                    <GameCoverCard
                       key={g.id}
-                      type="button"
+                      cover={g.id}
+                      title={g.title}
+                      tagline={g.tagline}
+                      accent={g.accent}
                       onClick={() => setScreen(g.id)}
-                      className="flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-2xl border-2 bg-black/35 p-3 text-center cursor-pointer"
-                      style={{ borderColor: `${g.accent}88` }}
-                    >
-                      <img src={`/game-art/${g.id}.svg`} alt="" className="h-20 w-full rounded-xl object-cover" />
-                      <span className="font-display text-sm font-black" style={{ color: g.accent }}>{g.title}</span>
-                      <span className="text-[10px] font-bold text-white/60">{g.tagline}</span>
-                    </button>
+                    />
+                  ))}
+                  {MINI_GAMES.map((g) => (
+                    <GameCoverCard
+                      key={g.id}
+                      cover={g.id}
+                      title={g.title}
+                      tagline={g.tagline}
+                      accent={g.accent}
+                      onClick={() => setScreen(g.id)}
+                    />
                   ))}
                 </div>
               </div>
@@ -3257,9 +3220,9 @@ export default function App() {
                         </div>
                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                           {[
-                            { label: 'Garra Gold', value: currentUser.clawPlayed || 0, img: '/game-art/garra.svg' },
-                            { label: 'Bingo', value: currentUser.bingoPlayed || 0, img: '/game-art/bingo.svg' },
-                            { label: 'Dados, rueda y minijuegos', value: currentUser.arcadePlayed || 0, img: '/game-art/slots.svg' },
+                            { label: 'Garra Gold', value: currentUser.clawPlayed || 0, img: '/game-art/covers/garra-sm.webp' },
+                            { label: 'Bingo', value: currentUser.bingoPlayed || 0, img: '/game-art/covers/bingo-sm.webp' },
+                            { label: 'Dados, rueda y minijuegos', value: currentUser.arcadePlayed || 0, img: '/game-art/covers/slots-sm.webp' },
                             {
                               label: 'Ludo Gold',
                               value: Math.max(
