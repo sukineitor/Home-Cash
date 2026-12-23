@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import survivalEmblemImg from '../assets/images/survival_mode_emblem_1797247874485.jpg';
+import survivalEmblemImg from '../assets/images/survival_emblem.webp';
 import { BoardThemeId, CaptureEvent, GoalEvent, LudoState, PieceStyleId } from '../types';
 import {
   CENTER_TRI,
@@ -3010,8 +3010,8 @@ export const LudoBoard: React.FC<LudoBoardProps> = React.memo(({
                 width={centerBoxSize}
                 height={centerBoxSize}
                 rx={12}
-                fill="#110408"
-                stroke="#ef4444"
+                fill="#071238"
+                stroke="#ffd166"
                 strokeWidth={2.8}
               />
               <defs>
@@ -3025,24 +3025,7 @@ export const LudoBoard: React.FC<LudoBoardProps> = React.memo(({
                   />
                 </clipPath>
               </defs>
-              {/* Fallback Crossed Swords + Skull behind image */}
-              <circle
-                cx={centerMid}
-                cy={centerMid}
-                r={46}
-                fill="#290810"
-                stroke="#ef4444"
-                strokeOpacity={0.55}
-                strokeWidth={2}
-                strokeDasharray="6 4"
-              />
-              <line x1={centerMid - 30} y1={centerMid + 30} x2={centerMid + 30} y2={centerMid - 30} stroke="#cbd5e1" strokeWidth={4.5} strokeLinecap="round" />
-              <line x1={centerMid + 30} y1={centerMid + 30} x2={centerMid - 30} y2={centerMid - 30} stroke="#cbd5e1" strokeWidth={4.5} strokeLinecap="round" />
-              <circle cx={centerMid} cy={centerMid} r={22} fill="#7f1d1d" stroke="#fca5a5" strokeWidth={2.5} />
-              <circle cx={centerMid} cy={centerMid - 2} r={9.5} fill="#fef2f2" />
-              <circle cx={centerMid - 3.6} cy={centerMid - 2} r={2.3} fill="#dc2626" />
-              <circle cx={centerMid + 3.6} cy={centerMid - 2} r={2.3} fill="#dc2626" />
-              {/* Generated Horror-Survival Emblem */}
+              {/* Escudo de Supervivencia */}
               <image
                 href={survivalEmblemImg}
                 x={centerBoxPos + 6}
@@ -3059,7 +3042,7 @@ export const LudoBoard: React.FC<LudoBoardProps> = React.memo(({
                 height={centerBoxSize - 12}
                 rx={10}
                 fill="none"
-                stroke="#ef4444"
+                stroke="#ffd166"
                 strokeOpacity={0.75}
                 strokeWidth={2}
               />
@@ -3143,7 +3126,7 @@ export const LudoBoard: React.FC<LudoBoardProps> = React.memo(({
           <ConfettiCanvas triggerKey={goalConfettiKey} mode="burst" originX={0.5} originY={0.5} />
         )}
 
-        {/* Skull Capture Effects Layer */}
+        {/* Efecto de captura */}
         {captureEvents.map((ev) => {
           const leftPct = ((ev.x * cell + cell / 2) / viewSize) * 100;
           const topPct = ((ev.y * cell + cell / 2) / viewSize) * 100;
@@ -3154,9 +3137,9 @@ export const LudoBoard: React.FC<LudoBoardProps> = React.memo(({
               style={{ left: `${leftPct}%`, top: `${topPct}%` }}
             >
               <div className="capture-shockwave-fx absolute h-14 w-14 rounded-full border-4 border-[#ff4d5e] bg-[#ff4d5e]/25" />
-              <div className="capture-skull-fx flex flex-col items-center whitespace-nowrap">
+              <div className="capture-hit-fx flex flex-col items-center whitespace-nowrap">
                 <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#1a0b0e] text-2xl shadow-xl ring-2 ring-[#ff4d5e]">
-                  💀
+                  💥
                 </div>
                 <span className="mt-1 rounded-md bg-[#8e0c20] px-2 py-0.5 text-[11px] font-extrabold text-white shadow-md">
                   ¡Eliminado!

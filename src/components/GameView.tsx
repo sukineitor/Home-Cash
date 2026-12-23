@@ -4,7 +4,7 @@ import {
   Bot,
   MessageCircle,
   Music,
-  Skull,
+  Swords,
   Smile,
   Timer,
   Volume2,
@@ -1425,8 +1425,8 @@ export const GameView: React.FC<GameViewProps> = ({
             }`}
           >
             {isTimedMode ? (
-              <span className="inline-flex items-center gap-0.5 text-[#ff9aa2]">
-                <Skull className="h-2.5 w-2.5" />
+              <span className="inline-flex items-center gap-0.5 text-[#ffd166]">
+                <Swords className="h-3.5 w-3.5" />
                 {kills[seat.seatIndex] || 0}
               </span>
             ) : (

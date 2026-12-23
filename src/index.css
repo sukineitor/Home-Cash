@@ -395,8 +395,8 @@ h1, h2, h3, .font-display {
   50% { transform: scale(1.22); opacity: 0.25; }
 }
 
-/* Skull Capture Effect */
-@keyframes skullImpact {
+/* Efecto de captura */
+@keyframes captureHit {
   0% { transform: translate(-50%, -50%) scale(0.3) rotate(-18deg); opacity: 0; }
   25% { transform: translate(-50%, -70%) scale(1.3) rotate(10deg); opacity: 1; }
   55% { transform: translate(-50%, -82%) scale(1.05) rotate(-6deg); opacity: 1; }
@@ -408,8 +408,8 @@ h1, h2, h3, .font-display {
   100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
 }
 
-.capture-skull-fx {
-  animation: skullImpact 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.capture-hit-fx {
+  animation: captureHit 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .capture-shockwave-fx {
@@ -568,7 +568,7 @@ h1, h2, h3, .font-display {
   .dice-cube-wrapper.rolling,
   .ludo-piece-inner.hopping,
   .ludo-piece-group.legal .ludo-piece-ring,
-  .capture-skull-fx,
+  .capture-hit-fx,
   .capture-shockwave-fx,
   .goal-badge-fx,
   .anim-fire,

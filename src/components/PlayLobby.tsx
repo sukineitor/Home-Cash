@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { GoldIcon } from './GoldIcon';
 import { Bot, Check, Gift, Globe, Palette, Smartphone, UserPlus, Users } from 'lucide-react';
 import classicEmblemImg from '../assets/images/classic_mode_emblem_1797248841653.jpg';
-import survivalEmblemImg from '../assets/images/survival_mode_emblem_1797247874485.jpg';
+import survivalEmblemImg from '../assets/images/survival_emblem.webp';
 import {
   BetKind,
   FriendInviteTarget,
